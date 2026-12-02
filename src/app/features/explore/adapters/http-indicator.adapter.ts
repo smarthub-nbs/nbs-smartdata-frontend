@@ -7,6 +7,11 @@ import {
   RegionalValue,
   TimeSeriesPoint,
 } from '@app/features/explore/models/explore.model';
+import {
+  GeoChartQuery,
+  hasCensusGeography,
+  yFieldName,
+} from '@app/features/explore/utils/census-geo.util';
 
 interface BackendCategory {
   id: string;
@@ -63,6 +68,7 @@ interface BackendChartPoint {
   y?: ChartScalar;
   value?: ChartScalar;
   count: number;
+  key?: string | number | null;
 }
 
 interface BackendChartSeries {
@@ -75,9 +81,48 @@ interface BackendChartResponse {
   warnings?: string[];
 }
 
-const MAX_INDICATORS = 8;
-const YEAR_FIELD = /^(year|date|period|month|time|year_code)$/i;
-const REGION_FIELD = /^(region|geo|geography|area|district|country|zone)$/i;
+const TIME_FIELDS = [
+  'time_name',
+  'month',
+  'period',
+  'date',
+  'time',
+  'year',
+  'year_code',
+] as const;
+const REGION_FIELDS = [
+  'area_name',
+  'region',
+  'country',
+  'geo',
+  'geography',
+  'area',
+  'district',
+  'zone',
+] as const;
+const Y_FIELDS = ['data_value', 'datavalue', 'value', 'count'] as const;
+const IDENTIFIER_COLUMN = /(_code|_level|_id|_key|_tag)$/i;
+
+function indicatorYear(name: string): number {
+  const match = /(?:19|20)\d{2}/.exec(name);
+  return match ? Number(match[0]) : 0;
+}
+
+function compareExploreIndicators(
+  left: ExploreIndicator,
+  right: ExploreIndicator,
+): number {
+  const yearDelta = indicatorYear(right.name) - indicatorYear(left.name);
+  if (yearDelta !== 0) {
+    return yearDelta;
+  }
+  const leftBreakdown = left.name.includes('—') ? 1 : 0;
+  const rightBreakdown = right.name.includes('—') ? 1 : 0;
+  if (leftBreakdown !== rightBreakdown) {
+    return leftBreakdown - rightBreakdown;
+  }
+  return left.name.localeCompare(right.name);
+}
 
 @Injectable()
 export class HttpIndicatorAdapter implements IndicatorAdapter {
@@ -86,7 +131,22 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
   list(): Observable<ExploreIndicator[]> {
     return this.api.get<BackendDataset[]>('/v1/dataset/').pipe(
       switchMap((datasets) => {
-        const candidates = datasets
+        const ids = datasets.map((dataset) => dataset.id);
+        if (ids.length === 0) {
+          return of([]);
+        }
+
+        return forkJoin(
+          ids.map((id) =>
+            this.api
+              .get<BackendDataset>(`/v1/dataset/${id}/`)
+              .pipe(catchError(() => of(null))),
+          ),
+        );
+      }),
+      switchMap((details) => {
+        const candidates = details
+          .filter((dataset): dataset is BackendDataset => dataset !== null)
           .map((dataset) => ({
             dataset,
             fileId: this.resolvePrimaryFileId(dataset),
@@ -94,8 +154,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
           .filter(
             (entry): entry is { dataset: BackendDataset; fileId: string } =>
               entry.fileId !== null,
-          )
-          .slice(0, MAX_INDICATORS);
+          );
 
         if (candidates.length === 0) {
           return of([]);
@@ -109,13 +168,37 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
           ),
         ).pipe(
           map((indicators) =>
-            indicators.filter(
-              (indicator): indicator is ExploreIndicator => indicator !== null,
-            ),
+            indicators
+              .filter(
+                (indicator): indicator is ExploreIndicator => indicator !== null,
+              )
+              .sort(compareExploreIndicators),
           ),
         );
       }),
     );
+  }
+
+  getPlaces(fileId: string, query: GeoChartQuery): Observable<RegionalValue[]> {
+    const params: Record<string, string> = {
+      chart_type: 'bar',
+      x_field: query.xField,
+      y_field: query.yField,
+      metric: query.metric,
+      key_field: query.keyField,
+      area_level: query.areaLevel,
+      limit: String(query.limit),
+      sort: 'desc',
+    };
+    if (query.parentCode) {
+      params['parent_code'] = query.parentCode;
+    }
+    if (query.areaCodePrefix) {
+      params['area_code_prefix'] = query.areaCodePrefix;
+    }
+    return this.api
+      .get<BackendChartResponse>(`/v1/dataset/files/${fileId}/chart/`, params)
+      .pipe(map((response) => this.toRegional(response)));
   }
 
   private buildIndicator(
@@ -125,7 +208,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
     return this.api
       .get<BackendFileDataResponse>(`/v1/dataset/files/${fileId}/data/`, {
         offset: '0',
-        limit: '25',
+        limit: '5',
       })
       .pipe(
         switchMap((preview) => {
@@ -135,24 +218,49 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
             return of(null);
           }
 
+          if (hasCensusGeography(columns)) {
+            const yField = yFieldName(columns);
+            const metadata = this.resolveMetadata(dataset.metadata);
+            return of({
+              id: dataset.id,
+              name: this.resolveTitle(metadata, dataset.slug),
+              unit: yField,
+              description:
+                metadata?.description?.trim() ||
+                'Official census geography for this indicator.',
+              topicSlug: dataset.category?.slug ?? 'uncategorized',
+              kind: 'census-geo' as const,
+              fileId,
+              yField,
+              overview: [],
+              timeSeries: [],
+              regional: [],
+            } satisfies ExploreIndicator);
+          }
+
           const fields = this.pickFields(columns, rows);
           if (!fields.xField) {
             return of(null);
           }
 
+          const lineX = fields.xField;
+          const barX = fields.regionField ?? fields.xField;
           const lineParams: Record<string, string> = {
             chart_type: 'line',
-            x_field: fields.xField,
+            x_field: lineX,
             metric: fields.yField ? 'sum' : 'count',
             limit: '24',
           };
           if (fields.yField) {
             lineParams['y_field'] = fields.yField;
           }
+          if (this.isRegionField(lineX)) {
+            lineParams['sort'] = 'desc';
+          }
 
           const barParams: Record<string, string> = {
             chart_type: 'bar',
-            x_field: fields.regionField ?? fields.xField,
+            x_field: barX,
             metric: fields.yField ? 'sum' : 'count',
             limit: '12',
             sort: 'desc',
@@ -187,6 +295,9 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
                   metadata?.description?.trim() ||
                   'Chart generated from the published dataset file.',
                 topicSlug: dataset.category?.slug ?? 'uncategorized',
+                kind: 'time-series' as const,
+                fileId,
+                overview: [],
                 timeSeries:
                   timeSeries.length > 0
                     ? timeSeries
@@ -212,17 +323,43 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
     columns: string[],
     rows: Record<string, PreviewCell>[],
   ): ChartFieldSelection {
-    const xField =
-      columns.find((column) => YEAR_FIELD.test(column)) ?? columns[0] ?? null;
-    const regionField =
-      columns.find((column) => REGION_FIELD.test(column)) ?? null;
+    let xField =
+      this.findColumn(columns, TIME_FIELDS) ??
+      this.findColumn(columns, REGION_FIELDS) ??
+      columns[0] ??
+      null;
+    const regionField = this.findColumn(columns, REGION_FIELDS);
+
+    if (xField && rows.length >= 2 && this.distinctCount(rows, xField) < 2) {
+      const fallbackX = regionField;
+      if (
+        fallbackX &&
+        fallbackX !== xField &&
+        this.distinctCount(rows, fallbackX) >= 2
+      ) {
+        xField = fallbackX;
+      }
+    }
+
+    const reserved = new Set(
+      [...TIME_FIELDS, ...REGION_FIELDS].map((name) => name.toLowerCase()),
+    );
+    const preferredY = this.findColumn(columns, Y_FIELDS);
     const yField =
+      (preferredY && preferredY !== xField ? preferredY : null) ??
       columns.find((column) => {
         if (column === xField || column === regionField) {
           return false;
         }
+        if (reserved.has(column.toLowerCase())) {
+          return false;
+        }
+        if (IDENTIFIER_COLUMN.test(column)) {
+          return false;
+        }
         return rows.some((row) => this.isNumeric(row[column]));
-      }) ?? null;
+      }) ??
+      null;
 
     return { xField, yField, regionField };
   }
@@ -251,9 +388,14 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
         if (value === null) {
           return null;
         }
+        const rawKey =
+          point.key != null && String(point.key).trim() !== ''
+            ? String(point.key)
+            : undefined;
         return {
           region: String(point.label ?? point.x ?? ''),
           value,
+          ...(rawKey ? { key: rawKey } : {}),
         };
       })
       .filter((point): point is RegionalValue => point !== null);
@@ -302,6 +444,34 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
         .filter(Boolean)
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
         .join(' ') || 'Untitled dataset'
+    );
+  }
+
+  private findColumn(
+    columns: string[],
+    candidates: readonly string[],
+  ): string | null {
+    for (const candidate of candidates) {
+      const match = columns.find(
+        (column) => column.toLowerCase() === candidate.toLowerCase(),
+      );
+      if (match) {
+        return match;
+      }
+    }
+    return null;
+  }
+
+  private distinctCount(
+    rows: Record<string, PreviewCell>[],
+    field: string,
+  ): number {
+    return new Set(rows.map((row) => String(row[field] ?? ''))).size;
+  }
+
+  private isRegionField(field: string): boolean {
+    return REGION_FIELDS.includes(
+      field.toLowerCase() as (typeof REGION_FIELDS)[number],
     );
   }
 

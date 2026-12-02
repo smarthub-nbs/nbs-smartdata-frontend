@@ -4,7 +4,7 @@ export const environment: Environment = {
   production: true,
   useMockApi: false,
   useMockExploreApi: false,
-  apiBaseUrl: 'http://127.0.0.1:8000/api',
+  apiBaseUrl: 'https://nbs-smartdata-backend.onrender.com/api',
   appName: 'NBS SmartData Hub',
   sessionIdleTimeoutMs: 5 * 60 * 1000,
   sessionIdleWarningMs: 30 * 1000,
