@@ -84,7 +84,7 @@
         <app-badge variant="warning">Unsaved</app-badge>
         }
         @if (categoryDirty()) {
-        <app-badge variant="warning">Category unsaved</app-badge>
+        <app-badge variant="warning">Topic unsaved</app-badge>
         }
       </div>
       @if (nextActionText()) {
@@ -115,7 +115,7 @@
     @if (contentEditable()) {
     <div class="flex flex-wrap items-end gap-3 pt-2">
       <div class="min-w-[12rem] flex-1">
-        <app-select-input label="Category" placeholder="Select category" [options]="categorySelectOptions()"
+        <app-select-input label="Topic" placeholder="Select a topic" [options]="categorySelectOptions()"
           [ngModel]="pendingCategoryId()" (ngModelChange)="onCategoryModelChange($event)"
           [error]="categoriesError() ?? ''" [required]="true"
           [disabled]="categoriesLoading() || !!categoriesError() || actionLoading() === 'category'" />
@@ -209,7 +209,7 @@
     </form>
     @if (!canCreateTags() && tagSelectOptions().length === 0 && !tagLinksLoading()) {
     <p class="text-xs text-nbs-muted">
-      Ask an admin to create tags in Taxonomy before linking them here.
+      Ask an admin to add tags under Topics & tags before linking them here.
     </p>
     }
     }

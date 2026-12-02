@@ -80,6 +80,23 @@ const arushaPopulationBySexDataset: Dataset = {
     'Total population in Arusha Region was 2,356,255 in 2022; Female population in Arusha Region was 1,230,639 (52.2%) in 2022; Male population in Arusha Region was 1,125,616 (47.8%) in 2022.',
 };
 
+const hubPopulationDataset: Dataset = {
+  id: '8d4bcdf2-ac79-4ca2-813b-feb259a63a56',
+  title: 'Population size (2022)',
+  description:
+    'Population size from the NBS TISP census map (2022). Tanzania was 61,741,120.',
+  topicSlug: 'population',
+  topicName: 'Population',
+  format: 'JSON',
+  frequency: 'Annual',
+  region: 'National',
+  keywords: ['NBS', 'TISP', 'Census'],
+  publisher: 'NBS TISP',
+  updatedAt: '2026-08-14',
+  recordCount: 4804,
+  license: 'Official NBS public data',
+};
+
 describe('SmartSearchService', () => {
   let service: SmartSearchService;
   let datasetService: jasmine.SpyObj<DatasetService>;
@@ -310,5 +327,19 @@ describe('SmartSearchService', () => {
         );
         done();
       });
+  });
+
+  it('links TISP census hits to the matching hub dataset', (done) => {
+    datasetService.searchCatalog.and.returnValue(of([hubPopulationDataset]));
+    tispSearchService.search.and.returnValue(of([tispPopulationDataset]));
+
+    service.smartSearch('population Tanzania 2022').subscribe((response) => {
+      expect(response.results[0]?.dataset.id).toBe(hubPopulationDataset.id);
+      expect(response.results[0]?.dataset.sourceUrl).toBeUndefined();
+      expect(response.results[0]?.dataset.dataSummary).toBe(
+        tispPopulationDataset.dataSummary,
+      );
+      done();
+    });
   });
 });

@@ -1,13 +1,15 @@
 <div class="space-y-6">
   <header class="nbs-page-header flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h1 class="nbs-page-title">Publishing workspace</h1>
+      <h1 class="nbs-page-title">{{ pageHeading().title }}</h1>
       <p class="nbs-page-lead max-w-2xl">
-        Create drafts, complete requirements, and publish datasets to Discovery.
+        {{ pageHeading().lead }}
       </p>
+      @if (activeSection() === 'publishing') {
       <p class="mt-2 text-xs text-nbs-muted">
         {{ scopeLabel() }} · {{ facade.statusCounts().all | number }} datasets
       </p>
+      }
     </div>
   </header>
 

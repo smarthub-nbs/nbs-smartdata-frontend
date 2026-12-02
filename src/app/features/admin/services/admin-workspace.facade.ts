@@ -506,7 +506,7 @@ export class AdminWorkspaceFacade {
       )
       .subscribe({
         next: () => {
-          this.setMessage('Category updated.');
+          this.setMessage('Topic updated.');
           this.refreshAfterMutation({ datasetId: id });
         },
         error: (error: unknown) => this.showError(error),

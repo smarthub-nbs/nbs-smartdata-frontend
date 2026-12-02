@@ -61,7 +61,7 @@ const VALID_STATUSES = new Set<DatasetWorkflowStatus>([
 
 const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { key: 'publishing', label: 'Publishing', icon: 'layers' },
-  { key: 'taxonomy', label: 'Taxonomy', icon: 'tag', requiresReview: true },
+  { key: 'taxonomy', label: 'Topics & tags', icon: 'tag', requiresReview: true },
   { key: 'activity', label: 'Activity', icon: 'bar-chart' },
 ];
 
@@ -107,6 +107,26 @@ export class AdminPageComponent {
   protected readonly scopeLabel = computed(() =>
     this.facade.scope === 'all' ? 'All datasets' : 'Your datasets',
   );
+
+  protected readonly pageHeading = computed(() => {
+    switch (this.activeSection()) {
+      case 'taxonomy':
+        return {
+          title: 'Topics & tags',
+          lead: 'Name the topics, tags, and places people use to find datasets.',
+        };
+      case 'activity':
+        return {
+          title: 'Platform activity',
+          lead: 'API calls, downloads, and views across published datasets.',
+        };
+      default:
+        return {
+          title: 'Publishing workspace',
+          lead: 'Create drafts, complete requirements, and publish datasets to Discovery.',
+        };
+    }
+  });
 
   protected readonly usageColumns: DataTableColumn<DatasetUsageRow>[] = [
     { key: 'title', header: 'Dataset', sortable: true },
