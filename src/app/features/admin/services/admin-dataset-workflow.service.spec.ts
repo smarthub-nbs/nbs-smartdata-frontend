@@ -3,6 +3,7 @@ import { of } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import {
   AdminDatasetMetadataForm,
+  AdminDatasetRecord,
   BackendAdminDataset,
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminDatasetWorkflowService } from '@app/features/admin/services/admin-dataset-workflow.service';
@@ -69,6 +70,35 @@ describe('AdminDatasetWorkflowService', () => {
     });
 
     service = TestBed.inject(AdminDatasetWorkflowService);
+  });
+
+  it('reads the owned queue from the list', () => {
+    const listed: BackendAdminDataset = {
+      ...datasetWithMetadata('meta-1', 'Climate Statistics'),
+      tags: [{ id: 'tag-1', name: 'Population', slug: 'population' }],
+      versions: [
+        { version_number: 1, files: [{ id: 'file-1', is_primary: true }] },
+      ],
+    };
+    api.get.and.returnValue(of([listed]));
+
+    let records: AdminDatasetRecord[] = [];
+    service.listOwnedQueue().subscribe((value) => {
+      records = value;
+    });
+
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(api.get).toHaveBeenCalledWith('/v1/dataset/');
+    expect(records[0]).toEqual(
+      jasmine.objectContaining({
+        id: 'dataset-1',
+        title: 'Climate Statistics',
+        hasMetadata: true,
+        hasFile: true,
+        hasTag: true,
+        primaryFileId: 'file-1',
+      }),
+    );
   });
 
   describe('saveMetadata', () => {

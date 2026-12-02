@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, map, of, switchMap } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import { AdminDatasetJobService } from '@app/features/admin/services/admin-dataset-job.service';
 import { AdminTaxonomyService } from '@app/features/admin/services/admin-taxonomy.service';
@@ -91,20 +91,11 @@ export class AdminDatasetWorkflowService {
   }
 
   listOwnedQueue(): Observable<AdminDatasetRecord[]> {
-    return this.api.get<BackendAdminDataset[]>('/v1/dataset/').pipe(
-      switchMap((summaries) => {
-        if (summaries.length === 0) {
-          return of<AdminDatasetRecord[]>([]);
-        }
-        return forkJoin(
-          summaries.map((item) =>
-            this.api
-              .get<BackendAdminDataset>(`/v1/dataset/${item.id}/`)
-              .pipe(map((dataset) => toAdminRecord(dataset))),
-          ),
-        );
-      }),
-    );
+    return this.api
+      .get<BackendAdminDataset[]>('/v1/dataset/')
+      .pipe(
+        map((datasets) => datasets.map((dataset) => toAdminRecord(dataset))),
+      );
   }
 
   getDataset(id: string): Observable<AdminDatasetRecord> {
