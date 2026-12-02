@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, map, of, shareReplay, tap } from 'rxjs';
+import { Observable, finalize, map, of, shareReplay } from 'rxjs';
 import { environment } from '@env/environment';
 
 interface CsrfTokenResponse {
@@ -15,15 +15,22 @@ interface ApiEnvelope<T> {
   data: T;
 }
 
+export interface CsrfHeader {
+  name: string;
+  value: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CsrfService {
   private readonly http = inject(HttpClient);
   private readonly token = signal<string | null>(null);
-  private inflight: Observable<string> | null = null;
+  private cookieName: string | null = null;
+  private headerName: string | null = null;
+  private inflight: Observable<CsrfHeader> | null = null;
 
-  /** Returns a CSRF token, fetching one when the cookie is not yet set. */
-  ensureToken(): Observable<string> {
-    const existing = this.getToken();
+  /** Returns the CSRF header using the cookie and header names from the API. */
+  ensureToken(): Observable<CsrfHeader> {
+    const existing = this.currentHeader();
     if (existing) {
       return of(existing);
     }
@@ -38,9 +45,16 @@ export class CsrfService {
         { withCredentials: true },
       )
       .pipe(
-        map((response) => response.data.csrf_token),
-        tap((value) => {
-          this.token.set(value);
+        map((response) => {
+          this.cookieName = response.data.cookie_name;
+          this.headerName = response.data.header_name;
+          this.token.set(response.data.csrf_token);
+          return {
+            name: response.data.header_name,
+            value: response.data.csrf_token,
+          };
+        }),
+        finalize(() => {
           this.inflight = null;
         }),
         shareReplay(1),
@@ -50,15 +64,27 @@ export class CsrfService {
   }
 
   getToken(): string | null {
-    return this.readCookie() ?? this.token();
+    return this.currentHeader()?.value ?? null;
   }
 
   clearToken(): void {
     this.token.set(null);
+    this.cookieName = null;
+    this.headerName = null;
     this.inflight = null;
   }
 
-  private readCookie(name = 'csrftoken'): string | null {
+  private currentHeader(): CsrfHeader | null {
+    if (!this.headerName) {
+      return null;
+    }
+    const value = this.cookieName
+      ? (this.readCookie(this.cookieName) ?? this.token())
+      : this.token();
+    return value ? { name: this.headerName, value } : null;
+  }
+
+  private readCookie(name: string): string | null {
     if (typeof document === 'undefined') {
       return null;
     }

@@ -23,11 +23,11 @@ export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   return csrf.ensureToken().pipe(
-    switchMap((token) =>
+    switchMap((header) =>
       next(
         req.clone({
           withCredentials: true,
-          setHeaders: { 'X-CSRFToken': token },
+          setHeaders: { [header.name]: header.value },
         }),
       ),
     ),
