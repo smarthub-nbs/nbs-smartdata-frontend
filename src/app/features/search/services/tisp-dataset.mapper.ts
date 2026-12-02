@@ -91,7 +91,7 @@ export function inferTopic(text: string): { slug: string; name: string } {
   if (/(health|hospital|clinic|dispensar)/.test(normalized)) {
     return { slug: 'health', name: 'Health' };
   }
-  if (/(education|school|student|teacher)/.test(normalized)) {
+  if (/(education|school|student|teacher|litera)/.test(normalized)) {
     return { slug: 'education', name: 'Education' };
   }
   return { slug: 'official-statistics', name: 'Official statistics' };
@@ -124,7 +124,12 @@ export function summarizeDatavalues(values: TispDatavalueRow[]): string {
       const subgroup = value.subgroup_name
         ? ` for ${cleanTitle(value.subgroup_name)}`
         : '';
-      return `${cleanTitle(value.indicator_name)}${subgroup} in ${cleanTitle(value.area_name)} was ${formatValue(numericValue)} in ${value.time_name}`;
+      return factSentence(
+        `${cleanTitle(value.indicator_name)}${subgroup}`,
+        cleanTitle(value.area_name),
+        formatValue(numericValue),
+        value.time_name,
+      );
     })
     .filter((fact): fact is string => fact !== null)
     .slice(0, 3);
@@ -257,8 +262,8 @@ export function mapCensusRow(
 
   return {
     id: `external-tisp-census-${slug(`${indicator}-${row.area_code}-${row.time_name}`)}`,
-    title: `${indicator} in ${area} (${row.time_name})`,
-    description: `TISP census data reports ${value} for ${area} in ${row.time_name}. Area level: ${row.area_level}.`,
+    title: titledFact(indicator, area, row.time_name),
+    description: censusDescription(value, area, row.time_name, row.area_level),
     topicSlug: topic.slug,
     topicName: topic.name,
     format: 'JSON',
@@ -277,6 +282,39 @@ export function mapCensusRow(
     recordCount: 1,
     license: 'Official NBS public data',
     sourceUrl: `${sourceBaseUrl}/census/dmdata/`,
-    dataSummary: `${indicator} in ${area} was ${value} in ${row.time_name}.`,
+    dataSummary: `${factSentence(indicator, area, value, row.time_name)}.`,
   };
+}
+
+function factSentence(
+  subject: string,
+  area: string,
+  value: string,
+  timeName: string | null | undefined,
+): string {
+  const year = readableTime(timeName);
+  const when = year ? ` in ${year}` : '';
+  return `${subject} in ${area} was ${value}${when}`;
+}
+
+function readableTime(timeName: string | null | undefined): string {
+  return (timeName ?? '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function titledFact(indicator: string, area: string, timeName: string): string {
+  const year = readableTime(timeName);
+  return year
+    ? `${indicator} in ${area} (${year})`
+    : `${indicator} in ${area}`;
+}
+
+function censusDescription(
+  value: string,
+  area: string,
+  timeName: string,
+  areaLevel: string,
+): string {
+  const year = readableTime(timeName);
+  const when = year ? ` in ${year}` : '';
+  return `TISP census data reports ${value} for ${area}${when}. Area level: ${areaLevel}.`;
 }

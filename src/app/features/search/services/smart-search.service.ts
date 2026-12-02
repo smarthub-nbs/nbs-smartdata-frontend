@@ -69,7 +69,15 @@ const TOPIC_KEYWORDS: Record<string, string[]> = {
     'yield',
   ],
   health: ['health', 'facility', 'hospital', 'disease'],
-  education: ['education', 'school', 'enrolment', 'enrollment', 'student'],
+  education: [
+    'education',
+    'school',
+    'enrolment',
+    'enrollment',
+    'student',
+    'literacy',
+    'literate',
+  ],
   water: ['water', 'sewerage', 'water supply', 'connection', 'consumption'],
   tourism: ['tourism', 'visitor', 'visitors', 'inbound', 'receipts'],
   government: [
@@ -82,6 +90,19 @@ const TOPIC_KEYWORDS: Record<string, string[]> = {
   industry: ['industry', 'industries', 'industrial', 'licence', 'license'],
   justice: ['justice', 'court', 'case', 'backlog', 'filed', 'decided'],
 };
+
+const TOKEN_FORMS: Record<string, readonly string[]> = {
+  literacy: ['literate', 'education'],
+  literate: ['literacy', 'education'],
+};
+
+function searchTokenForms(token: string): string[] {
+  return [token, ...(TOKEN_FORMS[token] ?? [])];
+}
+
+function dedupeById(datasets: Dataset[]): Dataset[] {
+  return [...new Map(datasets.map((dataset) => [dataset.id, dataset])).values()];
+}
 
 const SWAHILI_QUERY_MARKERS = [
   'idadi',
@@ -112,8 +133,15 @@ export class SmartSearchService {
     const retrievalQuery = this.normalizeRetrievalQuery(trimmed);
     const parsed = this.parseQuery(retrievalQuery);
 
+    const catalogSearches = this.catalogQueries(parsed, retrievalQuery).map(
+      (term) =>
+        this.datasetService.searchCatalog(term).pipe(catchError(() => of([]))),
+    );
+
     return forkJoin({
-      catalog: this.datasetService.searchCatalog(retrievalQuery),
+      catalog: forkJoin(catalogSearches).pipe(
+        map((groups) => dedupeById(groups.flat())),
+      ),
       tisp: this.tispSearch.search(retrievalQuery),
     }).pipe(
       map(({ catalog, tisp }) => {
@@ -133,6 +161,16 @@ export class SmartSearchService {
       }),
       switchMap((response) => this.enhanceWithAi(response)),
     );
+  }
+
+  private catalogQueries(parsed: ParsedQuery, retrievalQuery: string): string[] {
+    const terms = new Set<string>([retrievalQuery]);
+    for (const token of parsed.tokens) {
+      for (const form of searchTokenForms(token)) {
+        terms.add(form);
+      }
+    }
+    return [...terms];
   }
 
   private normalizeRetrievalQuery(query: string): string {
@@ -280,7 +318,7 @@ export class SmartSearchService {
       if (token.length < 3) {
         continue;
       }
-      if (haystack.includes(token)) {
+      if (searchTokenForms(token).some((form) => haystack.includes(form))) {
         score += 12;
       }
     }
@@ -485,7 +523,9 @@ export class SmartSearchService {
     }
 
     const resolvedExternal = external.map((dataset) => {
-      const match = catalogByKey.get(this.indicatorYearKey(dataset.title) ?? '');
+      const match = catalogByKey.get(
+        this.indicatorYearKey(dataset.title) ?? '',
+      );
       if (!match) {
         return dataset;
       }

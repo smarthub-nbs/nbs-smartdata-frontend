@@ -133,15 +133,22 @@ export class HttpDatasetAdapter implements DatasetAdapter {
   private toDataset(dataset: BackendDataset): Dataset {
     const metadata = this.resolveMetadata(dataset.metadata);
     const topic = dataset.category;
+    const title = this.resolveDisplayTitle(metadata, dataset.slug);
+    const year = metadata?.year ?? yearInTitle(title);
 
     return {
       id: dataset.id,
       metadataId: metadata?.id ?? null,
       primaryFileId: this.resolvePrimaryFileId(dataset),
       status: this.resolveStatus(dataset.status),
-      year: metadata?.year ?? null,
-      title: this.resolveDisplayTitle(metadata, dataset.slug),
-      description: this.resolveDisplayDescription(metadata),
+      year,
+      title,
+      description: this.resolveDisplayDescription(metadata, {
+        topicName: topic?.name ?? 'Official statistics',
+        region: metadata?.region?.trim() || 'National',
+        format: this.resolveFormat(dataset),
+        year,
+      }),
       topicSlug: topic?.slug ?? 'uncategorized',
       topicName: topic?.name ?? 'Uncategorized',
       format: this.resolveFormat(dataset),
@@ -191,8 +198,19 @@ export class HttpDatasetAdapter implements DatasetAdapter {
 
   private resolveDisplayDescription(
     metadata: BackendDatasetMetadata | undefined,
+    context: {
+      topicName: string;
+      region: string;
+      format: string;
+      year: number | null;
+    },
   ): string {
-    return metadata?.description?.trim() || 'No description available.';
+    const text = metadata?.description?.trim();
+    if (text) {
+      return text;
+    }
+    const year = context.year ? ` for ${context.year}` : '';
+    return `${context.topicName} dataset${year}, ${context.region}. ${context.format} file.`;
   }
 
   private resolveStatus(status?: string): DatasetWorkflowStatus | undefined {
@@ -267,4 +285,9 @@ export class HttpDatasetAdapter implements DatasetAdapter {
         return 'Annual';
     }
   }
+}
+
+function yearInTitle(title: string): number | null {
+  const match = /\b(?:19|20)\d{2}\b/.exec(title);
+  return match ? Number(match[0]) : null;
 }
