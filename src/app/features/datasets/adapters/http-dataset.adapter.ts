@@ -1,8 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
+import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 import { isPublishedDataset } from '@app/features/datasets/utils/dataset-topic.util';
 import { DatasetAdapter } from '@app/features/datasets/adapters/dataset-adapter.interface';
+import {
+  BackendCategory,
+  BackendDataset,
+  BackendDatasetMetadata,
+} from '@app/features/datasets/models/dataset-api.model';
 import {
   Dataset,
   DatasetFilters,
@@ -11,54 +17,6 @@ import {
   DatasetTopic,
   DatasetWorkflowStatus,
 } from '@app/features/datasets/models/dataset.model';
-
-interface BackendCategory {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-interface BackendDatasetMetadata {
-  id: string;
-  title: string;
-  description: string;
-  license: string;
-  frequency: string;
-  region: string;
-  year: number | null;
-  publisher_name: string;
-}
-
-interface BackendDatasetFile {
-  id: string;
-  filename: string;
-  file_format: string;
-  is_primary: boolean;
-}
-
-interface BackendDatasetVersion {
-  version_number: number | string;
-  created_by?: string | null;
-  files?: BackendDatasetFile[];
-}
-
-interface BackendTag {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-interface BackendDataset {
-  id: string;
-  slug: string;
-  status?: string;
-  publisher_user_id?: string | null;
-  category: BackendCategory | null;
-  metadata?: BackendDatasetMetadata[];
-  tags?: BackendTag[];
-  versions?: BackendDatasetVersion[];
-  published_at: string | null;
-}
 
 @Injectable()
 export class HttpDatasetAdapter implements DatasetAdapter {
@@ -136,7 +94,7 @@ export class HttpDatasetAdapter implements DatasetAdapter {
   }
 
   private toDataset(dataset: BackendDataset): Dataset {
-    const metadata = this.resolveMetadata(dataset.metadata);
+    const metadata = latestPopulatedMetadata(dataset.metadata);
     const topic = dataset.category;
     const title = this.resolveDisplayTitle(metadata, dataset.slug);
     const year = metadata?.year ?? null;
@@ -161,21 +119,6 @@ export class HttpDatasetAdapter implements DatasetAdapter {
       recordCount: 0,
       license: metadata?.license?.trim() || '',
     };
-  }
-
-  /** Prefer the newest metadata record that actually has discovery fields populated. */
-  private resolveMetadata(
-    records: BackendDatasetMetadata[] | undefined,
-  ): BackendDatasetMetadata | undefined {
-    if (!records?.length) {
-      return undefined;
-    }
-
-    const withContent = records.filter(
-      (record) => record.title?.trim() || record.description?.trim(),
-    );
-    const pool = withContent.length > 0 ? withContent : records;
-    return pool.at(-1);
   }
 
   private resolveDisplayTitle(
