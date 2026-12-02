@@ -128,41 +128,31 @@ export class AuthService {
     username: string,
     password: string,
   ): Observable<AuthError | null> {
-    return this.withCsrf((headers) =>
-      this.http.post<ApiEnvelope<LoginResponse>>(
-        `${environment.apiBaseUrl}/v1/auth/login/`,
-        {
-          email: username.trim(),
-          password,
-        },
-        { headers, withCredentials: true },
+    return this.completeSignIn(
+      this.withCsrf((headers) =>
+        this.http.post<ApiEnvelope<LoginResponse>>(
+          `${environment.apiBaseUrl}/v1/auth/login/`,
+          {
+            email: username.trim(),
+            password,
+          },
+          { headers, withCredentials: true },
+        ),
       ),
-    ).pipe(
-      tap((response) => this.saveTokens(response.data)),
-      switchMap(() => this.fetchCurrentUser()),
-      map(() => null),
-      catchError((error: unknown) =>
-        of({ message: this.resolveErrorMessage(error, 'Sign in failed.') }),
-      ),
+      'Sign in failed.',
     );
   }
 
   signInWithGoogle(accessToken: string): Observable<AuthError | null> {
-    return this.withCsrf((headers) =>
-      this.http.post<ApiEnvelope<LoginResponse>>(
-        `${environment.apiBaseUrl}/v1/auth/social/google/`,
-        { access_token: accessToken },
-        { headers, withCredentials: true },
+    return this.completeSignIn(
+      this.withCsrf((headers) =>
+        this.http.post<ApiEnvelope<LoginResponse>>(
+          `${environment.apiBaseUrl}/v1/auth/social/google/`,
+          { access_token: accessToken },
+          { headers, withCredentials: true },
+        ),
       ),
-    ).pipe(
-      tap((response) => this.saveTokens(response.data)),
-      switchMap(() => this.fetchCurrentUser()),
-      map(() => null),
-      catchError((error: unknown) =>
-        of({
-          message: this.resolveErrorMessage(error, 'Google sign-in failed.'),
-        }),
-      ),
+      'Google sign-in failed.',
     );
   }
 
@@ -171,44 +161,32 @@ export class AuthService {
     redirectUri: string;
     codeVerifier: string;
   }): Observable<AuthError | null> {
-    return this.withCsrf((headers) =>
-      this.http.post<ApiEnvelope<LoginResponse>>(
-        `${environment.apiBaseUrl}/v1/auth/social/github/`,
-        {
-          code: payload.code,
-          redirect_uri: payload.redirectUri,
-          code_verifier: payload.codeVerifier,
-        },
-        { headers, withCredentials: true },
+    return this.completeSignIn(
+      this.withCsrf((headers) =>
+        this.http.post<ApiEnvelope<LoginResponse>>(
+          `${environment.apiBaseUrl}/v1/auth/social/github/`,
+          {
+            code: payload.code,
+            redirect_uri: payload.redirectUri,
+            code_verifier: payload.codeVerifier,
+          },
+          { headers, withCredentials: true },
+        ),
       ),
-    ).pipe(
-      tap((response) => this.saveTokens(response.data)),
-      switchMap(() => this.fetchCurrentUser()),
-      map(() => null),
-      catchError((error: unknown) =>
-        of({
-          message: this.resolveErrorMessage(error, 'GitHub sign-in failed.'),
-        }),
-      ),
+      'GitHub sign-in failed.',
     );
   }
 
   register(request: RegisterRequest): Observable<AuthError | null> {
-    return this.withCsrf((headers) =>
-      this.http.post<ApiEnvelope<RegisterResponse>>(
-        `${environment.apiBaseUrl}/v1/auth/register/`,
-        request,
-        { headers, withCredentials: true },
+    return this.completeSignIn(
+      this.withCsrf((headers) =>
+        this.http.post<ApiEnvelope<RegisterResponse>>(
+          `${environment.apiBaseUrl}/v1/auth/register/`,
+          request,
+          { headers, withCredentials: true },
+        ),
       ),
-    ).pipe(
-      tap((response) => this.saveTokens(response.data)),
-      switchMap(() => this.fetchCurrentUser()),
-      map(() => null),
-      catchError((error: unknown) =>
-        of({
-          message: this.resolveErrorMessage(error, 'Registration failed.'),
-        }),
-      ),
+      'Registration failed.',
     );
   }
 
@@ -337,6 +315,20 @@ export class AuthService {
     );
   }
 
+  private completeSignIn<T extends { access: string }>(
+    request$: Observable<ApiEnvelope<T>>,
+    fallback: string,
+  ): Observable<AuthError | null> {
+    return request$.pipe(
+      tap((response) => this.saveTokens(response.data)),
+      switchMap(() => this.fetchCurrentUser()),
+      map(() => null),
+      catchError((error: unknown) =>
+        of({ message: this.resolveErrorMessage(error, fallback) }),
+      ),
+    );
+  }
+
   private fetchCurrentUser(): Observable<UserProfile> {
     return this.http
       .get<ApiEnvelope<CurrentUserResponse>>(
@@ -380,7 +372,7 @@ export class AuthService {
     return letters || 'NU';
   }
 
-  private saveTokens(tokens: LoginResponse): void {
+  private saveTokens(tokens: { access: string }): void {
     this.accessToken.set(tokens.access);
     this.sessionActive.set(true);
     localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
