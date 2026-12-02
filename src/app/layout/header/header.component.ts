@@ -79,11 +79,11 @@ export class HeaderComponent {
     if (!item.roles?.length) {
       return true;
     }
-    const user = this.auth.user();
-    if (!user) {
+    if (!this.auth.isAuthenticated()) {
       return false;
     }
-    return item.roles.includes(user.role);
+    const user = this.auth.user();
+    return user !== null && item.roles.includes(user.role);
   }
 
   protected onSearchSubmit(query: string): void {

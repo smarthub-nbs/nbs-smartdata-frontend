@@ -11,6 +11,9 @@ describe('safeReturnUrl', () => {
     expect(safeReturnUrl(null)).toBe('/');
     expect(safeReturnUrl('')).toBe('/');
     expect(safeReturnUrl('//evil.example')).toBe('/');
+    expect(safeReturnUrl('\\evil.example')).toBe('/');
+    expect(safeReturnUrl('/\\evil.example')).toBe('/');
+    expect(safeReturnUrl('/%5Cevil.example')).toBe('/');
     expect(safeReturnUrl('https://evil.example')).toBe('/');
     expect(safeReturnUrl('/login')).toBe('/');
     expect(safeReturnUrl('/auth/github/callback')).toBe('/');

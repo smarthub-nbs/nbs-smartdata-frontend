@@ -398,4 +398,69 @@ describe('AuthService', () => {
     expect(service.canManageOwnDatasets()).toBeTrue();
     expect(service.canReviewDatasets()).toBeFalse();
   });
+
+  it('shares one refresh request across simultaneous callers', () => {
+    service.refreshAccessToken().subscribe();
+    service.refreshAccessToken().subscribe();
+
+    flushCsrf(httpMock);
+    const refresh = httpMock.expectOne(`${apiBase}/v1/auth/refresh/`);
+    refresh.flush({
+      success: true,
+      message: 'ok',
+      data: { access: 'shared-access-token' },
+    });
+
+    expect(service.getAccessToken()).toBe('shared-access-token');
+  });
+
+  it('clears a cached role when profile reload fails after refresh', () => {
+    localStorage.setItem(
+      'nbs_user',
+      JSON.stringify({
+        id: 'user-1',
+        name: 'Admin User',
+        email: 'admin@example.com',
+        role: 'admin',
+        initials: 'AU',
+        isVerified: true,
+      }),
+    );
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        AuthService,
+        ApiService,
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+        { provide: Router, useValue: router },
+      ],
+    });
+    service = TestBed.inject(AuthService);
+    httpMock = TestBed.inject(HttpTestingController);
+    expect(service.user()?.role).toBe('admin');
+
+    let profile: unknown;
+    service.loadCurrentUser().subscribe((value) => {
+      profile = value;
+    });
+
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/me/`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+    flushCsrf(httpMock);
+    httpMock.expectOne(`${apiBase}/v1/auth/refresh/`).flush({
+      success: true,
+      message: 'ok',
+      data: { access: 'refreshed-access-token' },
+    });
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/me/`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(profile).toBeNull();
+    expect(service.user()).toBeNull();
+    expect(service.isAuthenticated()).toBeFalse();
+    expect(localStorage.getItem('nbs_user')).toBeNull();
+  });
 });

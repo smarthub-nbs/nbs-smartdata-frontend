@@ -8,7 +8,15 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  map,
+  of,
+  shareReplay,
+  switchMap,
+  tap,
+} from 'rxjs';
 import { UserProfile, UserRole } from '@app/core/models/user.model';
 import { CsrfService } from '@app/core/services/csrf.service';
 import { ToastService } from '@app/core/services/toast.service';
@@ -254,6 +262,7 @@ export class AuthService {
       tap(() => {
         this.refreshInFlight = null;
       }),
+      shareReplay(1),
     );
 
     return this.refreshInFlight;
@@ -272,8 +281,17 @@ export class AuthService {
           return of(null);
         }
         return this.refreshAccessToken().pipe(
-          switchMap((token) => (token ? this.fetchCurrentUser() : of(null))),
-          catchError(() => of(null)),
+          switchMap((token) => {
+            if (!token) {
+              return of(null);
+            }
+            return this.fetchCurrentUser().pipe(
+              catchError(() => {
+                this.clearSession();
+                return of(null);
+              }),
+            );
+          }),
         );
       }),
     );

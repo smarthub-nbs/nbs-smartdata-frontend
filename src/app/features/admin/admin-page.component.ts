@@ -69,7 +69,12 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     icon: 'tag',
     requiresReview: true,
   },
-  { key: 'activity', label: 'Activity', icon: 'bar-chart' },
+  {
+    key: 'activity',
+    label: 'Activity',
+    icon: 'bar-chart',
+    requiresReview: true,
+  },
 ];
 
 @Component({
@@ -277,6 +282,12 @@ export class AdminPageComponent {
   }
 
   protected setSection(section: AdminSection): void {
+    if (
+      (section === 'activity' || section === 'taxonomy') &&
+      !this.canManageTaxonomy()
+    ) {
+      return;
+    }
     if (section === this.activeSection()) {
       return;
     }
