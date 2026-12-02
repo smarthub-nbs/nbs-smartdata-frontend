@@ -17,6 +17,7 @@ import {
   USER_ORDERING_FIELDS,
   UserOrderingField,
 } from '@app/features/users/models/user-management.model';
+import { UsersDirectoryStore } from '@app/features/users/services/users-directory.store';
 import { UsersWorkspaceFacade } from '@app/features/users/services/users-workspace.facade';
 import { ButtonComponent, IconComponent, ModalComponent } from '@shared/ui';
 import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
@@ -38,7 +39,7 @@ import { PageStateComponent } from '@app/shared/components/page-state/page-state
   ],
   templateUrl: './users-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [UsersWorkspaceFacade],
+  providers: [UsersWorkspaceFacade, UsersDirectoryStore],
 })
 export class UsersPageComponent {
   protected readonly facade = inject(UsersWorkspaceFacade);

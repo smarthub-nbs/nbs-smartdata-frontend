@@ -6,7 +6,7 @@
       <app-icon name="clock" [size]="16" class="text-nbs-primary" />
       <span class="text-sm font-semibold text-nbs-ink">Activity log</span>
       @if (!loading() && entries().length > 0) {
-      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium tabular-nums text-nbs-muted">
+      <span class="rounded-full bg-nbs-surface px-2 py-0.5 text-xs font-medium tabular-nums text-nbs-muted">
         {{ entries().length }}
       </span>
       }

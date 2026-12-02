@@ -292,7 +292,7 @@ export class AdminPageComponent {
       'inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none';
     return section === this.activeSection()
       ? `${base} bg-nbs-primary/10 text-nbs-primary`
-      : `${base} text-slate-600 hover:bg-slate-100 hover:text-slate-900`;
+      : `${base} text-nbs-muted hover:bg-nbs-surface hover:text-nbs-ink`;
   }
 
   private syncUrl(): void {

@@ -333,7 +333,7 @@ export class DatasetWorkflowDetailComponent {
       'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none';
     return complete
       ? `${base} bg-nbs-primary/10 text-nbs-primary`
-      : `${base} bg-slate-50 text-slate-600 hover:bg-slate-100`;
+      : `${base} bg-nbs-surface text-nbs-muted hover:bg-nbs-surface`;
   }
 
   protected sectionTabClasses(key: string): string {
@@ -341,7 +341,7 @@ export class DatasetWorkflowDetailComponent {
       'cursor-pointer whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none';
     return this.activeSectionNav() === key
       ? `${base} bg-nbs-primary/10 text-nbs-primary`
-      : `${base} text-slate-500 hover:bg-slate-50 hover:text-slate-700`;
+      : `${base} text-nbs-muted hover:bg-nbs-surface hover:text-nbs-ink`;
   }
 
   private sectionElement(key: string): HTMLElement | undefined {
@@ -447,7 +447,7 @@ export class DatasetWorkflowDetailComponent {
 
   protected ownerRowClasses(userId: string): string {
     const base =
-      'flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-slate-50';
+      'flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-nbs-surface';
     return this.selectedOwnerId() === userId
       ? `${base} bg-nbs-primary/5`
       : base;

@@ -1,7 +1,7 @@
 <div class="space-y-4">
   <div class="relative">
     <app-icon name="search" [size]="16"
-      class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+      class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-nbs-muted" />
     <label>
       <span class="sr-only">Search datasets</span>
       <input type="search" placeholder="Search by title…"
@@ -33,7 +33,7 @@
       Select page
     </label>
     } @else {
-    <p class="hidden items-center gap-1 text-[11px] text-slate-400 lg:flex">
+    <p class="hidden items-center gap-1 text-[11px] text-nbs-muted lg:flex">
       <kbd class="rounded border border-nbs-border bg-nbs-surface px-1 font-sans text-[10px] text-nbs-muted">↑</kbd>
       <kbd class="rounded border border-nbs-border bg-nbs-surface px-1 font-sans text-[10px] text-nbs-muted">↓</kbd>
       to navigate
@@ -63,7 +63,7 @@
             <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-nbs-muted">
               @if (item.categoryName) {
               <span class="inline-flex min-w-0 items-center gap-1">
-                <app-icon name="layers" [size]="11" class="shrink-0 text-slate-400" />
+                <app-icon name="layers" [size]="11" class="shrink-0 text-nbs-muted" />
                 <span class="truncate">{{ item.categoryName }}</span>
               </span>
               }

@@ -5,6 +5,8 @@ import {
   UserListResponse,
 } from '@app/features/users/models/user-management.model';
 import { UserManagementService } from '@app/features/users/services/user-management.service';
+import { ToastService } from '@app/core/services/toast.service';
+import { UsersDirectoryStore } from '@app/features/users/services/users-directory.store';
 import { UsersWorkspaceFacade } from '@app/features/users/services/users-workspace.facade';
 import { of } from 'rxjs';
 
@@ -54,7 +56,12 @@ describe('UsersWorkspaceFacade', () => {
     TestBed.configureTestingModule({
       providers: [
         UsersWorkspaceFacade,
+        UsersDirectoryStore,
         { provide: UserManagementService, useValue: usersApi },
+        {
+          provide: ToastService,
+          useValue: { error: () => undefined, success: () => undefined },
+        },
         {
           provide: AuthService,
           useValue: { user: () => ({ id: 'admin-1' }) },

@@ -268,13 +268,13 @@ export class DatasetWorkflowPanelComponent {
     const active = this.facade.statusFilter() === filter;
     return active
       ? `${base} bg-nbs-primary text-white`
-      : `${base} bg-slate-100 text-slate-600 hover:bg-slate-200`;
+      : `${base} bg-nbs-surface text-nbs-muted hover:bg-nbs-surface`;
   }
 
   protected statCountClasses(filter: StatusFilter): string {
     const base = 'tabular-nums';
     return this.facade.statusFilter() === filter
       ? `${base} text-white/75`
-      : `${base} text-slate-400`;
+      : `${base} text-nbs-muted`;
   }
 }

@@ -32,7 +32,7 @@ export function workflowStatusChipClasses(
     case 'rejected':
       return `${base} bg-nbs-danger-soft text-nbs-danger`;
     default:
-      return `${base} bg-slate-100 text-slate-600`;
+      return `${base} bg-nbs-surface text-nbs-muted`;
   }
 }
 
