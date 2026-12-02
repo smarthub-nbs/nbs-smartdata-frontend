@@ -23,6 +23,7 @@ import {
   StatusFilter,
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminTaxonomyStore } from '@app/features/admin/services/admin-taxonomy.store';
+import { AdminWorkspaceActions } from '@app/features/admin/services/admin-workspace-actions';
 import { AdminWorkspaceStore } from '@app/features/admin/services/admin-workspace.store';
 import { AdminBulkJobService } from '@app/features/admin/services/admin-bulk-job.service';
 import { AdminQueueStore } from '@app/features/admin/services/admin-queue.store';
@@ -79,6 +80,7 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
 
 @Component({
   selector: 'app-admin-page',
+  standalone: true,
   imports: [
     DatePipe,
     DecimalPipe,
@@ -96,6 +98,7 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     AdminWorkspaceStore,
+    AdminWorkspaceActions,
     AdminBulkJobService,
     AdminQueueStore,
     AdminTaxonomyStore,

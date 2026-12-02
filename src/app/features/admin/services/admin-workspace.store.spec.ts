@@ -3,11 +3,13 @@ import { provideRouter } from '@angular/router';
 import { AuthService } from '@app/core/auth/auth.service';
 import { ToastService } from '@app/core/services/toast.service';
 import {
+  AdminDatasetDraft,
   AdminDatasetQueueResponse,
   AdminDatasetQueueSummary,
   AdminDatasetRecord,
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminDatasetWorkflowService } from '@app/features/admin/services/admin-dataset-workflow.service';
+import { AdminWorkspaceActions } from '@app/features/admin/services/admin-workspace-actions';
 import { AdminWorkspaceStore } from '@app/features/admin/services/admin-workspace.store';
 import { AdminBulkJobService } from '@app/features/admin/services/admin-bulk-job.service';
 import { AdminQueueStore } from '@app/features/admin/services/admin-queue.store';
@@ -78,6 +80,9 @@ describe('AdminWorkspaceStore', () => {
       'submitForReview',
       'reviewDataset',
       'publishDataset',
+      'createDraftWithMetadata',
+      'uploadFile',
+      'deleteDataset',
     ]);
     datasetService = jasmine.createSpyObj('DatasetService', [
       'markCatalogStale',
@@ -105,6 +110,7 @@ describe('AdminWorkspaceStore', () => {
     TestBed.configureTestingModule({
       providers: [
         AdminWorkspaceStore,
+        AdminWorkspaceActions,
         AdminBulkJobService,
         AdminQueueStore,
         provideRouter([]),
@@ -191,6 +197,7 @@ describe('AdminWorkspaceStore', () => {
     TestBed.configureTestingModule({
       providers: [
         AdminWorkspaceStore,
+        AdminWorkspaceActions,
         AdminBulkJobService,
         AdminQueueStore,
         provideRouter([]),
@@ -215,5 +222,65 @@ describe('AdminWorkspaceStore', () => {
     expect(publisherStore.items().length).toBe(1);
     expect(publisherStore.items()[0].status).toBe('in_review');
     expect(publisherStore.summary().in_review).toBe(1);
+  });
+
+  it('creates a draft, uploads the file, and submits it for review', () => {
+    const draft: AdminDatasetDraft = {
+      categoryId: 'cat-1',
+      title: 'Climate Draft',
+      description: 'Draft description',
+      license: 'Open',
+      frequency: 'annual',
+      region: 'National',
+      year: 2022,
+      tagName: 'climate',
+    };
+    const file = new File(['rows'], 'climate.csv', { type: 'text/csv' });
+    workflow.createDraftWithMetadata.and.returnValue(of('ds-new'));
+    workflow.uploadFile.and.returnValue(of(undefined));
+    store.init();
+
+    let createdId = '';
+    store.createDraft(draft, file).subscribe((id) => {
+      createdId = id;
+    });
+
+    expect(createdId).toBe('ds-new');
+    expect(workflow.createDraftWithMetadata).toHaveBeenCalledWith(draft, false);
+    expect(workflow.uploadFile).toHaveBeenCalledWith('ds-new', file);
+    expect(toast.success).toHaveBeenCalledWith(
+      'Draft created and file uploaded. Complete any remaining requirements, then submit for review.',
+    );
+
+    store.submit('ds-new');
+    expect(workflow.submitForReview).toHaveBeenCalledWith('ds-new');
+  });
+
+  it('leaves the created draft in place when the file upload fails', () => {
+    const draft: AdminDatasetDraft = {
+      categoryId: 'cat-1',
+      title: 'Climate Draft',
+      description: 'Draft description',
+      license: 'Open',
+      frequency: 'annual',
+      region: 'National',
+      year: 2022,
+      tagName: 'climate',
+    };
+    const file = new File(['rows'], 'climate.csv', { type: 'text/csv' });
+    workflow.createDraftWithMetadata.and.returnValue(of('ds-new'));
+    workflow.uploadFile.and.returnValue(
+      throwError(() => new Error('Upload failed')),
+    );
+    store.init();
+
+    store.createDraft(draft, file).subscribe({
+      error: () => undefined,
+    });
+
+    expect(workflow.createDraftWithMetadata).toHaveBeenCalled();
+    expect(workflow.deleteDataset).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Upload failed');
+    expect(store.actionLoading()).toBe('');
   });
 });
