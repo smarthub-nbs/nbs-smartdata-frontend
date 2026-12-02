@@ -25,16 +25,22 @@ const dataset: Dataset = {
 describe('DatasetDetailEnrichmentService', () => {
   let service: DatasetDetailEnrichmentService;
   let auth: jasmine.SpyObj<Pick<AuthService, 'isAuthenticated' | 'isAdmin'>>;
+  let datasetService: jasmine.SpyObj<
+    Pick<DatasetService, 'getById' | 'loadDatasetById' | 'visibleDataset'>
+  >;
   let enrichment: jasmine.SpyObj<
     Pick<DatasetEnrichmentService, 'getUpdateHistory' | 'getIndexingStatus'>
   >;
 
   beforeEach(() => {
-    const datasetService: jasmine.SpyObj<
-      Pick<DatasetService, 'getById' | 'loadDatasetById'>
-    > = jasmine.createSpyObj('DatasetService', ['getById', 'loadDatasetById']);
+    datasetService = jasmine.createSpyObj('DatasetService', [
+      'getById',
+      'loadDatasetById',
+      'visibleDataset',
+    ]);
     datasetService.getById.and.returnValue(dataset);
     datasetService.loadDatasetById.and.returnValue(of(dataset));
+    datasetService.visibleDataset.and.returnValue(dataset);
 
     auth = jasmine.createSpyObj('AuthService', ['isAuthenticated', 'isAdmin']);
     auth.isAuthenticated.and.returnValue(false);
@@ -69,6 +75,18 @@ describe('DatasetDetailEnrichmentService', () => {
         history: [],
         indexing: null,
       });
+      expect(enrichment.getUpdateHistory).not.toHaveBeenCalled();
+      expect(enrichment.getIndexingStatus).not.toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('does not load history when the dataset stays off the page', (done) => {
+    auth.isAuthenticated.and.returnValue(true);
+    datasetService.visibleDataset.and.returnValue(undefined);
+
+    service.loadForDatasetId(dataset.id).subscribe((state) => {
+      expect(state).toBeNull();
       expect(enrichment.getUpdateHistory).not.toHaveBeenCalled();
       expect(enrichment.getIndexingStatus).not.toHaveBeenCalled();
       done();

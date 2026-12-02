@@ -26,18 +26,21 @@ export class DatasetDetailEnrichmentService {
       return of(null);
     }
 
-    const cached = this.datasetService.getById(datasetId);
-    const dataset$ = this.datasetService
-      .loadDatasetById(datasetId)
-      .pipe(catchError(() => (cached ? of(cached) : of(null))));
+    const dataset$ = this.datasetService.loadDatasetById(datasetId).pipe(
+      catchError(() => {
+        const cached = this.datasetService.getById(datasetId);
+        return cached ? of(cached) : of(null);
+      }),
+    );
 
     return dataset$.pipe(
-      switchMap((dataset) => {
-        if (!dataset) {
+      switchMap(() => {
+        const visible = this.datasetService.visibleDataset(datasetId);
+        if (!visible) {
           return of(null);
         }
 
-        return this.loadEnrichment(dataset.id);
+        return this.loadEnrichment(visible.id);
       }),
     );
   }
