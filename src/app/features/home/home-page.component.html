@@ -50,16 +50,18 @@
             {{ stats.topicCount | number }}
           </dd>
         </div>
-        <div class="nbs-kpi text-center">
-          <dt
-            class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
-          >
-            Latest update
-          </dt>
-          <dd class="mt-1 text-lg font-semibold text-nbs-ink">
-            {{ stats.latestUpdate | date: 'mediumDate' }}
-          </dd>
-        </div>
+        @if (stats.latestUpdate) {
+          <div class="nbs-kpi text-center">
+            <dt
+              class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
+            >
+              Latest update
+            </dt>
+            <dd class="mt-1 text-lg font-semibold text-nbs-ink">
+              {{ stats.latestUpdate | date: 'mediumDate' }}
+            </dd>
+          </div>
+        }
       </dl>
     </section>
   }

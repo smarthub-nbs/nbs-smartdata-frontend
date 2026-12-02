@@ -17,7 +17,14 @@ export class MockDatasetAdapter implements DatasetAdapter {
   private topics: DatasetTopic[] = structuredClone(MOCK_TOPICS);
 
   list(filters?: DatasetFilters): Observable<Dataset[]> {
-    return of(this.applyFilters(structuredClone(this.datasets), filters));
+    return of(
+      this.applyFilters(structuredClone(this.datasets), filters).map(
+        (dataset) => ({
+          ...dataset,
+          status: dataset.status ?? 'published',
+        }),
+      ),
+    );
   }
 
   getById(id: string): Observable<Dataset> {

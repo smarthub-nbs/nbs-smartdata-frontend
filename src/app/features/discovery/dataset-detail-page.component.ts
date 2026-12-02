@@ -53,7 +53,7 @@ export class DatasetDetailPageComponent {
 
   protected readonly dataset = computed(() => {
     const id = this.datasetId();
-    return id ? this.datasetService.getById(id) : undefined;
+    return id ? this.datasetService.visibleDataset(id) : undefined;
   });
 
   protected readonly isDatasetSaved = computed(() => {

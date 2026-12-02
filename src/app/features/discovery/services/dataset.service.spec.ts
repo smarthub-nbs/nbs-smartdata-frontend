@@ -1,3 +1,5 @@
+import { AuthService } from '@app/core/services/auth.service';
+import { UserProfile } from '@app/core/models/user.model';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -28,10 +30,12 @@ const dataset: Dataset = {
   updatedAt: '2026-01-01',
   recordCount: 10,
   license: 'Open',
+  status: 'published',
 };
 
 describe('DatasetService', () => {
   let service: DatasetService;
+  let auth: jasmine.SpyObj<Pick<AuthService, 'canSeeAllDatasets' | 'user'>>;
 
   beforeEach(() => {
     const adapter = jasmine.createSpyObj('DatasetAdapter', [
@@ -42,6 +46,9 @@ describe('DatasetService', () => {
 
     adapter.list.and.returnValue(of([{ ...dataset }]));
     adapter.listTopics.and.returnValue(of([]));
+    auth = jasmine.createSpyObj('AuthService', ['canSeeAllDatasets', 'user']);
+    auth.canSeeAllDatasets.and.returnValue(false);
+    auth.user.and.returnValue(null);
 
     TestBed.configureTestingModule({
       providers: [
@@ -52,6 +59,7 @@ describe('DatasetService', () => {
           provide: DATASET_ADAPTER,
           useValue: adapter,
         },
+        { provide: AuthService, useValue: auth },
       ],
     });
 
@@ -109,6 +117,37 @@ describe('DatasetService', () => {
       expect(merged?.recordCount).toBe(12);
       done();
     }, 0);
+  });
+
+  it('does not put an unpublished dataset on the public catalog', () => {
+    const adapter = TestBed.inject(
+      DATASET_ADAPTER,
+    ) as jasmine.SpyObj<DatasetAdapter>;
+    const draft: Dataset = {
+      ...dataset,
+      id: 'draft-1',
+      title: 'Unpublished census',
+      region: 'Secret region',
+      status: 'draft',
+      ownerId: 'owner-1',
+    };
+    adapter.getById.and.returnValue(of(draft));
+
+    service.loadDatasetById(draft.id).subscribe();
+
+    expect(service.getById(draft.id)).toBeUndefined();
+    expect(service.filteredDatasets().map((item) => item.id)).not.toContain(
+      'draft-1',
+    );
+    expect(service.regions()).not.toContain('Secret region');
+    expect(service.visibleDataset(draft.id)).toBeUndefined();
+
+    auth.user.and.returnValue({ id: 'owner-1' } as UserProfile);
+    expect(service.visibleDataset(draft.id)?.title).toBe('Unpublished census');
+
+    auth.user.and.returnValue({ id: 'other-user' } as UserProfile);
+    auth.canSeeAllDatasets.and.returnValue(true);
+    expect(service.visibleDataset(draft.id)?.id).toBe('draft-1');
   });
 
   it('ignores null, zero, and unchanged preview totals', () => {

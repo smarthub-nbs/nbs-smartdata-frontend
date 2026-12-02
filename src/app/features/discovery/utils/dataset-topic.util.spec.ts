@@ -25,6 +25,7 @@ const dataset = (
   updatedAt: '2026-01-01',
   recordCount: 1,
   license: 'Open',
+  status: 'published',
 });
 
 describe('dataset-topic.util', () => {
@@ -54,6 +55,23 @@ describe('dataset-topic.util', () => {
     const published = buildPublishedTopics(topics, [
       dataset('population', 'Population'),
     ]);
+
+    expect(published.map((topic) => topic.slug)).toEqual(['population']);
+    expect(published[0]?.datasetCount).toBe(1);
+  });
+
+  it('does not count draft or in-review datasets', () => {
+    const published = buildPublishedTopics(
+      [],
+      [
+        dataset('population', 'Population', 'published-1'),
+        { ...dataset('population', 'Population', 'draft-1'), status: 'draft' },
+        {
+          ...dataset('health', 'Health', 'review-1'),
+          status: 'in_review',
+        },
+      ],
+    );
 
     expect(published.map((topic) => topic.slug)).toEqual(['population']);
     expect(published[0]?.datasetCount).toBe(1);

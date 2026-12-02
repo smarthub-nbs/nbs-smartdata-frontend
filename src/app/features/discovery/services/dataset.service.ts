@@ -19,6 +19,7 @@ import {
   tap,
 } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
+import { AuthService } from '@app/core/services/auth.service';
 import { DATASET_ADAPTER } from '@app/features/discovery/adapters/dataset.adapter';
 import { ApiService } from '@app/core/services/api.service';
 import {
@@ -28,7 +29,10 @@ import {
   DatasetTopic,
   EMPTY_DATASET_FILTERS,
 } from '@app/features/discovery/models/dataset.model';
-import { buildPublishedTopics } from '@app/features/discovery/utils/dataset-topic.util';
+import {
+  buildPublishedTopics,
+  isPublishedDataset,
+} from '@app/features/discovery/utils/dataset-topic.util';
 import {
   AsyncState,
   errorState,
@@ -41,6 +45,7 @@ import {
 export class DatasetService {
   private readonly adapter = inject(DATASET_ADAPTER);
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly datasets = signal<Dataset[]>([]);
@@ -67,15 +72,27 @@ export class DatasetService {
   readonly filteredDatasets = computed(() => this.datasets());
 
   readonly regions = computed(() => [
-    ...new Set(this.facetDatasets().map((d) => d.region)),
+    ...new Set(this.facetDatasets().map((d) => d.region).filter(Boolean)),
   ]);
 
   readonly formats = computed(() => [
-    ...new Set(this.facetDatasets().map((d) => d.format)),
+    ...new Set(
+      this.facetDatasets()
+        .map((d) => d.format)
+        .filter((format): format is NonNullable<typeof format> =>
+          Boolean(format),
+        ),
+    ),
   ]);
 
   readonly frequencies = computed(() => [
-    ...new Set(this.facetDatasets().map((d) => d.frequency)),
+    ...new Set(
+      this.facetDatasets()
+        .map((d) => d.frequency)
+        .filter((frequency): frequency is NonNullable<typeof frequency> =>
+          Boolean(frequency),
+        ),
+    ),
   ]);
 
   readonly licenses = computed(() =>
@@ -246,6 +263,19 @@ export class DatasetService {
     return this.datasets().find((d) => d.id === id);
   }
 
+  /** Published catalog row, or an unpublished row the current user may manage. */
+  visibleDataset(id: string): Dataset | undefined {
+    const published = this.getById(id);
+    if (published) {
+      return published;
+    }
+    const detail = this.loadedDetail(id);
+    if (!detail || !this.canViewDataset(detail)) {
+      return undefined;
+    }
+    return detail;
+  }
+
   loadDatasetById(id: string): Observable<Dataset> {
     this.detailState.set(loadingState());
 
@@ -314,18 +344,23 @@ export class DatasetService {
   }
 
   patchLocalDataset(id: string, patch: Partial<Dataset>): void {
-    const current = this.getById(id);
+    const current = this.getById(id) ?? this.loadedDetail(id);
     if (!current) {
       return;
     }
-    this.mergeDataset({ ...current, ...patch });
+    const next = { ...current, ...patch };
+    this.mergeDataset(next);
+    const state = this.detailState();
+    if (state.status === 'success' && state.data.id === id) {
+      this.detailState.set(successState(next));
+    }
   }
 
   patchRecordCountFromPreview(id: string, totalRows: number | null): void {
     if (totalRows === null || totalRows <= 0) {
       return;
     }
-    const current = this.getById(id);
+    const current = this.getById(id) ?? this.loadedDetail(id);
     if (!current || current.recordCount === totalRows) {
       return;
     }
@@ -354,13 +389,18 @@ export class DatasetService {
     incoming: Dataset[],
   ): Dataset[] {
     const byId = new Map(existing.map((dataset) => [dataset.id, dataset]));
-    return incoming.map((dataset) => {
+    return incoming.filter(isPublishedDataset).map((dataset) => {
       const previous = byId.get(dataset.id);
       return previous ? this.mergeDatasetRecord(previous, dataset) : dataset;
     });
   }
 
   private mergeDataset(dataset: Dataset): void {
+    if (!isPublishedDataset(dataset)) {
+      this.removeFromCatalog(dataset.id);
+      return;
+    }
+
     const apply = (items: Dataset[]) => {
       const index = items.findIndex((item) => item.id === dataset.id);
       if (index < 0) {
@@ -373,6 +413,30 @@ export class DatasetService {
 
     this.datasets.update(apply);
     this.facetDatasets.update(apply);
+  }
+
+  private removeFromCatalog(id: string): void {
+    const drop = (items: Dataset[]) => items.filter((item) => item.id !== id);
+    this.datasets.update(drop);
+    this.facetDatasets.update(drop);
+  }
+
+  private loadedDetail(id: string): Dataset | undefined {
+    const state = this.detailState();
+    return state.status === 'success' && state.data.id === id
+      ? state.data
+      : undefined;
+  }
+
+  private canViewDataset(dataset: Dataset): boolean {
+    if (isPublishedDataset(dataset)) {
+      return true;
+    }
+    if (this.auth.canSeeAllDatasets()) {
+      return true;
+    }
+    const userId = this.auth.user()?.id;
+    return Boolean(userId && dataset.ownerId && dataset.ownerId === userId);
   }
 
   /**

@@ -87,7 +87,7 @@ export class DatasetCreateDraftComponent {
       [Validators.required, Validators.maxLength(METADATA_TITLE_MAX_LENGTH)],
     ],
     description: ['', Validators.required],
-    license: ['Open Government Licence - Tanzania', Validators.required],
+    license: ['', Validators.required],
     frequency: this.fb.nonNullable.control<DatasetFrequencyValue>(
       'annual',
       Validators.required,
@@ -179,7 +179,7 @@ export class DatasetCreateDraftComponent {
       categoryId: '',
       title: '',
       description: '',
-      license: 'Open Government Licence - Tanzania',
+      license: '',
       frequency: 'annual',
       region: 'National',
       year: String(new Date().getFullYear()),

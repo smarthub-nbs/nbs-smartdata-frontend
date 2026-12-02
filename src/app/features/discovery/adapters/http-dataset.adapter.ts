@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
+import { isPublishedDataset } from '@app/features/discovery/utils/dataset-topic.util';
 import { DatasetAdapter } from '@app/features/discovery/adapters/dataset-adapter.interface';
 import {
   Dataset,
@@ -51,6 +52,7 @@ interface BackendDataset {
   id: string;
   slug: string;
   status?: string;
+  publisher_user_id?: string | null;
   category: BackendCategory | null;
   metadata?: BackendDatasetMetadata[];
   tags?: BackendTag[];
@@ -67,7 +69,13 @@ export class HttpDatasetAdapter implements DatasetAdapter {
 
     return this.api
       .get<BackendDataset[]>('/v1/dataset/', params)
-      .pipe(map((items) => items.map((dataset) => this.toDataset(dataset))));
+      .pipe(
+        map((items) =>
+          items
+            .filter(isPublishedDataset)
+            .map((dataset) => this.toDataset(dataset)),
+        ),
+      );
   }
 
   getById(id: string): Observable<Dataset> {
@@ -90,14 +98,11 @@ export class HttpDatasetAdapter implements DatasetAdapter {
     );
   }
 
-  private toListParams(
-    filters?: DatasetFilters,
-  ): Record<string, string> | undefined {
+  private toListParams(filters?: DatasetFilters): Record<string, string> {
+    const params: Record<string, string> = { status: 'published' };
     if (!filters) {
-      return undefined;
+      return params;
     }
-
-    const params: Record<string, string> = {};
     const query = filters.query.trim();
     if (query) {
       params['q'] = query;
@@ -127,39 +132,34 @@ export class HttpDatasetAdapter implements DatasetAdapter {
       params['year'] = filters.year;
     }
 
-    return Object.keys(params).length > 0 ? params : undefined;
+    return params;
   }
 
   private toDataset(dataset: BackendDataset): Dataset {
     const metadata = this.resolveMetadata(dataset.metadata);
     const topic = dataset.category;
     const title = this.resolveDisplayTitle(metadata, dataset.slug);
-    const year = metadata?.year ?? yearInTitle(title);
+    const year = metadata?.year ?? null;
 
     return {
       id: dataset.id,
       metadataId: metadata?.id ?? null,
       primaryFileId: this.resolvePrimaryFileId(dataset),
       status: this.resolveStatus(dataset.status),
+      ownerId: dataset.publisher_user_id ?? null,
       year,
       title,
-      description: this.resolveDisplayDescription(metadata, {
-        topicName: topic?.name ?? 'Official statistics',
-        region: metadata?.region?.trim() || 'National',
-        format: this.resolveFormat(dataset),
-        year,
-      }),
+      description: metadata?.description?.trim() || '',
       topicSlug: topic?.slug ?? 'uncategorized',
       topicName: topic?.name ?? 'Uncategorized',
       format: this.resolveFormat(dataset),
       frequency: this.resolveFrequency(metadata?.frequency),
-      region: metadata?.region?.trim() || 'National',
+      region: metadata?.region?.trim() || '',
       keywords: this.resolveKeywords(dataset, topic?.slug),
-      publisher: metadata?.publisher_name?.trim() || 'NBS',
-      updatedAt: dataset.published_at ?? new Date().toISOString(),
+      publisher: metadata?.publisher_name?.trim() || '',
+      updatedAt: dataset.published_at?.trim() || null,
       recordCount: 0,
-      license:
-        metadata?.license?.trim() || 'Open Government Licence - Tanzania',
+      license: metadata?.license?.trim() || '',
     };
   }
 
@@ -194,23 +194,6 @@ export class HttpDatasetAdapter implements DatasetAdapter {
       .join(' ');
 
     return fromSlug || 'Untitled dataset';
-  }
-
-  private resolveDisplayDescription(
-    metadata: BackendDatasetMetadata | undefined,
-    context: {
-      topicName: string;
-      region: string;
-      format: string;
-      year: number | null;
-    },
-  ): string {
-    const text = metadata?.description?.trim();
-    if (text) {
-      return text;
-    }
-    const year = context.year ? ` for ${context.year}` : '';
-    return `${context.topicName} dataset${year}, ${context.region}. ${context.format} file.`;
   }
 
   private resolveStatus(status?: string): DatasetWorkflowStatus | undefined {
@@ -253,7 +236,7 @@ export class HttpDatasetAdapter implements DatasetAdapter {
     return primary?.id ?? null;
   }
 
-  private resolveFormat(dataset: BackendDataset): DatasetFormat {
+  private resolveFormat(dataset: BackendDataset): DatasetFormat | null {
     const fileFormat = dataset.versions
       ?.flatMap((version) => version.files ?? [])
       .map((file) => file.file_format.toUpperCase())
@@ -272,22 +255,23 @@ export class HttpDatasetAdapter implements DatasetAdapter {
         ].includes(format),
       ) as DatasetFormat | undefined;
 
-    return fileFormat ?? 'CSV';
+    return fileFormat ?? null;
   }
 
-  private resolveFrequency(frequency: string | undefined): DatasetFrequency {
-    switch (frequency) {
+  private resolveFrequency(
+    frequency: string | undefined,
+  ): DatasetFrequency | null {
+    switch (frequency?.trim().toLowerCase()) {
+      case 'annual':
+      case 'yearly':
+        return 'Annual';
       case 'quarterly':
         return 'Quarterly';
       case 'monthly':
         return 'Monthly';
       default:
-        return 'Annual';
+        return null;
     }
   }
 }
 
-function yearInTitle(title: string): number | null {
-  const match = /\b(?:19|20)\d{2}\b/.exec(title);
-  return match ? Number(match[0]) : null;
-}

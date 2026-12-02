@@ -100,11 +100,11 @@ export function toAdminMetadata(
     metadataId: metadata?.id ?? null,
     title: metadata?.title ?? '',
     description: metadata?.description ?? '',
-    license: metadata?.license ?? 'Open Government Licence - Tanzania',
+    license: metadata?.license?.trim() || '',
     frequency: toFrequencyValue(metadata?.frequency),
     region: metadata?.region ?? 'National',
     year: metadata?.year ?? null,
-    publisher: metadata?.publisher_name ?? 'NBS',
+    publisher: metadata?.publisher_name?.trim() || '',
   };
 }
 

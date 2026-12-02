@@ -62,6 +62,6 @@ export class DatasetDownloadService {
     if (mimeType.includes('json')) {
       return 'json';
     }
-    return format.toLowerCase();
+    return format?.toLowerCase() ?? 'bin';
   }
 }

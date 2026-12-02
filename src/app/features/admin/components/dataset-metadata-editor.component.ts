@@ -114,7 +114,7 @@ export class DatasetMetadataEditorComponent {
       { label: 'License', value: raw.license },
       { label: 'Region', value: raw.region },
       { label: 'Year', value: raw.year },
-      { label: 'Publisher', value: this.publisher() || 'NBS' },
+      { label: 'Publisher', value: this.publisher() },
     ];
   });
 

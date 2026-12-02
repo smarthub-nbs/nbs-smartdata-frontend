@@ -27,7 +27,7 @@ interface PathwayCard {
 interface CatalogStats {
   datasetCount: number;
   topicCount: number;
-  latestUpdate: string;
+  latestUpdate: string | null;
 }
 
 @Component({
@@ -88,12 +88,14 @@ export class HomePageComponent {
     }
 
     const updateTimes = datasets
-      .map((dataset) => Date.parse(dataset.updatedAt))
+      .flatMap((dataset) =>
+        dataset.updatedAt ? [Date.parse(dataset.updatedAt)] : [],
+      )
       .filter((time) => Number.isFinite(time));
     const latestUpdate =
       updateTimes.length > 0
         ? new Date(Math.max(...updateTimes)).toISOString()
-        : datasets[0].updatedAt;
+        : null;
 
     const topicCount = this.datasetService
       .topics()

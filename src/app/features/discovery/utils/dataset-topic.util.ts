@@ -8,19 +8,24 @@ export function isMeaningfulTopic(name: string, slug: string): boolean {
   return normalized !== 'uncategorized' && slug !== 'uncategorized';
 }
 
+export function isPublishedDataset(dataset: { status?: string }): boolean {
+  return dataset.status === 'published';
+}
+
 /** Topics visible in public discovery: only categories with at least one published dataset. */
 export function buildPublishedTopics(
   topics: DatasetTopic[],
   datasets: Dataset[],
 ): DatasetTopic[] {
-  const counts = datasets.reduce<Map<string, number>>((map, dataset) => {
+  const published = datasets.filter(isPublishedDataset);
+  const counts = published.reduce<Map<string, number>>((map, dataset) => {
     map.set(dataset.topicSlug, (map.get(dataset.topicSlug) ?? 0) + 1);
     return map;
   }, new Map());
 
   const topicBySlug = new Map(topics.map((topic) => [topic.slug, topic]));
 
-  for (const dataset of datasets) {
+  for (const dataset of published) {
     if (!topicBySlug.has(dataset.topicSlug)) {
       topicBySlug.set(dataset.topicSlug, {
         id: dataset.topicSlug,

@@ -43,29 +43,37 @@
     </div>
   </div>
 
-  <p class="mt-2 line-clamp-3 flex-1 text-sm text-nbs-muted">
-    {{ dataset().description }}
-  </p>
+  @if (dataset().description) {
+    <p class="mt-2 line-clamp-3 flex-1 text-sm text-nbs-muted">
+      {{ dataset().description }}
+    </p>
+  }
 
   <dl class="mt-4 grid grid-cols-2 gap-2 text-xs text-nbs-muted">
     <div>
       <dt class="text-nbs-muted">Topic</dt>
       <dd class="font-medium">{{ dataset().topicName }}</dd>
     </div>
-    <div>
-      <dt class="text-nbs-muted">Region</dt>
-      <dd class="font-medium">{{ dataset().region }}</dd>
-    </div>
-    <div>
-      <dt class="text-nbs-muted">Format</dt>
-      <dd class="font-medium">{{ dataset().format }}</dd>
-    </div>
-    <div>
-      <dt class="text-nbs-muted">Updated</dt>
-      <dd class="font-medium">
-        {{ dataset().updatedAt | date: 'mediumDate' }}
-      </dd>
-    </div>
+    @if (dataset().region) {
+      <div>
+        <dt class="text-nbs-muted">Region</dt>
+        <dd class="font-medium">{{ dataset().region }}</dd>
+      </div>
+    }
+    @if (dataset().format) {
+      <div>
+        <dt class="text-nbs-muted">Format</dt>
+        <dd class="font-medium">{{ dataset().format }}</dd>
+      </div>
+    }
+    @if (dataset().updatedAt) {
+      <div>
+        <dt class="text-nbs-muted">Updated</dt>
+        <dd class="font-medium">
+          {{ dataset().updatedAt | date: 'mediumDate' }}
+        </dd>
+      </div>
+    }
   </dl>
 
   <span
