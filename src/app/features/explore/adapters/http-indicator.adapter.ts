@@ -12,6 +12,7 @@ import {
   hasCensusGeography,
   yFieldName,
 } from '@app/shared/geo/census-geo.util';
+import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 
 interface BackendCategory {
   id: string;
@@ -427,14 +428,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
   private resolveMetadata(
     records: BackendDatasetMetadata[] | undefined,
   ): BackendDatasetMetadata | undefined {
-    if (!records?.length) {
-      return undefined;
-    }
-    return (
-      records.find(
-        (record) => record.title?.trim() || record.description?.trim(),
-      ) ?? records.at(-1)
-    );
+    return latestPopulatedMetadata(records);
   }
 
   private resolveTitle(

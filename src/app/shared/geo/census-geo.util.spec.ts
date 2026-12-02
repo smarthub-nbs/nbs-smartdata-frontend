@@ -145,5 +145,8 @@ describe('census-geo.util', () => {
     expect(displayMeasure('data_value', 'Population size (2022)')).toBe(
       'people',
     );
+    expect(displayMeasure('data_value', 'Population growth rate')).toBe(
+      'count',
+    );
   });
 });

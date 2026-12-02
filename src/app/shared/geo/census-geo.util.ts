@@ -448,7 +448,7 @@ export function publicIndicatorLead(description: string): string {
 
 export function displayMeasure(unit: string, name: string): string {
   if (unit === 'data_value' || unit === 'datavalue' || unit === 'count') {
-    return /population/i.test(name) ? 'people' : 'count';
+    return /population size|usual residents/i.test(name) ? 'people' : 'count';
   }
   return unit;
 }
