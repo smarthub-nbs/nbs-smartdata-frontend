@@ -118,6 +118,8 @@ export class HttpDatasetAdapter implements DatasetAdapter {
       updatedAt: dataset.published_at?.trim() || null,
       recordCount: 0,
       license: metadata?.license?.trim() || '',
+      unit: metadata?.unit?.trim() || '',
+      revision: metadata?.revision?.trim() || '',
     };
   }
 

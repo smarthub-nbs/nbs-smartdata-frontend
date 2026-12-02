@@ -31,9 +31,15 @@
         <p class="mt-2 text-3xl font-semibold tabular-nums text-nbs-ink">
           {{ workspace.formatCensus(hero.value) }}
         </p>
-        @if (workspace.measureLabel()) {
+        @if (workspace.citationFor(hero.label); as citation) {
           <p class="mt-1 text-xs text-nbs-muted">
-            {{ workspace.measureLabel() }}
+            {{ citation.line }}
+            <a
+              class="font-medium text-nbs-primary underline decoration-nbs-primary/30 underline-offset-2"
+              [routerLink]="citation.sourceUrl"
+            >
+              Source record
+            </a>
           </p>
         }
         <p
@@ -58,6 +64,9 @@
             <p class="mt-1 text-xl font-semibold tabular-nums text-nbs-ink">
               {{ workspace.formatCensus(part.value) }}
             </p>
+            @if (workspace.citationFor(part.label); as citation) {
+              <p class="mt-1 text-xs text-nbs-muted">{{ citation.line }}</p>
+            }
             <p
               class="mt-2 flex items-center gap-1 text-xs font-medium text-nbs-primary"
             >

@@ -19,6 +19,7 @@ describe('AdminDatasetWorkflowService', () => {
     frequency: 'annual',
     region: 'East Africa',
     year: 2024,
+    unit: '',
   };
 
   const payload = {
@@ -28,6 +29,7 @@ describe('AdminDatasetWorkflowService', () => {
     frequency: 'annual',
     region: 'East Africa',
     year: 2024,
+    unit: '',
   };
 
   const datasetBase: BackendAdminDataset = {

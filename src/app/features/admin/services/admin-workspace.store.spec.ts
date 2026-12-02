@@ -162,8 +162,13 @@ describe('AdminWorkspaceStore', () => {
   it('approves and publishes datasets through workflow actions', () => {
     store.init({ datasetId: 'ds-review' });
 
-    store.approve('ds-review');
-    expect(workflow.reviewDataset).toHaveBeenCalledWith('ds-review', 'approve');
+    store.approve('ds-review', 'final');
+    expect(workflow.reviewDataset).toHaveBeenCalledWith(
+      'ds-review',
+      'approve',
+      undefined,
+      'final',
+    );
     expect(toast.success).toHaveBeenCalledWith(
       'Dataset approved. You can now publish it.',
     );

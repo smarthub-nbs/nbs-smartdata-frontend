@@ -41,11 +41,25 @@
           </app-button>
         }
         @if (canReviewRecord(record)) {
+          <label class="text-xs text-nbs-muted">
+            Revision
+            <select
+              class="ml-1 h-8 rounded-md border border-nbs-border bg-white px-2 text-sm text-nbs-ink"
+              [value]="revision()"
+              (change)="onRevision($event)"
+            >
+              <option value="">Choose</option>
+              <option value="provisional">Provisional</option>
+              <option value="revised">Revised</option>
+              <option value="final">Final</option>
+            </select>
+          </label>
           <app-button
             variant="primary"
             size="sm"
             [loading]="actionLoading() === 'approve'"
-            (clicked)="approve.emit(record.id)"
+            [disabled]="revision() === ''"
+            (clicked)="approve.emit({ id: record.id, revision: revision() })"
           >
             Approve
           </app-button>

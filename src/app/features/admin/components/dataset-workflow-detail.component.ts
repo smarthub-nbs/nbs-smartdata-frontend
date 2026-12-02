@@ -88,10 +88,16 @@ export class DatasetWorkflowDetailComponent {
   readonly canPublish = input(false);
   readonly actionLoading = input('');
   readonly publishedId = input('');
+  protected readonly revision = signal('');
+
+  protected onRevision(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.revision.set(value);
+  }
 
   readonly dirtyChange = output<boolean>();
   readonly submitForReview = output<string>();
-  readonly approve = output<string>();
+  readonly approve = output<{ id: string; revision: string }>();
   readonly reject = output<string>();
   readonly publish = output<string>();
   readonly unpublish = output<string>();

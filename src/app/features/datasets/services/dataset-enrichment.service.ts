@@ -9,6 +9,7 @@ import {
   DatasetPreviewSnapshot,
   DatasetUpdateRecord,
 } from '@app/features/datasets/models/dataset.model';
+import { censusCitationFacts } from '@app/features/search/utils/series-citation.util';
 import {
   OVERVIEW_FRAME,
   displayAreaName,
@@ -149,46 +150,47 @@ export class DatasetEnrichmentService {
   }
 
   getPreviewSnapshot(fileId: string): Observable<DatasetPreviewSnapshot> {
-    return this.getFilePreview(fileId, { limit: 1 }).pipe(
+    return this.getFilePreview(fileId, { limit: 100 }).pipe(
       switchMap((preview) => {
-        if (hasCensusGeography(preview.columns)) {
-          const query = geoChartQuery(
-            OVERVIEW_FRAME,
-            yFieldName(preview.columns),
-          );
-          return this.getFileChart(fileId, {
-            chartType: 'bar',
-            xField: query.xField,
-            yField: query.yField,
-            metric: query.metric,
-            keyField: query.keyField,
-            areaLevel: query.areaLevel,
-            limit: query.limit,
-          }).pipe(
-            map((chart) => ({
-              kind: 'census' as const,
-              label: chart.label,
-              figures: sortOverviewCards(
-                chart.points.map((point) => {
-                  const key = point.key || point.label;
-                  return {
-                    key,
-                    label: displayAreaName(point.label, key),
-                    value: point.value,
-                  };
-                }),
-              ),
-              series: null,
-            })),
-          );
+        const facts = censusCitationFacts(preview.columns, preview.rows);
+        if (!hasCensusGeography(preview.columns) || !facts) {
+          return of({
+            kind: 'series' as const,
+            label: '',
+            figures: [],
+            series: null,
+            citationFacts: null,
+          });
         }
 
-        return this.getFileChart(fileId, { chartType: 'bar' }).pipe(
+        const query = geoChartQuery(
+          OVERVIEW_FRAME,
+          yFieldName(preview.columns),
+        );
+        return this.getFileChart(fileId, {
+          chartType: 'bar',
+          xField: query.xField,
+          yField: query.yField,
+          metric: query.metric,
+          keyField: query.keyField,
+          areaLevel: query.areaLevel,
+          limit: query.limit,
+        }).pipe(
           map((chart) => ({
-            kind: 'series' as const,
+            kind: 'census' as const,
             label: chart.label,
-            figures: [],
-            series: chart,
+            figures: sortOverviewCards(
+              chart.points.map((point) => {
+                const key = point.key || point.label;
+                return {
+                  key,
+                  label: displayAreaName(point.label, key),
+                  value: point.value,
+                };
+              }),
+            ),
+            series: null,
+            citationFacts: facts,
           })),
         );
       }),

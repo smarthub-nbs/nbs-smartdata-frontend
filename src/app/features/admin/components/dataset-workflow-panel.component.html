@@ -313,7 +313,7 @@
             [actionLoading]="store.actionLoading()"
             [publishedId]="store.publishedId()"
             (submitForReview)="store.submit($event)"
-            (approve)="store.approve($event)"
+            (approve)="store.approve($event.id, $event.revision)"
             (reject)="store.reject($event)"
             (publish)="store.publish($event)"
             (unpublish)="store.unpublish($event)"

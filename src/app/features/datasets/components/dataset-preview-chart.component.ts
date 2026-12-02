@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Chart, ChartConfiguration, Chart as ChartInstance } from 'chart.js';
 import { catchError, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import {
@@ -30,6 +30,7 @@ import {
   chartTooltipOptions,
 } from '@app/shared/charts/chart-colors.util';
 import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
+import { seriesCitation } from '@app/features/search/utils/series-citation.util';
 import { ButtonComponent } from '@shared/ui';
 
 interface PendingChart {
@@ -40,7 +41,7 @@ interface PendingChart {
 @Component({
   standalone: true,
   selector: 'app-dataset-preview-chart',
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, RouterLink],
   templateUrl: './dataset-preview-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -129,6 +130,23 @@ export class DatasetPreviewChartComponent {
     this.destroyRef.onDestroy(() => this.destroyChart());
   }
 
+  protected citationFor(area: string) {
+    const facts = this.snapshot()?.citationFacts;
+    const dataset = this.dataset();
+    if (!facts) {
+      return null;
+    }
+    return seriesCitation({
+      indicator: facts.indicator,
+      area,
+      periods: facts.periods,
+      sourceLabel: dataset.title,
+      sourceUrl: `/datasets/${dataset.id}`,
+      unit: dataset.unit,
+      revision: dataset.revision,
+    });
+  }
+
   protected formatValue(value: number): string {
     return formatCensusNumber(value);
   }
@@ -140,10 +158,10 @@ export class DatasetPreviewChartComponent {
   }
 
   private isEmpty(snapshot: DatasetPreviewSnapshot): boolean {
-    if (snapshot.kind === 'census') {
-      return snapshot.figures.length === 0;
+    if (!snapshot.citationFacts) {
+      return true;
     }
-    return (snapshot.series?.points.length ?? 0) === 0;
+    return snapshot.figures.length === 0;
   }
 
   private scheduleRender(): void {

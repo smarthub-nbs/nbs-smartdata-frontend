@@ -104,8 +104,8 @@ export class AdminWorkspaceStore {
     this.actions.submit(id);
   }
 
-  approve(id: string): void {
-    this.actions.approve(id);
+  approve(id: string, revision: string): void {
+    this.actions.approve(id, revision);
   }
 
   reject(id: string): void {

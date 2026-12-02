@@ -62,6 +62,8 @@ export interface Dataset {
   updatedAt: string | null;
   recordCount: number;
   license: string;
+  unit?: string;
+  revision?: string;
   sourceUrl?: string;
   dataSummary?: string;
   figures?: CitedFigure[];
@@ -134,4 +136,5 @@ export interface DatasetPreviewSnapshot {
   label: string;
   figures: DatasetSnapshotFigure[];
   series: DatasetChartPreview | null;
+  citationFacts: { indicator: string; periods: string[] } | null;
 }

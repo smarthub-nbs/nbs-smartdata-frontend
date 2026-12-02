@@ -74,10 +74,10 @@ export class AdminWorkspaceActions {
     });
   }
 
-  approve(id: string): void {
+  approve(id: string, revision: string): void {
     this.runAction(
       'approve',
-      () => this.workflow.reviewDataset(id, 'approve'),
+      () => this.workflow.reviewDataset(id, 'approve', undefined, revision),
       {
         datasetId: id,
         statusChanged: true,

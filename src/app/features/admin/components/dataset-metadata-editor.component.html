@@ -94,6 +94,12 @@
               [options]="yearOptions"
               [error]="controlError('year')"
             />
+            <app-text-input
+              formControlName="unit"
+              label="Unit"
+              placeholder="persons, TZS, percent"
+              [error]="controlError('unit')"
+            />
           </div>
 
           <dl class="flex items-baseline gap-2 text-sm">

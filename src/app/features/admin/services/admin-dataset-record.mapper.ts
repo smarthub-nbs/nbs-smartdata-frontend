@@ -104,6 +104,7 @@ export function toAdminMetadata(
     frequency: toFrequencyValue(metadata?.frequency),
     region: metadata?.region ?? 'National',
     year: metadata?.year ?? null,
+    unit: metadata?.unit?.trim() || '',
     publisher: metadata?.publisher_name?.trim() || '',
   };
 }

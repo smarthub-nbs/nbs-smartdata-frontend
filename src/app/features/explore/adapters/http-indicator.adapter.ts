@@ -7,6 +7,7 @@ import {
   RegionalValue,
   TimeSeriesPoint,
 } from '@app/features/explore/models/explore.model';
+import { censusCitationFacts } from '@app/features/search/utils/series-citation.util';
 import {
   GeoChartQuery,
   hasCensusGeography,
@@ -25,6 +26,8 @@ interface BackendDatasetMetadata {
   title: string;
   description: string;
   region: string;
+  unit?: string;
+  revision?: string;
 }
 
 interface BackendDatasetFile {
@@ -216,7 +219,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
     return this.api
       .get<BackendFileDataResponse>(`/v1/dataset/files/${fileId}/data/`, {
         offset: '0',
-        limit: '5',
+        limit: '100',
       })
       .pipe(
         switchMap((preview) => {
@@ -229,6 +232,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
           if (hasCensusGeography(columns)) {
             const yField = yFieldName(columns);
             const metadata = this.resolveMetadata(dataset.metadata);
+            const facts = censusCitationFacts(columns, rows);
             return of({
               id: dataset.id,
               name: this.resolveTitle(metadata, dataset.slug),
@@ -243,6 +247,9 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
               overview: [],
               timeSeries: [],
               regional: [],
+              citationFacts: facts ?? undefined,
+              measureUnit: metadata?.unit?.trim() || '',
+              revision: metadata?.revision?.trim() || '',
             } satisfies ExploreIndicator);
           }
 

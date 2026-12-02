@@ -131,6 +131,7 @@ export class AdminDatasetWorkflowService {
       frequency: form.frequency,
       region: form.region.trim(),
       year: form.year,
+      unit: form.unit.trim(),
     };
 
     const resolvedId$ = metadataId
@@ -265,6 +266,7 @@ export class AdminDatasetWorkflowService {
     datasetId: string,
     action: 'approve' | 'reject',
     reason?: string,
+    revision?: string,
   ): Observable<void> {
     return this.api
       .post(`/v1/dataset/${datasetId}/review/`, {
@@ -272,6 +274,7 @@ export class AdminDatasetWorkflowService {
         reason:
           reason ??
           (action === 'approve' ? 'Approved.' : 'Rejected — needs changes.'),
+        ...(revision ? { revision } : {}),
       })
       .pipe(map(() => undefined));
   }

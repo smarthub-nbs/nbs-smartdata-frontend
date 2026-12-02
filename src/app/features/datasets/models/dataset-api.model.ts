@@ -12,6 +12,8 @@ export interface BackendDatasetMetadata {
   frequency: string;
   region: string;
   year: number | null;
+  unit?: string;
+  revision?: string;
   publisher_name: string;
 }
 

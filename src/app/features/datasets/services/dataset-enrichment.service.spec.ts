@@ -265,12 +265,21 @@ describe('DatasetEnrichmentService', () => {
           file_id: 'file-tisp',
           filename: 'population-size-2022.json',
           file_format: 'json',
-          columns: ['area_name', 'area_code', 'area_level', 'data_value'],
+          columns: [
+            'indicator_name',
+            'area_name',
+            'area_code',
+            'area_level',
+            'time_name',
+            'data_value',
+          ],
           rows: [
             {
+              indicator_name: 'Population size',
               area_name: 'Tanzania',
               area_code: 'TZ',
               area_level: 'LVL1',
+              time_name: '2022',
               data_value: 61741120,
             },
           ],
@@ -309,13 +318,16 @@ describe('DatasetEnrichmentService', () => {
 
     let kind = '';
     let figureKeys: string[] = [];
+    let indicator = '';
     service.getPreviewSnapshot('file-tisp').subscribe((snapshot) => {
       kind = snapshot.kind;
       figureKeys = snapshot.figures.map((figure) => figure.key);
+      indicator = snapshot.citationFacts?.indicator ?? '';
     });
 
     expect(kind).toBe('census');
     expect(figureKeys).toEqual(['TZ', 'TZMAIN']);
+    expect(indicator).toBe('Population size');
     expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/file-tisp/chart/', {
       chart_type: 'bar',
       limit: '12',

@@ -87,6 +87,7 @@ export class DatasetMetadataEditorComponent {
     year: this.fb.nonNullable.control(String(new Date().getFullYear()), [
       Validators.required,
     ]),
+    unit: ['', Validators.maxLength(40)],
   });
 
   private metadataId: string | null = null;
@@ -115,6 +116,7 @@ export class DatasetMetadataEditorComponent {
       { label: 'License', value: raw.license },
       { label: 'Region', value: raw.region },
       { label: 'Year', value: raw.year },
+      { label: 'Unit', value: raw.unit },
       { label: 'Publisher', value: this.publisher() },
     ];
   });
@@ -180,6 +182,7 @@ export class DatasetMetadataEditorComponent {
       frequency: raw.frequency,
       region: raw.region,
       year: raw.year === '' ? null : Number(raw.year),
+      unit: raw.unit,
     };
 
     this.saving.set(true);
@@ -268,6 +271,7 @@ export class DatasetMetadataEditorComponent {
         metadata.year === null
           ? String(new Date().getFullYear())
           : String(metadata.year),
+      unit: metadata.unit,
     });
     this.form.markAsPristine();
     this.dirtyChange.emit(false);

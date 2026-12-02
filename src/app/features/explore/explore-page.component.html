@@ -57,15 +57,24 @@
   } @else {
     <app-explore-controls (exportTrend)="exportTrend()" />
     @if (workspace.selectedIndicator()) {
-      @if (workspace.isCensus() && workspace.isOverview()) {
-        <app-explore-overview />
-      } @else if (workspace.isCensus()) {
-        <app-explore-census-chart />
+      @if (!workspace.hasCitation()) {
+        <app-page-state
+          variant="empty"
+          title="No cited series"
+          label="Explore"
+          message="This file has no indicator, area, and period on its rows, so it is not charted."
+        />
       } @else {
-        <app-explore-series-chart />
-      }
-      @if (!(workspace.isCensus() && workspace.isOverview())) {
-        <app-explore-figures-table />
+        @if (workspace.isCensus() && workspace.isOverview()) {
+          <app-explore-overview />
+        } @else if (workspace.isCensus()) {
+          <app-explore-census-chart />
+        } @else {
+          <app-explore-series-chart />
+        }
+        @if (!(workspace.isCensus() && workspace.isOverview())) {
+          <app-explore-figures-table />
+        }
       }
     }
   }

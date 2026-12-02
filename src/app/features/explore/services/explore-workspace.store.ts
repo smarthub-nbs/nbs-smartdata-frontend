@@ -23,6 +23,10 @@ import {
 } from '@app/features/explore/models/explore.model';
 import { downloadTextFile } from '@app/shared/charts/chart-export.util';
 import { ExploreDataService } from '@app/features/explore/services/explore-data.service';
+import {
+  SeriesCitation,
+  seriesCitation,
+} from '@app/features/search/utils/series-citation.util';
 import { groupExploreIndicators } from '@app/features/explore/utils/explore-indicator-groups.util';
 import {
   exploreQueryParams,
@@ -202,6 +206,33 @@ export class ExploreWorkspaceStore {
     return next ? GRAIN_LABEL[next] : null;
   });
   readonly figureCount = computed(() => this.tablePlaces().length);
+  readonly hasCitation = computed(
+    () => (this.selectedIndicator()?.citationFacts?.periods.length ?? 0) > 0,
+  );
+  readonly selectedAreaLabel = computed(() => {
+    if (this.isOverview()) {
+      return this.nationalHero()?.label ?? '';
+    }
+    const crumbs = this.crumbs();
+    return crumbs[crumbs.length - 1]?.label ?? '';
+  });
+
+  citationFor(area: string): SeriesCitation | null {
+    const indicator = this.selectedIndicator();
+    const facts = indicator?.citationFacts;
+    if (!indicator || !facts) {
+      return null;
+    }
+    return seriesCitation({
+      indicator: facts.indicator,
+      area,
+      periods: facts.periods,
+      sourceLabel: indicator.name,
+      sourceUrl: `/datasets/${indicator.id}`,
+      unit: indicator.measureUnit,
+      revision: indicator.revision,
+    });
+  }
   readonly canDrill = computed(
     () => this.isCensus() && canDrillGrain(this.displayGrain()),
   );

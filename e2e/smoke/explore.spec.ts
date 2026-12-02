@@ -7,7 +7,10 @@ test.describe('Explore smoke', () => {
     await expect(
       page.getByRole('heading', { name: 'Explore data' }),
     ).toBeVisible();
-    await expect(page.getByText(/trend chart/i).first()).toBeVisible();
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(
+      page
+        .getByRole('link', { name: 'Source record' })
+        .or(page.getByRole('heading', { name: 'No cited series' })),
+    ).toBeVisible();
   });
 });
