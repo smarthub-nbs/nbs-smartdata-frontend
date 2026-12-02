@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { of } from 'rxjs';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { of, throwError } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import { Dataset } from '@app/features/datasets';
 import { IndicatorSearchService } from '@app/features/search/services/indicator-search.service';
@@ -8,6 +12,7 @@ import { IndicatorSearchService } from '@app/features/search/services/indicator-
 describe('IndicatorSearchService', () => {
   let service: IndicatorSearchService;
   let api: jasmine.SpyObj<ApiService>;
+  let httpMock: HttpTestingController;
 
   beforeEach(() => {
     api = jasmine.createSpyObj('ApiService', ['post']);
@@ -15,12 +20,16 @@ describe('IndicatorSearchService', () => {
       providers: [
         IndicatorSearchService,
         provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: ApiService, useValue: api },
       ],
     });
 
     service = TestBed.inject(IndicatorSearchService);
+    httpMock = TestBed.inject(HttpTestingController);
   });
+
+  afterEach(() => httpMock.verify());
 
   it('returns agriculture engagement values from the backend TISP cache', (done) => {
     const dataset: Dataset = {
@@ -57,4 +66,154 @@ describe('IndicatorSearchService', () => {
         done();
       });
   });
+
+  it('returns nothing for a blank query', () => {
+    const seen = { results: [{ id: 'placeholder' } as Dataset] };
+    service.search('   ').subscribe((value) => {
+      seen.results = value;
+    });
+    expect(seen.results).toEqual([]);
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  it('searches live census rows when the cache is empty', () => {
+    api.post.and.returnValue(of({ datasets: [] }));
+    let titles: string[] = [];
+    service.search('population dar es salaam 2022').subscribe((results) => {
+      titles = results.map((item) => item.title);
+    });
+
+    httpMock
+      .expectOne('/tisp-api/census/dmdata/')
+      .flush([
+        censusRow('Population size', 'Dar es Salaam', '7', '2022'),
+        censusRow('Population size', 'Arusha', '2', '2012'),
+      ]);
+    httpMock.expectOne('/tisp-api/filterpanedim_no_subgroup').flush([]);
+
+    expect(
+      titles.some((title) => title.toLowerCase().includes('dar es salaam')),
+    ).toBeTrue();
+    expect(
+      titles.some((title) => title.toLowerCase().includes('arusha')),
+    ).toBeFalse();
+  });
+
+  it('returns an empty list when both live sources fail', () => {
+    api.post.and.returnValue(throwError(() => new Error('offline')));
+    const seen = { results: [{ id: 'placeholder' } as Dataset] };
+    service.search('population').subscribe((value) => {
+      seen.results = value;
+    });
+
+    httpMock
+      .expectOne('/tisp-api/census/dmdata/')
+      .flush('down', { status: 500, statusText: 'Server Error' });
+    httpMock
+      .expectOne('/tisp-api/filterpanedim_no_subgroup')
+      .flush('down', { status: 500, statusText: 'Server Error' });
+
+    expect(seen.results).toEqual([]);
+  });
+
+  it('uses the known agriculture lookup when the cache has no datasets', () => {
+    api.post.and.returnValue(of({}));
+    let count = -1;
+    service.search('households engaged in agriculture').subscribe((results) => {
+      count = results.length;
+    });
+
+    const request = httpMock.expectOne((candidate) =>
+      candidate.url.startsWith('/tisp-api/datavalue?'),
+    );
+    expect(request.request.url).toContain('indicatorkey=189000');
+    request.flush([
+      {
+        data_value: 5404117,
+        area_name: 'Tanzania',
+        time_name: '2012',
+        indicator_name: 'Households engaged in agriculture, Number',
+      },
+    ]);
+    expect(count).toBe(1);
+
+    count = -1;
+    service.search('households engaged in agriculture').subscribe((results) => {
+      count = results.length;
+    });
+    httpMock
+      .expectOne((candidate) =>
+        candidate.url.startsWith('/tisp-api/datavalue?'),
+      )
+      .flush({ unexpected: true });
+    expect(count).toBe(0);
+  });
+
+  it('maps a matching indicator through its subgroup', () => {
+    api.post.and.returnValue(of({ datasets: [] }));
+    let count = 0;
+    service.search('visitor arrivals').subscribe((results) => {
+      count = results.length;
+    });
+
+    httpMock.expectOne('/tisp-api/census/dmdata/').flush([]);
+    httpMock.expectOne('/tisp-api/filterpanedim_no_subgroup').flush([
+      {
+        indicatorkey: 10,
+        timeperiodkey: 2,
+        timeperiod_name: 'Annual',
+        sectorkey: 1,
+        sector_name: 'Tourism',
+        subsectorkey: 2,
+        subsector_name: 'Arrivals',
+        indicator_name: 'Visitor arrivals',
+        tag: 0,
+      },
+    ]);
+    httpMock.expectOne('/tisp-api/subgroup/?indicatorkey=10').flush({
+      filter_options: { group: [{ id: 5, label: 'Total' }] },
+      sub_group_map: { '[5]': 99 },
+    });
+    httpMock
+      .expectOne((candidate) =>
+        candidate.url.startsWith('/tisp-api/datavalue?'),
+      )
+      .flush([
+        {
+          data_value: 12,
+          area_name: 'Tanzania',
+          time_name: '2022',
+          indicator_name: 'Visitor arrivals',
+        },
+      ]);
+
+    expect(count).toBe(1);
+  });
 });
+
+function censusRow(
+  indicator: string,
+  area: string,
+  code: string,
+  year: string,
+): {
+  data_value: number;
+  area_name: string;
+  area_code: string;
+  area_level: string;
+  area_tag: number;
+  time_name: string;
+  parent_code: string | null;
+  indicator_name: string;
+} {
+  return {
+    data_value: 100,
+    area_name: area,
+    area_code: code,
+    area_level: 'LVL3',
+    area_tag: 1,
+    time_name: year,
+    parent_code: null,
+    indicator_name: indicator,
+  };
+}

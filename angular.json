@@ -44,7 +44,7 @@
                   "inlineCritical": false
                 },
                 "fonts": {
-                  "inline": true
+                  "inline": false
                 }
               },
               "budgets": [
@@ -80,6 +80,14 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.e2e.ts"
+                },
+                {
+                  "replace": "src/app/features/datasets/datasets.providers.ts",
+                  "with": "src/app/features/datasets/datasets.providers.e2e.ts"
+                },
+                {
+                  "replace": "src/app/features/explore/explore.providers.ts",
+                  "with": "src/app/features/explore/explore.providers.e2e.ts"
                 }
               ]
             },

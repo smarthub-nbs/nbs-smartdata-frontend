@@ -6,7 +6,9 @@ import {
 } from '@angular/core';
 import { AuthService } from '@app/core/auth/auth.service';
 import { SessionIdleService } from '@app/core/services/session-idle.service';
-import { ButtonComponent, IconComponent, ModalComponent } from '@shared/ui';
+import { ButtonComponent } from '@shared/ui/button/button.component';
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { ModalComponent } from '@shared/ui/modal/modal.component';
 
 const RING_RADIUS = 42;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;

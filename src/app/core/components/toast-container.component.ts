@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { Toast, ToastVariant } from '@app/core/models/toast.model';
 import { ToastService } from '@app/core/services/toast.service';
-import { IconComponent } from '@shared/ui';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 
 const TOAST_STYLES: Record<
   ToastVariant,
