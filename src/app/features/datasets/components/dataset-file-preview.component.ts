@@ -23,11 +23,18 @@ import {
   DatasetFilePreview,
 } from '@app/features/datasets/models/dataset.model';
 import { DatasetEnrichmentService } from '@app/features/datasets/services/dataset-enrichment.service';
+import { GeoPlace, hasCensusGeography } from '@app/shared/geo/census-geo.util';
 import {
-  GeoPlace,
-  displayAreaName,
-  hasCensusGeography,
-} from '@app/shared/geo/census-geo.util';
+  PREVIEW_PAGE_SIZE,
+  columnsLookGeneric,
+  placesFromPreview,
+  previewColumnLabel,
+  previewGeoQuery,
+  previewHasNext,
+  previewOffset,
+  previewRangeLabel,
+  previewTotalPages,
+} from '@app/features/datasets/utils/dataset-preview.util';
 import { formControlClasses } from '@shared/ui/utils/form-control-styles';
 
 type PreviewCell = string | number | boolean | null;
@@ -49,7 +56,6 @@ type PreviewLoadState =
   | { status: 'success'; preview: DatasetFilePreview }
   | { status: 'error'; message: string };
 
-const PREVIEW_PAGE_SIZE = 50;
 const DEFAULT_QUERY: PreviewQuery = {
   page: 1,
   view: 'regions',
@@ -100,47 +106,24 @@ export class DatasetFilePreviewComponent {
     return 'Regions only. Choose a region to see its councils.';
   });
 
-  protected readonly hasGenericColumns = computed(() => {
-    const columns = this.columns();
-    return (
-      columns.length > 0 &&
-      columns.every((column) => /^column_\d+$/i.test(column.trim()))
-    );
-  });
-
-  protected readonly offset = computed(
-    () => (this.page() - 1) * PREVIEW_PAGE_SIZE,
+  protected readonly hasGenericColumns = computed(() =>
+    columnsLookGeneric(this.columns()),
   );
+
+  protected readonly offset = computed(() => previewOffset(this.page()));
   protected readonly hasPrevious = computed(() => this.page() > 1);
-  protected readonly hasNext = computed(() => {
-    const total = this.totalRows();
-    if (total !== null) {
-      return this.offset() + this.returnedRows() < total;
-    }
-    return this.returnedRows() === PREVIEW_PAGE_SIZE;
-  });
-  protected readonly totalPages = computed(() => {
-    const total = this.totalRows();
-    if (total === null) {
-      return this.hasNext() ? this.page() + 1 : this.page();
-    }
-    return Math.max(1, Math.ceil(total / PREVIEW_PAGE_SIZE));
-  });
+  protected readonly hasNext = computed(() =>
+    previewHasNext(this.page(), this.returnedRows(), this.totalRows()),
+  );
+  protected readonly totalPages = computed(() =>
+    previewTotalPages(this.page(), this.returnedRows(), this.totalRows()),
+  );
   protected readonly showPager = computed(
     () => this.hasPrevious() || this.hasNext(),
   );
-  protected readonly rangeLabel = computed(() => {
-    const count = this.returnedRows();
-    if (count === 0) {
-      return '0 rows';
-    }
-    const start = this.offset() + 1;
-    const end = this.offset() + count;
-    const total = this.totalRows();
-    return total === null
-      ? `${start}–${end}`
-      : `${start}–${end} of ${total} rows`;
-  });
+  protected readonly rangeLabel = computed(() =>
+    previewRangeLabel(this.page(), this.returnedRows(), this.totalRows()),
+  );
 
   constructor() {
     toObservable(this.dataset)
@@ -215,7 +198,7 @@ export class DatasetFilePreviewComponent {
 
     this.loading.set(true);
     this.error.set(null);
-    const offset = (query.page - 1) * PREVIEW_PAGE_SIZE;
+    const offset = previewOffset(query.page);
     const knownCensus = this.columns().length > 0;
 
     const resolved$ = knownCensus
@@ -238,7 +221,7 @@ export class DatasetFilePreviewComponent {
           });
         }
 
-        const geo = this.geoQuery(query);
+        const geo = previewGeoQuery(query.view, query.regionKey);
         const table$ = this.enrichment.getFilePreview(fileId, {
           limit: PREVIEW_PAGE_SIZE,
           offset,
@@ -274,19 +257,6 @@ export class DatasetFilePreviewComponent {
         }),
       ),
     );
-  }
-
-  private geoQuery(query: PreviewQuery): {
-    areaLevel?: string;
-    parentCode?: string;
-  } {
-    if (query.view !== 'regions') {
-      return {};
-    }
-    if (query.regionKey) {
-      return { areaLevel: 'LVL5', parentCode: query.regionKey };
-    }
-    return { areaLevel: 'LVL3' };
   }
 
   private applyPreviewState(state: PreviewLoadState): void {
@@ -335,47 +305,3 @@ export class DatasetFilePreviewComponent {
   }
 }
 
-const COLUMN_LABELS: Record<string, string> = {
-  indicator_name: 'Indicator',
-  subgroup_name: 'Subgroup',
-  area_name: 'Area',
-  area_code: 'Area code',
-  area_level: 'Level',
-  parent_code: 'Parent code',
-  geo_parent_code: 'Parent area',
-  time_name: 'Year',
-  data_value: 'Value',
-  datavalue: 'Value',
-  source_name: 'Source',
-};
-
-export function previewColumnLabel(column: string): string {
-  const key = column.trim().toLowerCase();
-  const known = COLUMN_LABELS[key];
-  if (known) {
-    return known;
-  }
-  const generic = /^column_(\d+)$/.exec(key);
-  if (generic) {
-    return `Column ${generic[1]}`;
-  }
-  return key
-    .split(/[_\s]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
-}
-
-function placesFromPreview(preview: DatasetFilePreview): GeoPlace[] {
-  const places = preview.rows.flatMap((row) => {
-    const key = String(row['area_code'] ?? '').trim();
-    const label = String(row['area_name'] ?? '').trim();
-    if (!key || !label) {
-      return [];
-    }
-    return [{ key, label: displayAreaName(label, key) }];
-  });
-  return places.sort((left, right) =>
-    left.label.localeCompare(right.label, undefined, { numeric: true }),
-  );
-}

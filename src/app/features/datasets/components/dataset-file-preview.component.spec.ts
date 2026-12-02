@@ -1,4 +1,4 @@
-import { previewColumnLabel } from '@app/features/datasets/components/dataset-file-preview.component';
+import { previewColumnLabel } from '@app/features/datasets/utils/dataset-preview.util';
 
 describe('previewColumnLabel', () => {
   it('labels TISP fields for the table heading', () => {
