@@ -9,7 +9,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { UserRole } from '@app/core/models/user.model';
 import { AccountService } from '@app/features/account/services/account.service';
-import { SelectOption } from '@shared/ui';
 
 export interface SavedDatasetRow {
   datasetId: string;
@@ -43,7 +42,6 @@ export class AccountHubStore {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private profileSavedTimer: ReturnType<typeof setTimeout> | null = null;
-  private preferenceSavedTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly quickActionDefs: HubQuickAction[] = [
     {
@@ -159,27 +157,17 @@ export class AccountHubStore {
     return name ? `Welcome back, ${name.split(' ')[0]}` : 'Welcome back';
   });
 
-  readonly languageOptions: SelectOption[] = [
-    { label: 'English', value: 'en' },
-    { label: 'Kiswahili', value: 'sw' },
-  ];
-
   profileName = this.account()?.name ?? '';
   profileEmail = this.account()?.email ?? '';
-  language = this.account()?.preferences.language ?? 'en';
   readonly profileSaved = signal(false);
   readonly profileSaving = signal(false);
   readonly profileError = signal('');
   readonly profileFieldErrors = signal<Record<string, string>>({});
-  readonly preferenceMessage = signal('');
 
   constructor() {
     this.destroyRef.onDestroy(() => {
       if (this.profileSavedTimer) {
         clearTimeout(this.profileSavedTimer);
-      }
-      if (this.preferenceSavedTimer) {
-        clearTimeout(this.preferenceSavedTimer);
       }
     });
   }
@@ -256,14 +244,6 @@ export class AccountHubStore {
     this.hubSection.set(section);
   }
 
-  onLanguageChange(value: string): void {
-    if (value === 'en' || value === 'sw') {
-      this.accountService.updatePreferences({ language: value });
-      this.language = value;
-      this.showPreferenceSaved('Language');
-    }
-  }
-
   goTo(path: string): void {
     void this.router.navigate([path]);
   }
@@ -299,16 +279,5 @@ export class AccountHubStore {
       default:
         return 'Public';
     }
-  }
-
-  private showPreferenceSaved(label: string): void {
-    this.preferenceMessage.set(`${label} saved`);
-    if (this.preferenceSavedTimer) {
-      clearTimeout(this.preferenceSavedTimer);
-    }
-    this.preferenceSavedTimer = setTimeout(
-      () => this.preferenceMessage.set(''),
-      2500,
-    );
   }
 }

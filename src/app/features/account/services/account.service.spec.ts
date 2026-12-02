@@ -112,9 +112,10 @@ describe('AccountService', () => {
   it('keeps a preference change on this screen', () => {
     user.set(profile);
     TestBed.flushEffects();
-    account.updatePreferences({ language: 'sw' });
+    account.updatePreferences({ emailNotifications: false });
 
-    expect(account.account()?.preferences.language).toBe('sw');
+    expect(account.account()?.preferences.language).toBe('en');
+    expect(account.account()?.preferences.emailNotifications).toBeFalse();
     expect(account.account()?.preferences.theme).toBe('system');
   });
 });

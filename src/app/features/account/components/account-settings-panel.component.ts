@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AccountSecurityComponent } from '@app/features/account/components/account-security.component';
 import { AccountHubStore } from '@app/features/account/services/account-hub.store';
-import { ButtonComponent, SelectInputComponent } from '@shared/ui';
+import { ButtonComponent } from '@shared/ui';
 import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
@@ -12,7 +12,6 @@ import { TextInputComponent } from '@shared/ui/form/text-input.component';
     FormsModule,
     ButtonComponent,
     TextInputComponent,
-    SelectInputComponent,
     AccountSecurityComponent,
   ],
   templateUrl: './account-settings-panel.component.html',
