@@ -17,7 +17,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       const session = hasSession(auth);
 
-      if (isLoginEndpoint(req.url)) {
+      if (isLoginEndpoint(req.url) || isSessionProbe(req.method, req.url)) {
         return throwError(() => error);
       }
 
@@ -54,6 +54,11 @@ function hasSession(auth: AuthService): boolean {
 
 function isLoginEndpoint(url: string): boolean {
   return url.includes('/v1/auth/login/');
+}
+
+/** Session restore already refreshes after a failed profile read. */
+function isSessionProbe(method: string, url: string): boolean {
+  return method === 'GET' && url.includes('/v1/auth/me/');
 }
 
 function isAuthEndpoint(url: string): boolean {

@@ -251,6 +251,10 @@ export class AuthService {
   }
 
   loadCurrentUser(): Observable<UserProfile | null> {
+    if (!this.currentUser() && !this.accessToken()) {
+      return of(null);
+    }
+
     return this.fetchCurrentUser().pipe(
       tap(() => this.sessionActive.set(true)),
       catchError((error: unknown) => {

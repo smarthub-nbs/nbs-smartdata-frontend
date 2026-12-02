@@ -133,19 +133,16 @@ export class DatasetWorkflowDetailComponent {
   );
 
   constructor() {
-    effect(
-      () => {
-        const record = this.record();
-        this.editMode.set(false);
-        this.pendingCategoryId.set(this.currentCategoryId());
-        this.activeSectionNav.set('overview');
-        this.datasetTags.setCatalog(this.tags());
-        this.datasetTags.bind(record.id, this.canCreateTags(), () =>
-          this.tagsChanged.emit(),
-        );
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      const record = this.record();
+      this.editMode.set(false);
+      this.pendingCategoryId.set(this.currentCategoryId());
+      this.activeSectionNav.set('overview');
+      this.datasetTags.setCatalog(this.tags());
+      this.datasetTags.bind(record.id, this.canCreateTags(), () =>
+        this.tagsChanged.emit(),
+      );
+    });
 
     effect(() => {
       const dirty = this.metadataDirty() || this.categoryDirty();

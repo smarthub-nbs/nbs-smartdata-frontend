@@ -66,16 +66,13 @@ export class SessionIdleService {
       return;
     }
 
-    effect(
-      () => {
-        if (this.auth.isAuthenticated()) {
-          this.startMonitoring();
-        } else {
-          this.stopMonitoring();
-        }
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      if (this.auth.isAuthenticated()) {
+        this.startMonitoring();
+      } else {
+        this.stopMonitoring();
+      }
+    });
 
     this.destroyRef.onDestroy(() => this.stopMonitoring());
   }

@@ -71,18 +71,15 @@ export class UserDetailPanelComponent {
   readonly anyDirty = computed(() => this.profileDirty() || this.groupsDirty());
 
   constructor() {
-    effect(
-      () => {
-        const user = this.store.selectedUser();
-        if (!user) {
-          return;
-        }
-        this.syncFromUser(user);
-        this.confirmDeactivate.set(false);
-        this.confirmReactivate.set(false);
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      const user = this.store.selectedUser();
+      if (!user) {
+        return;
+      }
+      this.syncFromUser(user);
+      this.confirmDeactivate.set(false);
+      this.confirmReactivate.set(false);
+    });
   }
 
   close(): void {

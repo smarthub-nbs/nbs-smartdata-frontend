@@ -222,16 +222,13 @@ export class ExploreWorkspaceStore {
         this.applySearchParams(params, false);
       });
 
-    effect(
-      () => {
-        const state = this.exploreData.catalogLoadState();
-        if (state.status !== 'success') {
-          return;
-        }
-        this.applySearchParams(this.route.snapshot.queryParamMap, true);
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      const state = this.exploreData.catalogLoadState();
+      if (state.status !== 'success') {
+        return;
+      }
+      this.applySearchParams(this.route.snapshot.queryParamMap, true);
+    });
 
     toObservable(this.regionQuery)
       .pipe(

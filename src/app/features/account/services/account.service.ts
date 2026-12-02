@@ -113,17 +113,14 @@ export class AccountService {
   });
 
   constructor() {
-    effect(
-      () => {
-        const user = this.auth.user();
-        if (!user) {
-          this.savedDatasets.set([]);
-          return;
-        }
-        this.refreshBookmarks();
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      const user = this.auth.user();
+      if (!user) {
+        this.savedDatasets.set([]);
+        return;
+      }
+      this.refreshBookmarks();
+    });
   }
 
   isDatasetSaved(datasetId: string): boolean {

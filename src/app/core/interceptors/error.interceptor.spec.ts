@@ -145,6 +145,22 @@ describe('errorInterceptor', () => {
     httpMock.expectNone('/api/v1/dataset/');
   });
 
+  it('lets session restore handle an unauthorized profile read', () => {
+    auth.refreshAccessToken.and.returnValue(
+      throwError(() => new Error('should not refresh')),
+    );
+
+    http.get('/api/v1/auth/me/').subscribe({
+      error: () => undefined,
+    });
+
+    const request = httpMock.expectOne('/api/v1/auth/me/');
+    request.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
   it('does not retry auth login failures through refresh', () => {
     auth.refreshAccessToken.and.returnValue(
       throwError(() => new Error('should not refresh')),

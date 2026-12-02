@@ -414,6 +414,17 @@ describe('AuthService', () => {
     expect(service.getAccessToken()).toBe('shared-access-token');
   });
 
+  it('does not probe the session when nobody is cached', () => {
+    let profile: unknown = 'pending';
+    service.loadCurrentUser().subscribe((value) => {
+      profile = value;
+    });
+
+    httpMock.expectNone(`${apiBase}/v1/auth/me/`);
+    httpMock.expectNone(`${apiBase}/v1/auth/refresh/`);
+    expect(profile).toBeNull();
+  });
+
   it('clears a cached role when profile reload fails after refresh', () => {
     localStorage.setItem(
       'nbs_user',

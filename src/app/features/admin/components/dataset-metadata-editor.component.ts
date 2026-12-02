@@ -120,28 +120,22 @@ export class DatasetMetadataEditorComponent {
   });
 
   constructor() {
-    effect(
-      () => {
-        const id = this.datasetId();
-        if (id) {
-          this.reloadForId(id);
-        } else {
-          this.resetForm();
-        }
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      const id = this.datasetId();
+      if (id) {
+        this.reloadForId(id);
+      } else {
+        this.resetForm();
+      }
+    });
 
-    effect(
-      () => {
-        if (this.readOnly()) {
-          this.form.disable({ emitEvent: false });
-        } else {
-          this.form.enable({ emitEvent: false });
-        }
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      if (this.readOnly()) {
+        this.form.disable({ emitEvent: false });
+      } else {
+        this.form.enable({ emitEvent: false });
+      }
+    });
 
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
