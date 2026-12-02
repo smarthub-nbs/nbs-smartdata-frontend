@@ -1,12 +1,7 @@
-import {
-  AdminActivityEntry,
-} from '@app/features/admin/models/admin-analytics.model';
+import { AdminActivityEntry } from '@app/features/admin/models/admin-analytics.model';
 import { collapseActivityBursts } from '@app/features/admin/utils/admin-analytics-collapse';
 
-function entry(
-  id: string,
-  createdAt: string,
-): AdminActivityEntry {
+function entry(id: string, createdAt: string): AdminActivityEntry {
   return {
     id,
     activity_type: 'dataset_audit',

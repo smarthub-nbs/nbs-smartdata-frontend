@@ -30,7 +30,7 @@ test.describe('Developers API keys smoke', () => {
     ).toBeVisible();
     await expect(page.getByText('nbs_e2e_new_secret_key_value')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
     await page
       .getByRole('listitem')
       .filter({ hasText: 'CI smoke key' })

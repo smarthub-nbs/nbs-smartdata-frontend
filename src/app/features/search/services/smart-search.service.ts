@@ -1,9 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { Dataset, DatasetService } from '@app/features/datasets';
-import {
-  SmartSearchResponse,
-} from '@app/features/search/models/smart-search.model';
+import { SmartSearchResponse } from '@app/features/search/models/smart-search.model';
 import { AiAnswerService } from '@app/features/search/services/ai-answer.service';
 import { IndicatorSearchService } from '@app/features/search/services/indicator-search.service';
 import {
@@ -11,7 +9,10 @@ import {
   parseSearchQuery,
   searchTokenForms,
 } from '@app/features/search/search-query.parser';
-import { rankSearchResults, recommendationScore } from '@app/features/search/utils/search-score.util';
+import {
+  rankSearchResults,
+  recommendationScore,
+} from '@app/features/search/utils/search-score.util';
 import { mergeSearchDatasets } from '@app/features/search/utils/search-merge.util';
 import {
   buildSearchAnswer,
@@ -22,7 +23,9 @@ import {
 } from '@app/features/search/utils/search-answer.util';
 
 function dedupeById(datasets: Dataset[]): Dataset[] {
-  return [...new Map(datasets.map((dataset) => [dataset.id, dataset])).values()];
+  return [
+    ...new Map(datasets.map((dataset) => [dataset.id, dataset])).values(),
+  ];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -66,7 +69,10 @@ export class SmartSearchService {
     );
   }
 
-  private catalogQueries(parsed: ParsedQuery, retrievalQuery: string): string[] {
+  private catalogQueries(
+    parsed: ParsedQuery,
+    retrievalQuery: string,
+  ): string[] {
     const terms = new Set<string>([retrievalQuery]);
     for (const token of parsed.tokens) {
       for (const form of searchTokenForms(token)) {

@@ -20,7 +20,7 @@ test.describe('Users admin smoke', () => {
     await expect(
       page.getByRole('heading', { name: 'User management' }),
     ).toBeVisible();
-    await expect(page.getByText('Member User')).toBeVisible();
-    await expect(page.getByText('1–1 of 1')).toBeVisible();
+    await expect(page.getByRole('table').getByText('Member User')).toBeVisible();
+    await expect(page.locator('app-user-table').getByText('1–1 of 1')).toBeVisible();
   });
 });

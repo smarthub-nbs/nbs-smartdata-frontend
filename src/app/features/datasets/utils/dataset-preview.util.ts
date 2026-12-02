@@ -57,7 +57,10 @@ export function columnsLookGeneric(columns: string[]): boolean {
   );
 }
 
-export function previewGeoQuery(view: string, regionKey: string): PreviewGeoQuery {
+export function previewGeoQuery(
+  view: string,
+  regionKey: string,
+): PreviewGeoQuery {
   if (view !== 'regions') {
     return {};
   }

@@ -83,11 +83,7 @@ export function suggestSearchIndicators(parsed: ParsedQuery): string[] {
   const indicators: string[] = [];
 
   if (parsed.topics.includes('population')) {
-    indicators.push(
-      'Total population',
-      'Population growth rate',
-      'Median age',
-    );
+    indicators.push('Total population', 'Population growth rate', 'Median age');
   }
   if (parsed.topics.includes('economy')) {
     indicators.push('GDP growth', 'Consumer price index', 'Inflation rate');

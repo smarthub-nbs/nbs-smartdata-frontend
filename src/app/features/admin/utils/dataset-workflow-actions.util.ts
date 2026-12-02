@@ -20,9 +20,7 @@ export function workflowContentEditable(context: WorkflowEditContext): boolean {
     return true;
   }
   if (workflowIsFinalized(context.status)) {
-    return (
-      context.editMode && (context.canReview || context.canPublish)
-    );
+    return context.editMode && (context.canReview || context.canPublish);
   }
   return context.canReview;
 }
@@ -75,9 +73,7 @@ export function workflowSectionNav(
   return items;
 }
 
-export function workflowShowsRequirements(
-  record: AdminDatasetRecord,
-): boolean {
+export function workflowShowsRequirements(record: AdminDatasetRecord): boolean {
   return (
     (record.status === 'draft' || record.status === 'rejected') &&
     !canSubmitDataset(record)

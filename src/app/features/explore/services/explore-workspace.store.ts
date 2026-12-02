@@ -125,11 +125,7 @@ export class ExploreWorkspaceStore {
     this.isOverview() ? this.overviewRows() : this.grainRows(),
   );
   readonly displayGrain = computed(() =>
-    exploreDisplayGrain(
-      this.placesLoading(),
-      this.grain(),
-      this.frame().grain,
-    ),
+    exploreDisplayGrain(this.placesLoading(), this.grain(), this.frame().grain),
   );
   readonly catalogErrorMessage = computed(() => {
     const state = this.exploreData.catalogLoadState();
@@ -427,9 +423,7 @@ export class ExploreWorkspaceStore {
     const catalog = this.exploreData.catalogLoadState();
     const action = exploreRouteAction({
       requestedId: requested,
-      known: requested
-        ? this.exploreData.getIndicator(requested)
-        : undefined,
+      known: requested ? this.exploreData.getIndicator(requested) : undefined,
       fromCatalog,
       catalogReady: catalog.status === 'success',
       catalog: catalog.status === 'success' ? catalog.data : [],
@@ -484,4 +478,3 @@ export class ExploreWorkspaceStore {
     }
   }
 }
-

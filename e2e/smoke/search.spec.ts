@@ -5,11 +5,13 @@ test.describe('Search smoke', () => {
     await page.goto('/search?q=gdp');
 
     await expect(
-      page.getByRole('heading', { name: 'Search datasets' }),
+      page.getByRole('heading', { name: 'Find the statistics you need' }),
     ).toBeVisible();
     await expect(page.getByText('Query interpretation')).toBeVisible();
     await expect(
-      page.getByText('Gross Domestic Product — quarterly national accounts'),
+      page.getByRole('link', {
+        name: 'Gross Domestic Product — quarterly national accounts',
+      }),
     ).toBeVisible();
   });
 });

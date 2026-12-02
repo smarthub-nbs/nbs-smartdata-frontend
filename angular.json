@@ -113,7 +113,8 @@
               "buildTarget": "nbs-smartdata-frontend:build:development"
             },
             "e2e": {
-              "buildTarget": "nbs-smartdata-frontend:build:e2e"
+              "buildTarget": "nbs-smartdata-frontend:build:e2e",
+              "proxyConfig": "proxy.e2e.conf.json"
             },
             "staging": {
               "buildTarget": "nbs-smartdata-frontend:build:staging"

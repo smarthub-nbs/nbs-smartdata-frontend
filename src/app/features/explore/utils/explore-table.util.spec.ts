@@ -18,9 +18,7 @@ describe('explore table', () => {
       regional: [],
     });
 
-    expect(rows).toEqual([
-      { region: 'Tanzania', value: 61741120, key: 'TZ' },
-    ]);
+    expect(rows).toEqual([{ region: 'Tanzania', value: 61741120, key: 'TZ' }]);
   });
 
   it('quotes a place name that contains a comma', () => {

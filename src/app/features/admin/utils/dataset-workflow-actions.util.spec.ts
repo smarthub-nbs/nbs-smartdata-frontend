@@ -43,9 +43,7 @@ describe('dataset workflow actions', () => {
 
     const editing = { ...published, editMode: true };
     expect(workflowContentEditable(editing)).toBeTrue();
-    expect(workflowSectionNav(true).map((item) => item.key)).toContain(
-      'files',
-    );
+    expect(workflowSectionNav(true).map((item) => item.key)).toContain('files');
   });
 
   it('tells a reviewer what to do with a dataset in review', () => {

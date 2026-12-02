@@ -214,11 +214,7 @@ export class DatasetEnrichmentService {
       })
       .pipe(
         map((preview) =>
-          pickChartFields(
-            preview.columns ?? [],
-            preview.rows ?? [],
-            chartType,
-          ),
+          pickChartFields(preview.columns ?? [], preview.rows ?? [], chartType),
         ),
       );
   }

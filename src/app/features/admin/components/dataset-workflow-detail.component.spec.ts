@@ -71,14 +71,16 @@ describe('DatasetWorkflowDetailComponent', () => {
   });
 
   it('names the missing metadata that blocks submit', () => {
-    expect(fixture.nativeElement.querySelector('#reason').textContent).toContain(
-      'Missing: metadata',
-    );
+    expect(
+      fixture.nativeElement.querySelector('#reason').textContent,
+    ).toContain('Missing: metadata');
   });
 
   it('emits the new category only after it differs from the record', () => {
     const emitted: string[] = [];
-    fixture.componentInstance.categoryChange.subscribe((id) => emitted.push(id));
+    fixture.componentInstance.categoryChange.subscribe((id) =>
+      emitted.push(id),
+    );
 
     fixture.nativeElement.querySelector('#save').click();
     fixture.detectChanges();

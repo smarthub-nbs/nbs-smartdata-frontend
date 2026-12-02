@@ -18,6 +18,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
+import { environment } from '@env/environment';
 import { ApiError } from '@app/core/models/api-error.model';
 import { ApiService } from '@app/core/services/api.service';
 import { DATASET_ADAPTER } from '@app/features/datasets/adapters/dataset.adapter';
@@ -67,7 +68,11 @@ export class DatasetCatalogStore {
   readonly filteredDatasets = computed(() => this.datasets());
 
   readonly regions = computed(() => [
-    ...new Set(this.facetDatasets().map((d) => d.region).filter(Boolean)),
+    ...new Set(
+      this.facetDatasets()
+        .map((d) => d.region)
+        .filter(Boolean),
+    ),
   ]);
 
   readonly formats = computed(() => [
@@ -166,9 +171,11 @@ export class DatasetCatalogStore {
           forkJoin({
             datasets: this.adapter.list(),
             topics: this.adapter.listTopics(),
-            tags: this.api
-              .get<DatasetTagOption[]>('/v1/dataset/tags/')
-              .pipe(catchError(() => of([] as DatasetTagOption[]))),
+            tags: environment.useMockApi
+              ? of([] as DatasetTagOption[])
+              : this.api
+                  .get<DatasetTagOption[]>('/v1/dataset/tags/')
+                  .pipe(catchError(() => of([] as DatasetTagOption[]))),
           }),
         ),
         takeUntilDestroyed(this.destroyRef),

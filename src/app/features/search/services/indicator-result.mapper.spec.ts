@@ -58,11 +58,7 @@ describe('tisp dataset facts', () => {
     expect(dataset.updatedAt).toBeNull();
     expect(dataset.frequency).toBeNull();
     expect(dataset.format).toBeNull();
-    expect(dataset.keywords).toEqual([
-      'Population size',
-      'Mainland',
-      '2022',
-    ]);
+    expect(dataset.keywords).toEqual(['Population size', 'Mainland', '2022']);
     expect(dataset.topicName).toBe('Official statistics');
   });
 

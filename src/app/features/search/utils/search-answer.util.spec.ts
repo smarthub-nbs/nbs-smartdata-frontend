@@ -29,11 +29,7 @@ describe('search answer wording', () => {
   });
 
   it('answers a Swahili question from a population fact', () => {
-    const answer = buildSearchAnswer(
-      'idadi ya watu Dodoma',
-      [],
-      [],
-    );
+    const answer = buildSearchAnswer('idadi ya watu Dodoma', [], []);
 
     expect(answer).toContain('Sikupata rekodi');
   });

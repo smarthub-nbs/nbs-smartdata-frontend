@@ -13,10 +13,7 @@ export function parseAdminSection(
   if (!value || !VALID_SECTIONS.has(value as AdminSection)) {
     return 'publishing';
   }
-  if (
-    (value === 'taxonomy' || value === 'activity') &&
-    !canManageTaxonomy
-  ) {
+  if ((value === 'taxonomy' || value === 'activity') && !canManageTaxonomy) {
     return 'publishing';
   }
   return value as AdminSection;

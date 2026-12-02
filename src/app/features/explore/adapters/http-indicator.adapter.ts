@@ -138,53 +138,53 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
           datasets.filter((dataset) => dataset.status === 'published'),
         ),
         switchMap((datasets) => {
-        const ids = datasets.map((dataset) => dataset.id);
-        if (ids.length === 0) {
-          return of([]);
-        }
+          const ids = datasets.map((dataset) => dataset.id);
+          if (ids.length === 0) {
+            return of([]);
+          }
 
-        return forkJoin(
-          ids.map((id) =>
-            this.api
-              .get<BackendDataset>(`/v1/dataset/${id}/`)
-              .pipe(catchError(() => of(null))),
-          ),
-        );
-      }),
-      switchMap((details) => {
-        const candidates = details
-          .filter((dataset): dataset is BackendDataset => dataset !== null)
-          .map((dataset) => ({
-            dataset,
-            fileId: this.resolvePrimaryFileId(dataset),
-          }))
-          .filter(
-            (entry): entry is { dataset: BackendDataset; fileId: string } =>
-              entry.fileId !== null,
-          );
-
-        if (candidates.length === 0) {
-          return of([]);
-        }
-
-        return forkJoin(
-          candidates.map(({ dataset, fileId }) =>
-            this.buildIndicator(dataset, fileId).pipe(
-              catchError(() => of(null)),
+          return forkJoin(
+            ids.map((id) =>
+              this.api
+                .get<BackendDataset>(`/v1/dataset/${id}/`)
+                .pipe(catchError(() => of(null))),
             ),
-          ),
-        ).pipe(
-          map((indicators) =>
-            indicators
-              .filter(
-                (indicator): indicator is ExploreIndicator =>
-                  indicator !== null,
-              )
-              .sort(compareExploreIndicators),
-          ),
-        );
-      }),
-    );
+          );
+        }),
+        switchMap((details) => {
+          const candidates = details
+            .filter((dataset): dataset is BackendDataset => dataset !== null)
+            .map((dataset) => ({
+              dataset,
+              fileId: this.resolvePrimaryFileId(dataset),
+            }))
+            .filter(
+              (entry): entry is { dataset: BackendDataset; fileId: string } =>
+                entry.fileId !== null,
+            );
+
+          if (candidates.length === 0) {
+            return of([]);
+          }
+
+          return forkJoin(
+            candidates.map(({ dataset, fileId }) =>
+              this.buildIndicator(dataset, fileId).pipe(
+                catchError(() => of(null)),
+              ),
+            ),
+          ).pipe(
+            map((indicators) =>
+              indicators
+                .filter(
+                  (indicator): indicator is ExploreIndicator =>
+                    indicator !== null,
+                )
+                .sort(compareExploreIndicators),
+            ),
+          );
+        }),
+      );
   }
 
   getPlaces(fileId: string, query: GeoChartQuery): Observable<RegionalValue[]> {

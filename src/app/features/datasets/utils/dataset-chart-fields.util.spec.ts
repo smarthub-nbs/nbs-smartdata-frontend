@@ -20,9 +20,9 @@ describe('pickChartFields', () => {
 
     expect(fields.xField).toBe('month');
     expect(fields.yField).toBe('rainfall_mm');
-    expect(
-      chartRequestParams('line', fields, {}, undefined)['y_field'],
-    ).toBe('rainfall_mm');
+    expect(chartRequestParams('line', fields, {}, undefined)['y_field']).toBe(
+      'rainfall_mm',
+    );
   });
 
   it('returns no fields when the file has no columns', () => {

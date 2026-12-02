@@ -105,7 +105,9 @@ describe('SmartSearchService', () => {
   beforeEach(() => {
     datasetService = jasmine.createSpyObj('DatasetService', ['searchCatalog']);
     datasetService.searchCatalog.and.returnValue(of([gdpDataset]));
-    tispSearchService = jasmine.createSpyObj('IndicatorSearchService', ['search']);
+    tispSearchService = jasmine.createSpyObj('IndicatorSearchService', [
+      'search',
+    ]);
     tispSearchService.search.and.returnValue(of([]));
     aiAnswerService = jasmine.createSpyObj('AiAnswerService', [
       'generateAnswer',

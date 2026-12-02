@@ -32,7 +32,10 @@ export class MockDatasetAdapter implements DatasetAdapter {
     if (!dataset) {
       return throwError(() => new Error(`Dataset not found: ${id}`));
     }
-    return of(structuredClone(dataset));
+    return of({
+      ...structuredClone(dataset),
+      status: dataset.status ?? 'published',
+    });
   }
 
   listTopics(): Observable<DatasetTopic[]> {

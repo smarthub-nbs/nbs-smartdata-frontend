@@ -121,9 +121,7 @@ export function ensureDatasetTagLink(
         ? of(existing.id)
         : createTag(normalized).pipe(map((tag) => tag.id));
 
-      return tagId$.pipe(
-        switchMap((tagId) => linkTagById(datasetId, tagId)),
-      );
+      return tagId$.pipe(switchMap((tagId) => linkTagById(datasetId, tagId)));
     }),
   );
 }

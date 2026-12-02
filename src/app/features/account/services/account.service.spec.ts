@@ -71,7 +71,10 @@ describe('AccountService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { user, updateProfile: () => of(null) } },
+        {
+          provide: AuthService,
+          useValue: { user, updateProfile: () => of(null) },
+        },
         { provide: ApiService, useValue: api },
         { provide: DatasetService, useValue: { getById: () => undefined } },
         { provide: ToastService, useValue: toast },

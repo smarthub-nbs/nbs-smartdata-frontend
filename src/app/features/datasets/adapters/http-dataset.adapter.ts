@@ -217,4 +217,3 @@ export class HttpDatasetAdapter implements DatasetAdapter {
     }
   }
 }
-

@@ -10,6 +10,16 @@ const publicPages = [
   '/login',
 ];
 
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    const style = document.createElement('style');
+    style.textContent =
+      '*, *::before, *::after { animation: none !important; transition: none !important; }';
+    document.documentElement.append(style);
+  });
+});
+
 for (const path of publicPages) {
   test(`public page a11y smoke: ${path}`, async ({ page }) => {
     await page.goto(path);

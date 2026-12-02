@@ -304,4 +304,3 @@ export class DatasetFilePreviewComponent {
       : 'Preview unavailable.';
   }
 }
-

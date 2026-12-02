@@ -343,9 +343,7 @@ function readableTime(timeName: string | null | undefined): string {
 
 function titledFact(indicator: string, area: string, timeName: string): string {
   const year = readableTime(timeName);
-  return year
-    ? `${indicator} in ${area} (${year})`
-    : `${indicator} in ${area}`;
+  return year ? `${indicator} in ${area} (${year})` : `${indicator} in ${area}`;
 }
 
 function censusDescription(

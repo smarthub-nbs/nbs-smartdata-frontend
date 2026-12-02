@@ -1,6 +1,9 @@
 import { Dataset } from '@app/features/datasets';
 import { SmartSearchResult } from '@app/features/search/models/smart-search.model';
-import { ParsedQuery, searchTokenForms } from '@app/features/search/search-query.parser';
+import {
+  ParsedQuery,
+  searchTokenForms,
+} from '@app/features/search/search-query.parser';
 
 export function scoreSearchDataset(
   dataset: Dataset,

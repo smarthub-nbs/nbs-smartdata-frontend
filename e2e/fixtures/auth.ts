@@ -78,6 +78,7 @@ export async function seedAuthSession(
   role: E2eUserRole,
 ): Promise<void> {
   const profile = USER_PROFILES[role];
+  await mockCsrf(page);
 
   await page.route('**/api/v1/auth/me/', async (route) => {
     await route.fulfill({ json: toMeResponse(role) });
@@ -107,10 +108,27 @@ export async function seedAuthSession(
   );
 }
 
+async function mockCsrf(page: Page): Promise<void> {
+  await page.route('**/api/v1/auth/csrf/', async (route) => {
+    await route.fulfill({
+      json: {
+        success: true,
+        message: 'ok',
+        data: {
+          csrf_token: 'e2e-csrf-token',
+          cookie_name: 'csrftoken',
+          header_name: 'X-CSRFToken',
+        },
+      },
+    });
+  });
+}
+
 export async function mockLoginSuccess(
   page: Page,
   role: E2eUserRole = 'member',
 ): Promise<void> {
+  await mockCsrf(page);
   await page.route('**/api/v1/auth/login/', async (route) => {
     await route.fulfill({
       json: {
@@ -140,6 +158,7 @@ export async function mockLoginSuccess(
 }
 
 export async function mockLoginFailure(page: Page): Promise<void> {
+  await mockCsrf(page);
   await page.route('**/api/v1/auth/login/', async (route) => {
     await route.fulfill({
       status: 401,

@@ -240,8 +240,11 @@ export class AdminDatasetWorkflowService {
     draft: AdminDatasetDraft,
     allowTagCreate = true,
   ): Observable<string> {
-    return createDraftCommand(this.api, draft, allowTagCreate, (id, tag, allow) =>
-      this.ensureTagLink(id, tag, allow),
+    return createDraftCommand(
+      this.api,
+      draft,
+      allowTagCreate,
+      (id, tag, allow) => this.ensureTagLink(id, tag, allow),
     );
   }
 

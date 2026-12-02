@@ -29,10 +29,7 @@ const result = (summary: string, record: Dataset): SmartSearchResult => ({
 describe('searchVisualizationPoints', () => {
   it('reads the area, year, and value from a summary sentence', () => {
     const points = searchVisualizationPoints([
-      result(
-        'Population in Dodoma was 3,085,625 in 2022',
-        dataset({}),
-      ),
+      result('Population in Dodoma was 3,085,625 in 2022', dataset({})),
     ]);
 
     expect(points).toEqual([
@@ -45,9 +42,12 @@ describe('searchVisualizationPoints', () => {
   });
 
   it('stops after eight figures', () => {
-    const facts = Array.from({ length: 10 }, (_, index) => `Value is ${index + 1}`).join(
-      '; ',
+    const facts = Array.from(
+      { length: 10 },
+      (_, index) => `Value is ${index + 1}`,
+    ).join('; ');
+    expect(searchVisualizationPoints([result(facts, dataset({}))])).toHaveSize(
+      8,
     );
-    expect(searchVisualizationPoints([result(facts, dataset({}))])).toHaveSize(8);
   });
 });
