@@ -24,6 +24,12 @@ import {
 } from '@app/features/explore/models/explore.model';
 import { downloadTextFile } from '@app/shared/charts/chart-export.util';
 import { ExploreDataService } from '@app/features/explore/services/explore-data.service';
+import { groupExploreIndicators } from '@app/features/explore/utils/explore-indicator-groups.util';
+import {
+  exploreCsvFile,
+  exploreDisplayGrain,
+  exploreTablePlaces,
+} from '@app/features/explore/utils/explore-table.util';
 import {
   AreaFilterValue,
   GeoFrame,
@@ -116,12 +122,13 @@ export class ExploreWorkspaceStore {
   readonly places = computed(() =>
     this.isOverview() ? this.overviewRows() : this.grainRows(),
   );
-  readonly displayGrain = computed(() => {
-    if (this.placesLoading() || this.grain() === 'overview') {
-      return this.frame().grain;
-    }
-    return this.grain();
-  });
+  readonly displayGrain = computed(() =>
+    exploreDisplayGrain(
+      this.placesLoading(),
+      this.grain(),
+      this.frame().grain,
+    ),
+  );
   readonly catalogErrorMessage = computed(() => {
     const state = this.exploreData.catalogLoadState();
     return state.status === 'error' ? state.message : null;
@@ -200,19 +207,15 @@ export class ExploreWorkspaceStore {
   readonly canDrill = computed(
     () => this.isCensus() && canDrillGrain(this.displayGrain()),
   );
-  readonly tablePlaces = computed(() => {
-    if (this.isCensus() && this.isOverview()) {
-      return this.overviewCards().map((card) => ({
-        region: card.label,
-        value: card.value,
-        key: card.key,
-      }));
-    }
-    if (this.isCensus()) {
-      return this.places();
-    }
-    return this.selectedIndicator()?.regional ?? [];
-  });
+  readonly tablePlaces = computed(() =>
+    exploreTablePlaces({
+      census: this.isCensus(),
+      overview: this.isOverview(),
+      cards: this.overviewCards(),
+      places: this.places(),
+      regional: this.selectedIndicator()?.regional ?? [],
+    }),
+  );
 
   constructor() {
     this.route.queryParamMap
@@ -399,15 +402,13 @@ export class ExploreWorkspaceStore {
     if (!indicator) {
       return;
     }
-    const header = `Place,${this.measureLabel()}`;
-    const lines = this.tablePlaces().map((row) => {
-      const name = `"${row.region.replaceAll('"', '""')}"`;
-      return `${name},${row.value}`;
-    });
-    downloadTextFile(
-      `${indicator.id}-${this.displayGrain()}.csv`,
-      [header, ...lines].join('\n'),
+    const file = exploreCsvFile(
+      indicator.id,
+      this.displayGrain(),
+      this.measureLabel(),
+      this.tablePlaces(),
     );
+    downloadTextFile(file.filename, file.text);
   }
 
   retryLoad(): void {
@@ -488,28 +489,3 @@ export class ExploreWorkspaceStore {
   }
 }
 
-function indicatorGroupLabel(name: string): string {
-  const dash = name.indexOf('—');
-  if (dash > 0) {
-    return name.slice(0, dash).trim();
-  }
-  return name.replace(/\s*\((?:19|20)\d{2}\)\s*$/, '').trim() || name;
-}
-
-function groupExploreIndicators(
-  items: ExploreIndicator[],
-): { label: string; items: ExploreIndicator[] }[] {
-  const groups: { label: string; items: ExploreIndicator[] }[] = [];
-  const indexByLabel = new Map<string, number>();
-  for (const item of items) {
-    const label = indicatorGroupLabel(item.name);
-    const existing = indexByLabel.get(label);
-    if (existing === undefined) {
-      indexByLabel.set(label, groups.length);
-      groups.push({ label, items: [item] });
-    } else {
-      groups[existing].items.push(item);
-    }
-  }
-  return groups;
-}
