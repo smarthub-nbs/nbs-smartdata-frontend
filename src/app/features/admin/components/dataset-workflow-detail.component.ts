@@ -27,8 +27,19 @@ import {
   workflowStatusLabel,
 } from '@app/features/admin/utils/admin-workflow-status.util';
 import {
+  canPublishWorkflowRecord,
+  canReviewWorkflowRecord,
   canSubmitDataset,
-  missingDatasetRequirements,
+  canUnpublishWorkflowRecord,
+  workflowCanEditFinalized,
+  workflowContentEditable,
+  workflowIsFinalizedReadOnly,
+  workflowSectionNav,
+  workflowShowFilesSection,
+  workflowShowResourceManager,
+  workflowShowsRequirements,
+  workflowSubmitBlockedReason,
+  WorkflowEditContext,
   workflowNextAction,
 } from '@app/features/admin/utils/dataset-workflow-actions.util';
 import { DatasetMetadataEditorComponent } from '@app/features/admin/components/dataset-metadata-editor.component';
@@ -44,12 +55,13 @@ import {
   NbsSwapEnterDirective,
   SelectInputComponent,
   SelectOption,
-  TextInputComponent,
 } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 import { BadgeVariant } from '@shared/ui/models/badge-variant.model';
 
 @Component({
   selector: 'app-dataset-workflow-detail',
+  standalone: true,
   imports: [
     FormsModule,
     RouterLink,
@@ -151,56 +163,35 @@ export class DatasetWorkflowDetailComponent {
     });
   }
 
-  protected readonly canModifyFinalized = computed(
-    () => this.canReview() || this.canPublish(),
+  private editContext(): WorkflowEditContext {
+    return {
+      status: this.record().status,
+      editMode: this.editMode(),
+      canReview: this.canReview(),
+      canPublish: this.canPublish(),
+      hasFile: this.record().hasFile,
+    };
+  }
+
+  protected readonly isFinalizedReadOnly = computed(() =>
+    workflowIsFinalizedReadOnly(this.editContext()),
   );
 
-  private readonly isFinalized = computed(() => {
-    const status = this.record().status;
-    return status === 'approved' || status === 'published';
-  });
-
-  protected readonly isFinalizedReadOnly = computed(
-    () => this.isFinalized() && !this.editMode(),
+  protected readonly contentEditable = computed(() =>
+    workflowContentEditable(this.editContext()),
   );
 
-  protected readonly contentEditable = computed(() => {
-    const status = this.record().status;
-    if (status === 'draft' || status === 'rejected') {
-      return true;
-    }
-    if (this.isFinalized()) {
-      return this.editMode() && this.canModifyFinalized();
-    }
-    return this.canReview();
-  });
+  protected readonly showResourceManager = computed(() =>
+    workflowShowResourceManager(this.editContext()),
+  );
 
-  protected readonly showResourceManager = computed(() => {
-    if (!this.canReview()) {
-      return false;
-    }
-    return !this.isFinalizedReadOnly();
-  });
+  protected readonly showFilesSection = computed(() =>
+    workflowShowFilesSection(this.editContext()),
+  );
 
-  protected readonly showFilesSection = computed(() => {
-    const record = this.record();
-    return (
-      this.showResourceManager() || (this.contentEditable() && !record.hasFile)
-    );
-  });
-
-  protected readonly sectionNavItems = computed(() => {
-    const items = [
-      { key: 'overview', label: 'Overview' },
-      { key: 'tags', label: 'Tags' },
-      { key: 'metadata', label: 'Details' },
-    ];
-    if (this.showFilesSection()) {
-      items.push({ key: 'files', label: 'Files' });
-    }
-    items.push({ key: 'activity', label: 'Activity' });
-    return items;
-  });
+  protected readonly sectionNavItems = computed(() =>
+    workflowSectionNav(this.showFilesSection()),
+  );
 
   protected readonly categorySelectOptions = computed<SelectOption[]>(() =>
     this.categories().map((category) => ({
@@ -223,8 +214,8 @@ export class DatasetWorkflowDetailComponent {
     this.editMode.set(false);
   }
 
-  protected readonly canEditFinalized = computed(
-    () => this.isFinalizedReadOnly() && this.canModifyFinalized(),
+  protected readonly canEditFinalized = computed(() =>
+    workflowCanEditFinalized(this.editContext()),
   );
 
   protected readonly currentCategoryId = computed(() => {
@@ -239,10 +230,7 @@ export class DatasetWorkflowDetailComponent {
   });
 
   protected showRequirements(record: AdminDatasetRecord): boolean {
-    return (
-      (record.status === 'draft' || record.status === 'rejected') &&
-      !this.canSubmit(record)
-    );
+    return workflowShowsRequirements(record);
   }
 
   protected requirementItems(record: AdminDatasetRecord): {
@@ -387,15 +375,15 @@ export class DatasetWorkflowDetailComponent {
   }
 
   protected canReviewRecord(record: AdminDatasetRecord): boolean {
-    return record.status === 'in_review' && this.canReview();
+    return canReviewWorkflowRecord(record.status, this.canReview());
   }
 
   protected canPublishRecord(record: AdminDatasetRecord): boolean {
-    return record.status === 'approved' && this.canPublish();
+    return canPublishWorkflowRecord(record.status, this.canPublish());
   }
 
   protected canUnpublishRecord(record: AdminDatasetRecord): boolean {
-    return record.status === 'published' && this.canPublish();
+    return canUnpublishWorkflowRecord(record.status, this.canPublish());
   }
 
   protected canTransferOwner(): boolean {
@@ -451,22 +439,8 @@ export class DatasetWorkflowDetailComponent {
       : base;
   }
 
-  protected missingRequirements(record: AdminDatasetRecord): string[] {
-    return missingDatasetRequirements(record);
-  }
-
   protected submitBlockedReason(record: AdminDatasetRecord): string {
-    if (record.status !== 'draft' && record.status !== 'rejected') {
-      return '';
-    }
-    if (this.canSubmit(record)) {
-      return '';
-    }
-    const missing = this.missingRequirements(record);
-    if (missing.length > 0) {
-      return `Missing: ${missing.join(', ')}`;
-    }
-    return '';
+    return workflowSubmitBlockedReason(record);
   }
 
   protected statusBadgeVariant(status: DatasetWorkflowStatus): BadgeVariant {
