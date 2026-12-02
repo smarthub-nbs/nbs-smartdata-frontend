@@ -28,6 +28,10 @@ import {
   chartGridColor,
   chartTooltipOptions,
 } from '@app/shared/charts/chart-colors.util';
+import {
+  comparisonAxisTitles,
+  comparisonSeries,
+} from '@app/shared/geo/regional-chart.util';
 
 const COMPACT_NUMBER = new Intl.NumberFormat('en-TZ', {
   notation: 'compact',
@@ -151,19 +155,18 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
     ensureChartJsRegistered();
     this.destroyChart();
 
-    const sorted = [...places].sort((a, b) => b.value - a.value);
-    const labels = sorted.map((row) => row.region);
-    const values = sorted.map((row) => row.value);
+    const series = comparisonSeries(places);
     const isLine = type === 'line';
+    const axisTitles = comparisonAxisTitles(isLine, unit);
 
     const config: ChartConfiguration = {
       type: isLine ? 'line' : 'bar',
       data: {
-        labels,
+        labels: series.labels,
         datasets: [
           {
             label: `${title} (${unit})`,
-            data: values,
+            data: series.values,
             borderColor: CHART_COLORS.accent,
             backgroundColor: isLine
               ? CHART_COLORS.primarySoft
@@ -189,7 +192,7 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
           if (index === undefined) {
             return;
           }
-          const place = sorted[index];
+          const place = series.rows[index];
           if (place) {
             this.placeActivate.emit(place);
           }
@@ -211,7 +214,7 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
             grid: { color: chartGridColor() },
             title: {
               display: !isLine,
-              text: unit,
+              text: axisTitles.x,
               color: CHART_COLORS.muted,
             },
           },
@@ -224,7 +227,7 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
             grid: { color: chartGridColor() },
             title: {
               display: isLine,
-              text: unit,
+              text: axisTitles.y,
               color: CHART_COLORS.muted,
             },
           },
