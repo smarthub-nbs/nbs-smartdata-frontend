@@ -63,21 +63,21 @@ export const routes: Routes = [
       {
         path: 'datasets',
         loadComponent: () =>
-          import('@app/features/discovery/datasets-page.component').then(
+          import('@app/features/datasets/datasets-page.component').then(
             (m) => m.DatasetsPageComponent,
           ),
       },
       {
         path: 'datasets/:id',
         loadComponent: () =>
-          import('@app/features/discovery/dataset-detail-page.component').then(
+          import('@app/features/datasets/dataset-detail-page.component').then(
             (m) => m.DatasetDetailPageComponent,
           ),
       },
       {
         path: 'topics/:slug',
         loadComponent: () =>
-          import('@app/features/discovery/topic-page.component').then(
+          import('@app/features/datasets/topic-page.component').then(
             (m) => m.TopicPageComponent,
           ),
       },

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   AdminActivityEntry,
   DatasetUsageRow,
@@ -23,14 +23,14 @@ import {
   StatusFilter,
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminTaxonomyStore } from '@app/features/admin/services/admin-taxonomy.store';
-import { AdminWorkspaceFacade } from '@app/features/admin/services/admin-workspace.facade';
+import { AdminWorkspaceStore } from '@app/features/admin/services/admin-workspace.store';
 import { AdminBulkJobService } from '@app/features/admin/services/admin-bulk-job.service';
 import { AdminQueueStore } from '@app/features/admin/services/admin-queue.store';
 import {
   AdminSection,
   parseAdminSection,
 } from '@app/features/admin/utils/admin-section.util';
-import { DatasetService } from '@app/features/discovery';
+import { DatasetService } from '@app/features/datasets';
 import {
   DataTableColumn,
   DataTableComponent,
@@ -95,14 +95,14 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   templateUrl: './admin-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
-    AdminWorkspaceFacade,
+    AdminWorkspaceStore,
     AdminBulkJobService,
     AdminQueueStore,
     AdminTaxonomyStore,
   ],
 })
 export class AdminPageComponent {
-  protected readonly facade = inject(AdminWorkspaceFacade);
+  protected readonly store = inject(AdminWorkspaceStore);
   protected readonly analytics = inject(AdminAnalyticsService);
   private readonly auth = inject(AuthService);
   private readonly datasetService = inject(DatasetService);
@@ -121,7 +121,7 @@ export class AdminPageComponent {
   );
 
   protected readonly scopeLabel = computed(() =>
-    this.facade.scope === 'all' ? 'All datasets' : 'Your datasets',
+    this.store.scope === 'all' ? 'All datasets' : 'Your datasets',
   );
 
   protected readonly pageHeading = computed(() => {
@@ -255,7 +255,7 @@ export class AdminPageComponent {
     this.activeSection.set(
       parseAdminSection(params.get('section'), this.canManageTaxonomy()),
     );
-    this.facade.init({
+    this.store.init({
       status: this.toStatusFilter(params.get('status')),
       q: params.get('q') ?? undefined,
       page: this.toPage(params.get('page')),
@@ -266,9 +266,9 @@ export class AdminPageComponent {
       this.analytics.ensureLoaded();
     }
 
-    let lastMutation = this.facade.mutations();
+    let lastMutation = this.store.mutations();
     effect(() => {
-      const mutation = this.facade.mutations();
+      const mutation = this.store.mutations();
       if (mutation !== lastMutation) {
         lastMutation = mutation;
         this.datasetService.refreshCatalog();
@@ -306,10 +306,10 @@ export class AdminPageComponent {
   }
 
   private syncUrl(): void {
-    const status = this.facade.statusFilter();
-    const search = this.facade.searchTerm().trim();
-    const page = this.facade.currentPage();
-    const dataset = this.facade.selectedId();
+    const status = this.store.statusFilter();
+    const search = this.store.searchTerm().trim();
+    const page = this.store.currentPage();
+    const dataset = this.store.selectedId();
     const section = this.activeSection();
 
     const queryParams: Params = {

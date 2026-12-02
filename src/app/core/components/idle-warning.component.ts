@@ -4,7 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { SessionIdleService } from '@app/core/services/session-idle.service';
 import { ButtonComponent, IconComponent, ModalComponent } from '@shared/ui';
 

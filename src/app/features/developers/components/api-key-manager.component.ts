@@ -11,11 +11,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiError } from '@app/core/models/api-error.model';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { ToastService } from '@app/core/services/toast.service';
 import { ApiKeyUsageListComponent } from '@app/features/developers/components/api-key-usage-list.component';
 import { DeveloperApiService } from '@app/features/developers/services/developer-api.service';
-import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
+import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 import { ButtonComponent, CopyButtonComponent } from '@shared/ui';
 
 @Component({

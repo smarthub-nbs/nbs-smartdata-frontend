@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { Dataset } from '@app/features/discovery/models/dataset.model';
-import { DatasetService } from '@app/features/discovery/services/dataset.service';
+import { Dataset, DatasetService } from '@app/features/datasets';
 import { AiAnswerService } from '@app/features/search/services/ai-answer.service';
 import { SmartSearchService } from '@app/features/search/services/smart-search.service';
-import { TispSearchService } from '@app/features/search/services/tisp-search.service';
+import { IndicatorSearchService } from '@app/features/search/services/indicator-search.service';
 
 const gdpDataset: Dataset = {
   id: 'gdp-national-accounts',
@@ -100,13 +99,13 @@ const hubPopulationDataset: Dataset = {
 describe('SmartSearchService', () => {
   let service: SmartSearchService;
   let datasetService: jasmine.SpyObj<DatasetService>;
-  let tispSearchService: jasmine.SpyObj<TispSearchService>;
+  let tispSearchService: jasmine.SpyObj<IndicatorSearchService>;
   let aiAnswerService: jasmine.SpyObj<AiAnswerService>;
 
   beforeEach(() => {
     datasetService = jasmine.createSpyObj('DatasetService', ['searchCatalog']);
     datasetService.searchCatalog.and.returnValue(of([gdpDataset]));
-    tispSearchService = jasmine.createSpyObj('TispSearchService', ['search']);
+    tispSearchService = jasmine.createSpyObj('IndicatorSearchService', ['search']);
     tispSearchService.search.and.returnValue(of([]));
     aiAnswerService = jasmine.createSpyObj('AiAnswerService', [
       'generateAnswer',
@@ -124,7 +123,7 @@ describe('SmartSearchService', () => {
       providers: [
         SmartSearchService,
         { provide: DatasetService, useValue: datasetService },
-        { provide: TispSearchService, useValue: tispSearchService },
+        { provide: IndicatorSearchService, useValue: tispSearchService },
         { provide: AiAnswerService, useValue: aiAnswerService },
       ],
     });

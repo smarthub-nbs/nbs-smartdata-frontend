@@ -1,12 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { Dataset, DatasetService } from '@app/features/discovery';
+import { Dataset, DatasetService } from '@app/features/datasets';
 import {
   SmartSearchResponse,
   SmartSearchResult,
 } from '@app/features/search/models/smart-search.model';
 import { AiAnswerService } from '@app/features/search/services/ai-answer.service';
-import { TispSearchService } from '@app/features/search/services/tisp-search.service';
+import { IndicatorSearchService } from '@app/features/search/services/indicator-search.service';
 
 interface ParsedQuery {
   tokens: string[];
@@ -125,7 +125,7 @@ const SWAHILI_QUERY_MARKERS = [
 @Injectable({ providedIn: 'root' })
 export class SmartSearchService {
   private readonly datasetService = inject(DatasetService);
-  private readonly tispSearch = inject(TispSearchService);
+  private readonly tispSearch = inject(IndicatorSearchService);
   private readonly aiAnswer = inject(AiAnswerService);
 
   smartSearch(query: string): Observable<SmartSearchResponse> {

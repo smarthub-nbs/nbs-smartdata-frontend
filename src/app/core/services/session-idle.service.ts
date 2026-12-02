@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { environment } from '@env/environment';
 
 export const SESSION_IDLE_TIMEOUT_MS = new InjectionToken<number>(

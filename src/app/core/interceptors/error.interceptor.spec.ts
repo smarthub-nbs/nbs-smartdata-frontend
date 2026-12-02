@@ -10,7 +10,7 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { errorInterceptor } from '@app/core/interceptors/error.interceptor';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { of, throwError } from 'rxjs';
 
 describe('errorInterceptor', () => {

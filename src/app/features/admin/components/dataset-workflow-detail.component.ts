@@ -21,7 +21,7 @@ import {
   BackendAdminTag,
   DatasetWorkflowStatus,
 } from '@app/features/admin/models/admin-dataset.model';
-import { DatasetTagLinks } from '@app/features/admin/services/dataset-tag-links';
+import { DatasetTagLinksService } from '@app/features/admin/services/dataset-tag-links.service';
 import {
   workflowStatusBadgeVariant,
   workflowStatusLabel,
@@ -34,8 +34,7 @@ import {
 import { DatasetMetadataEditorComponent } from '@app/features/admin/components/dataset-metadata-editor.component';
 import { DatasetResourceManagerComponent } from '@app/features/admin/components/dataset-resource-manager.component';
 import { DatasetActivityLogComponent } from '@app/features/admin/components/dataset-activity-log.component';
-import { UserManagementService } from '@app/features/users/services/user-management.service';
-import { ManagedUser } from '@app/features/users/models/user-management.model';
+import { ManagedUser, UserManagementService } from '@app/features/users';
 import {
   AlertComponent,
   BadgeComponent,
@@ -68,7 +67,7 @@ import { BadgeVariant } from '@shared/ui/models/badge-variant.model';
   ],
   templateUrl: './dataset-workflow-detail.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DatasetTagLinks],
+  providers: [DatasetTagLinksService],
 })
 export class DatasetWorkflowDetailComponent {
   readonly record = input.required<AdminDatasetRecord>();
@@ -98,7 +97,7 @@ export class DatasetWorkflowDetailComponent {
 
   private readonly usersApi = inject(UserManagementService);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly datasetTags = inject(DatasetTagLinks);
+  protected readonly datasetTags = inject(DatasetTagLinksService);
   private readonly metadataEditor = viewChild(DatasetMetadataEditorComponent);
   private readonly activityLog = viewChild(DatasetActivityLogComponent);
   private readonly resourceManager = viewChild(DatasetResourceManagerComponent);

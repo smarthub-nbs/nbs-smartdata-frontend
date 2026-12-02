@@ -81,9 +81,9 @@ GitHub Actions workflow [`.github/workflows/frontend-ci.yml`](.github/workflows/
 ```
 src/app/
   core/       auth, guards, interceptors, ApiService
-  features/   home, auth, discovery, search, explore, admin, users, account, developers
+  features/   home, auth, datasets, search, explore, admin, users, account, developers
   layout/     shell, header, footer
-  shared/     UI kit, page-state, utilities
+  shared/     UI kit, charts, geo, utilities
 ```
 
 Path aliases: `@app/*`, `@shared/*`, `@env/*`

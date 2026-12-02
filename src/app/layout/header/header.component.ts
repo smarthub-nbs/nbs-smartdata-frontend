@@ -12,7 +12,7 @@ import {
   RouterLinkActive,
 } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { HEADER_NAV_ITEMS } from '@app/layout/header-nav.config';
 import { MobileNavService } from '@app/layout/mobile-nav.service';
 import { HeaderNavItem } from '@app/layout/models/nav-item.model';

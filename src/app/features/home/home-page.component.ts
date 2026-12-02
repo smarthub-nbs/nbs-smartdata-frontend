@@ -6,8 +6,7 @@ import {
 } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { DatasetService } from '@app/features/discovery';
-import { isMeaningfulTopic } from '@app/features/discovery/utils/dataset-topic.util';
+import { DatasetService, isMeaningfulTopic } from '@app/features/datasets';
 import { IconComponent, type IconName } from '@shared/ui';
 import { SearchBarComponent } from '@shared/ui/search-bar/search-bar.component';
 

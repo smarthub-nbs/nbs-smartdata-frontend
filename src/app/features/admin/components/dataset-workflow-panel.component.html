@@ -21,9 +21,9 @@
     </div>
   </div>
 
-  @if (facade.bulkJobMessage()) {
+  @if (store.bulkJobMessage()) {
     <app-alert variant="info" role="status" class="text-xs">
-      {{ facade.bulkJobMessage() }}
+      {{ store.bulkJobMessage() }}
     </app-alert>
   }
 
@@ -44,21 +44,21 @@
         <app-button
           variant="ghost"
           size="sm"
-          [loading]="facade.recentBulkJobsLoading()"
-          (clicked)="facade.loadRecentBulkJobs()"
+          [loading]="store.recentBulkJobsLoading()"
+          (clicked)="store.loadRecentBulkJobs()"
         >
           Refresh
         </app-button>
       </div>
       @if (
-        facade.recentBulkJobsLoading() && facade.recentBulkJobs().length === 0
+        store.recentBulkJobsLoading() && store.recentBulkJobs().length === 0
       ) {
         <p class="px-3 py-3 text-xs text-nbs-muted">Loading jobs…</p>
-      } @else if (facade.recentBulkJobs().length === 0) {
+      } @else if (store.recentBulkJobs().length === 0) {
         <p class="px-3 py-3 text-xs text-nbs-muted">No bulk jobs yet.</p>
       } @else {
         <ul class="divide-y divide-nbs-border">
-          @for (job of facade.recentBulkJobs(); track job.kind + '-' + job.id) {
+          @for (job of store.recentBulkJobs(); track job.kind + '-' + job.id) {
             <li>
               <button
                 type="button"
@@ -91,7 +91,7 @@
     </section>
   }
 
-  @if (facade.restorableId(); as restorableId) {
+  @if (store.restorableId(); as restorableId) {
     <app-alert variant="warning" role="status" class="text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span>A dataset was deleted and can still be restored.</span>
@@ -99,15 +99,15 @@
           <app-button
             variant="outline"
             size="sm"
-            [loading]="facade.actionLoading() === 'restore'"
-            (clicked)="facade.restore(restorableId)"
+            [loading]="store.actionLoading() === 'restore'"
+            (clicked)="store.restore(restorableId)"
           >
             Restore
           </app-button>
           <app-button
             variant="ghost"
             size="sm"
-            (clicked)="facade.dismissRestorable()"
+            (clicked)="store.dismissRestorable()"
           >
             Dismiss
           </app-button>
@@ -116,17 +116,17 @@
     </app-alert>
   }
 
-  @if (canReview() && facade.checkedCount() > 0) {
+  @if (canReview() && store.checkedCount() > 0) {
     <div
       class="flex flex-wrap items-end gap-2 rounded-lg border border-nbs-border bg-nbs-surface/80 p-3"
     >
       <p class="mr-auto text-sm text-nbs-secondary">
-        {{ facade.checkedCount() }} selected
+        {{ store.checkedCount() }} selected
       </p>
       <app-button
         variant="outline"
         size="sm"
-        [loading]="facade.actionLoading() === 'bulk'"
+        [loading]="store.actionLoading() === 'bulk'"
         (clicked)="runBulk('approve')"
       >
         Approve
@@ -146,7 +146,7 @@
       <app-button
         variant="outline"
         size="sm"
-        [loading]="facade.actionLoading() === 'bulk'"
+        [loading]="store.actionLoading() === 'bulk'"
         (clicked)="runBulk('reject')"
       >
         Reject
@@ -155,25 +155,25 @@
         <app-button
           variant="primary"
           size="sm"
-          [loading]="facade.actionLoading() === 'bulk'"
+          [loading]="store.actionLoading() === 'bulk'"
           (clicked)="runBulk('publish')"
         >
           Publish
         </app-button>
       }
-      <app-button variant="ghost" size="sm" (clicked)="facade.clearChecked()">
+      <app-button variant="ghost" size="sm" (clicked)="store.clearChecked()">
         Clear
       </app-button>
     </div>
   }
 
-  @if (facade.summaryError()) {
+  @if (store.summaryError()) {
     <app-alert variant="warning" role="status" class="text-xs">
       Status counts could not refresh. Showing the most recent values.
     </app-alert>
   }
 
-  @if (!facade.hasNoDatasets() || facade.queueLoading()) {
+  @if (!store.hasNoDatasets() || store.queueLoading()) {
     <nav
       class="flex flex-wrap items-center gap-2"
       aria-label="Filter by status"
@@ -183,7 +183,7 @@
           type="button"
           [class]="statFilterClasses(item.key)"
           [attr.aria-current]="
-            facade.statusFilter() === item.key ? 'true' : null
+            store.statusFilter() === item.key ? 'true' : null
           "
           (click)="onFilter(item.key)"
         >
@@ -196,11 +196,11 @@
     </nav>
   }
 
-  @if (facade.queueError()) {
+  @if (store.queueError()) {
     <p class="text-sm text-nbs-danger" role="alert">
-      {{ facade.queueError() }}
+      {{ store.queueError() }}
     </p>
-  } @else if (facade.hasNoDatasets() && !facade.queueLoading()) {
+  } @else if (store.hasNoDatasets() && !store.queueLoading()) {
     <app-empty-state
       icon="inbox"
       title="No datasets yet"
@@ -224,22 +224,22 @@
         [class.max-lg:hidden]="showDetailOnMobile()"
       >
         <app-dataset-queue-list
-          [items]="facade.items()"
-          [pagination]="facade.pagination()"
-          [searchTerm]="facade.searchTerm()"
-          [selectedId]="facade.selectedId()"
-          [checkedIds]="facade.checkedIds()"
+          [items]="store.items()"
+          [pagination]="store.pagination()"
+          [searchTerm]="store.searchTerm()"
+          [selectedId]="store.selectedId()"
+          [checkedIds]="store.checkedIds()"
           [canBulkSelect]="canReview()"
-          [allPageChecked]="facade.allPageChecked()"
-          [loading]="facade.queueLoading()"
-          [hasActiveSearch]="facade.hasActiveSearch()"
-          [pageRangeLabel]="facade.pageRangeLabel()"
+          [allPageChecked]="store.allPageChecked()"
+          [loading]="store.queueLoading()"
+          [hasActiveSearch]="store.hasActiveSearch()"
+          [pageRangeLabel]="store.pageRangeLabel()"
           (searchInput)="onSearch($event)"
-          (previousPage)="facade.goToPreviousPage()"
-          (nextPage)="facade.goToNextPage()"
+          (previousPage)="store.goToPreviousPage()"
+          (nextPage)="store.goToNextPage()"
           (selectDataset)="onSelect($event)"
-          (toggleChecked)="facade.toggleChecked($event)"
-          (toggleCheckAll)="facade.toggleCheckAllOnPage()"
+          (toggleChecked)="store.toggleChecked($event)"
+          (toggleCheckAll)="store.toggleCheckAllOnPage()"
         />
       </aside>
 
@@ -247,7 +247,7 @@
         class="min-w-0 lg:border-l lg:border-nbs-border/70 lg:pl-6"
         [class.max-lg:hidden]="showQueueOnMobile()"
       >
-        @if (facade.selectedRecord(); as record) {
+        @if (store.selectedRecord(); as record) {
           <div class="lg:hidden">
             <button
               type="button"
@@ -300,7 +300,7 @@
           </div>
         }
 
-        @if (facade.selectedRecord(); as record) {
+        @if (store.selectedRecord(); as record) {
           <app-dataset-workflow-detail
             [record]="record"
             [categories]="categories()"
@@ -310,20 +310,20 @@
             [categoriesError]="categoriesError()"
             [canReview]="canReview()"
             [canPublish]="canPublish()"
-            [actionLoading]="facade.actionLoading()"
-            [publishedId]="facade.publishedId()"
-            (submitForReview)="facade.submit($event)"
-            (approve)="facade.approve($event)"
-            (reject)="facade.reject($event)"
-            (publish)="facade.publish($event)"
-            (unpublish)="facade.unpublish($event)"
+            [actionLoading]="store.actionLoading()"
+            [publishedId]="store.publishedId()"
+            (submitForReview)="store.submit($event)"
+            (approve)="store.approve($event)"
+            (reject)="store.reject($event)"
+            (publish)="store.publish($event)"
+            (unpublish)="store.unpublish($event)"
             (transferOwner)="onTransferOwner($event)"
-            (uploadFile)="facade.uploadFile(record.id, $event)"
-            (categoryChange)="facade.updateCategory(record.id, $event)"
-            (metadataSaved)="facade.onMetadataSaved(record.id)"
+            (uploadFile)="store.uploadFile(record.id, $event)"
+            (categoryChange)="store.updateCategory(record.id, $event)"
+            (metadataSaved)="store.onMetadataSaved(record.id)"
             (tagsChanged)="onTagsChanged(record.id)"
             (resourcesChanged)="onResourcesChanged(record.id)"
-            (deleteDataset)="facade.deleteDataset($event)"
+            (deleteDataset)="store.deleteDataset($event)"
           />
         } @else if (showDetailEmptyState()) {
           <app-empty-state
@@ -365,7 +365,7 @@
       [canCreateTags]="canReview()"
       [categoriesLoading]="categoriesLoading()"
       [categoriesError]="categoriesError()"
-      [creating]="facade.actionLoading() === 'create'"
+      [creating]="store.actionLoading() === 'create'"
       (draftCreate)="onCreateDraft($event)"
     />
     <div
@@ -378,7 +378,7 @@
       <app-button
         variant="primary"
         size="sm"
-        [loading]="facade.actionLoading() === 'create'"
+        [loading]="store.actionLoading() === 'create'"
         (clicked)="createDraft.submit()"
       >
         Create draft dataset
@@ -428,7 +428,7 @@
                   (ngModelChange)="setBulkUploadDataset($index, $event)"
                 >
                   <option value="">Select dataset</option>
-                  @for (item of facade.items(); track item.id) {
+                  @for (item of store.items(); track item.id) {
                     <option [value]="item.id">{{ item.title }}</option>
                   }
                 </select>
@@ -456,7 +456,7 @@
       <app-button
         variant="primary"
         size="sm"
-        [loading]="facade.actionLoading() === 'bulk-upload'"
+        [loading]="store.actionLoading() === 'bulk-upload'"
         [disabled]="bulkUploadRows().length === 0"
         (clicked)="submitBulkUpload()"
       >

@@ -14,7 +14,7 @@ import {
   GeoGrain,
   ValueField,
   censusPlaceQueries,
-} from '@app/features/explore/utils/census-geo.util';
+} from '@app/shared/geo/census-geo.util';
 import {
   AsyncState,
   errorState,

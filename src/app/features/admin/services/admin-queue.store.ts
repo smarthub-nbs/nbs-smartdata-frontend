@@ -15,7 +15,7 @@ import {
   tap,
 } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   ADMIN_QUEUE_PAGE_SIZE,
   AdminDatasetQueueParams,

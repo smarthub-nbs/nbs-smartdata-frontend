@@ -7,7 +7,7 @@ import {
   OnDestroy,
   signal,
 } from '@angular/core';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { ApiDocsPanelComponent } from '@app/features/developers/components/api-docs-panel.component';
 import { ApiKeyManagerComponent } from '@app/features/developers/components/api-key-manager.component';
 import { ApiTryItConsoleComponent } from '@app/features/developers/components/api-try-it-console.component';

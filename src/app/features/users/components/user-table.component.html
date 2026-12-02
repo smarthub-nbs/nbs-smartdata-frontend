@@ -1,22 +1,22 @@
 <div class="space-y-3 lg:hidden">
-  @if (facade.listLoading() && facade.items().length === 0) {
+  @if (store.listLoading() && store.items().length === 0) {
     <div class="space-y-3" aria-hidden="true">
       @for (row of skeletonRows; track row) {
         <div class="h-24 animate-pulse rounded-xl bg-nbs-surface"></div>
       }
     </div>
     <p class="sr-only" aria-live="polite">Loading users…</p>
-  } @else if (facade.items().length === 0) {
+  } @else if (store.items().length === 0) {
     <div class="px-2 py-10 text-center">
       <p class="text-sm font-medium text-nbs-ink">
-        @if (facade.hasActiveFilters()) {
+        @if (store.hasActiveFilters()) {
           No matching users
         } @else {
           No users yet
         }
       </p>
       <p class="mt-1 text-sm text-nbs-muted">
-        @if (facade.hasActiveFilters()) {
+        @if (store.hasActiveFilters()) {
           Try adjusting or clearing your filters.
         } @else {
           Create a user to get started.
@@ -47,7 +47,7 @@
       </button>
     </div>
     <ul class="space-y-3">
-      @for (user of facade.items(); track user.id) {
+      @for (user of store.items(); track user.id) {
         <li>
           <button
             type="button"
@@ -173,7 +173,7 @@
       </tr>
     </thead>
     <tbody class="divide-y divide-nbs-border bg-white">
-      @if (facade.listLoading() && facade.items().length === 0) {
+      @if (store.listLoading() && store.items().length === 0) {
         @for (row of skeletonRows; track row) {
           <tr>
             <td colspan="5" class="px-6 py-3">
@@ -204,28 +204,28 @@
             <span aria-live="polite">Loading users…</span>
           </td>
         </tr>
-      } @else if (facade.items().length === 0) {
+      } @else if (store.items().length === 0) {
         <tr>
           <td colspan="5" class="px-6 py-16 text-center">
             <div class="mx-auto flex max-w-sm flex-col items-center">
               <span
                 class="flex size-12 items-center justify-center rounded-full bg-nbs-surface text-nbs-muted"
               >
-                @if (facade.hasActiveFilters()) {
+                @if (store.hasActiveFilters()) {
                   <app-icon name="search" [size]="22" />
                 } @else {
                   <app-icon name="inbox" [size]="22" />
                 }
               </span>
               <p class="mt-3 text-sm font-medium text-nbs-ink">
-                @if (facade.hasActiveFilters()) {
+                @if (store.hasActiveFilters()) {
                   No matching users
                 } @else {
                   No users yet
                 }
               </p>
               <p class="mt-1 text-sm text-nbs-muted">
-                @if (facade.hasActiveFilters()) {
+                @if (store.hasActiveFilters()) {
                   Try adjusting or clearing your filters.
                 } @else {
                   Create a user to get started.
@@ -235,7 +235,7 @@
           </td>
         </tr>
       } @else {
-        @for (user of facade.items(); track user.id) {
+        @for (user of store.items(); track user.id) {
           <tr
             class="group cursor-pointer transition-colors duration-200 hover:bg-nbs-surface focus-within:bg-nbs-surface"
             [class.bg-nbs-primary-soft]="isSelected(user)"
@@ -325,30 +325,30 @@
   </table>
 </div>
 
-@if (facade.items().length > 0) {
+@if (store.items().length > 0) {
   <div
     class="mt-3 flex flex-col gap-3 border-t border-nbs-border/80 pt-3 text-sm text-nbs-muted sm:flex-row sm:items-center sm:justify-between"
   >
-    <span>{{ facade.pageRangeLabel() }}</span>
-    @if (facade.pagination().totalPages > 1) {
+    <span>{{ store.pageRangeLabel() }}</span>
+    @if (store.pagination().totalPages > 1) {
       <div class="flex items-center gap-2">
         <button
           type="button"
           class="cursor-pointer rounded-md border border-nbs-border px-3 py-1.5 transition-colors duration-200 hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
-          [disabled]="!facade.pagination().hasPrevious"
-          (click)="facade.goToPreviousPage()"
+          [disabled]="!store.pagination().hasPrevious"
+          (click)="store.goToPreviousPage()"
         >
           Previous
         </button>
         <span class="tabular-nums">
-          Page {{ facade.pagination().page }} of
-          {{ facade.pagination().totalPages }}
+          Page {{ store.pagination().page }} of
+          {{ store.pagination().totalPages }}
         </span>
         <button
           type="button"
           class="cursor-pointer rounded-md border border-nbs-border px-3 py-1.5 transition-colors duration-200 hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
-          [disabled]="!facade.pagination().hasNext"
-          (click)="facade.goToNextPage()"
+          [disabled]="!store.pagination().hasNext"
+          (click)="store.goToNextPage()"
         >
           Next
         </button>

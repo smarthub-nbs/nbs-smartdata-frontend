@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TriStateFilter } from '@app/features/users/models/user-management.model';
-import { UsersWorkspaceFacade } from '@app/features/users/services/users-workspace.facade';
+import { UsersWorkspaceStore } from '@app/features/users/services/users-workspace.store';
 import { formatGroupLabel } from '@app/features/users/utils/user-display.util';
 import {
   ButtonComponent,
@@ -17,7 +17,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserFiltersComponent {
-  protected readonly facade = inject(UsersWorkspaceFacade);
+  protected readonly store = inject(UsersWorkspaceStore);
 
   protected readonly activeOptions: SelectOption<TriStateFilter>[] = [
     { label: 'All', value: 'all' },
@@ -34,7 +34,7 @@ export class UserFiltersComponent {
   protected groupOptions(): SelectOption[] {
     return [
       { label: 'All groups', value: '' },
-      ...this.facade.groups().map((group) => ({
+      ...this.store.groups().map((group) => ({
         label: formatGroupLabel(group.name),
         value: group.name,
       })),
@@ -43,22 +43,22 @@ export class UserFiltersComponent {
 
   protected onSearchInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    this.facade.search(value);
+    this.store.search(value);
   }
 
   protected onGroupChange(value: string): void {
-    this.facade.setGroupFilter(value);
+    this.store.setGroupFilter(value);
   }
 
   protected onActiveChange(value: TriStateFilter): void {
-    this.facade.setActiveFilter(value);
+    this.store.setActiveFilter(value);
   }
 
   protected onVerifiedChange(value: TriStateFilter): void {
-    this.facade.setVerifiedFilter(value);
+    this.store.setVerifiedFilter(value);
   }
 
   protected clearFilters(): void {
-    this.facade.clearFilters();
+    this.store.clearFilters();
   }
 }

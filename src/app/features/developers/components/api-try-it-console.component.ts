@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { DatasetService } from '@app/features/discovery';
+import { DatasetService } from '@app/features/datasets';
 import { ApiTryItResult } from '@app/features/developers/models/developer-api.model';
 import { DeveloperApiService } from '@app/features/developers/services/developer-api.service';
 import {

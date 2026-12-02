@@ -7,10 +7,10 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { safeReturnUrl } from '@app/core/auth/safe-return-url';
 import { consumeGitHubCallback } from '@app/features/auth/utils/social-auth.util';
-import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
+import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 import { AlertComponent, IconComponent } from '@shared/ui';
 
 @Component({

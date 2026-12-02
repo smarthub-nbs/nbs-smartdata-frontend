@@ -16,8 +16,8 @@ import { SearchHeroComponent } from '@app/features/search/components/search-hero
 import { SearchResultsComponent } from '@app/features/search/components/search-results.component';
 import { SmartSearchResponse } from '@app/features/search/models/smart-search.model';
 import { SmartSearchService } from '@app/features/search/services/smart-search.service';
-import { DatasetService } from '@app/features/discovery';
-import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
+import { DatasetService } from '@app/features/datasets';
+import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 import { ButtonComponent, SearchBarComponent } from '@shared/ui';
 
 @Component({

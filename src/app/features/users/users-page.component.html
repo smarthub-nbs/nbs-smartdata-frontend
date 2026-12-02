@@ -35,8 +35,8 @@
           Accounts
         </h2>
         <p class="mt-0.5 text-sm text-nbs-muted">
-          {{ facade.pageRangeLabel() }}
-          @if (facade.hasActiveFilters()) {
+          {{ store.pageRangeLabel() }}
+          @if (store.hasActiveFilters()) {
             · Filters applied
           }
         </p>
@@ -44,19 +44,19 @@
       <button
         type="button"
         class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-nbs-border px-3 py-2 text-sm font-medium text-nbs-muted transition-colors duration-200 hover:bg-nbs-primary-soft hover:text-nbs-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-60"
-        [disabled]="facade.listLoading()"
+        [disabled]="store.listLoading()"
         (click)="refreshUsers()"
       >
         <app-icon
           name="refresh-cw"
           [size]="15"
-          [class.animate-spin]="facade.listLoading()"
+          [class.animate-spin]="store.listLoading()"
         />
         Refresh
       </button>
     </div>
 
-    @if (facade.listLoading() && facade.items().length === 0) {
+    @if (store.listLoading() && store.items().length === 0) {
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-hidden="true">
         @for (placeholder of [0, 1, 2, 3]; track placeholder) {
           <article
@@ -84,7 +84,7 @@
             Total users
           </p>
           <p class="mt-2 text-2xl font-semibold tabular-nums text-nbs-ink">
-            {{ facade.pagination().totalItems | number }}
+            {{ store.pagination().totalItems | number }}
           </p>
           <p class="mt-1 text-xs text-nbs-muted">All accounts</p>
         </article>
@@ -97,7 +97,7 @@
             Showing
           </p>
           <p class="mt-2 text-2xl font-semibold tabular-nums text-nbs-ink">
-            {{ facade.items().length | number }}
+            {{ store.items().length | number }}
           </p>
           <p class="mt-1 text-xs text-nbs-muted">On this page</p>
         </article>
@@ -114,7 +114,7 @@
             Active
           </p>
           <p class="mt-2 text-2xl font-semibold tabular-nums text-nbs-success">
-            {{ facade.summaryCounts().active | number }}
+            {{ store.summaryCounts().active | number }}
           </p>
           <p class="mt-1 text-xs text-nbs-muted">On this page</p>
         </article>
@@ -131,25 +131,25 @@
             Verified
           </p>
           <p class="mt-2 text-2xl font-semibold tabular-nums text-nbs-info">
-            {{ facade.summaryCounts().verified | number }}
+            {{ store.summaryCounts().verified | number }}
           </p>
           <p class="mt-1 text-xs text-nbs-muted">On this page</p>
         </article>
       </div>
     }
 
-    @if (facade.groupsError()) {
+    @if (store.groupsError()) {
       <app-page-state
         variant="error"
         title="Could not load groups"
         label="Groups"
-        [message]="facade.groupsError() ?? 'Request failed'"
+        [message]="store.groupsError() ?? 'Request failed'"
       >
         <div class="mt-4">
           <app-button
             variant="primary"
             size="sm"
-            (clicked)="facade.retryLoadGroups()"
+            (clicked)="store.retryLoadGroups()"
           >
             Try again
           </app-button>
@@ -159,18 +159,18 @@
 
     <app-user-filters />
 
-    @if (facade.listError()) {
+    @if (store.listError()) {
       <app-page-state
         variant="error"
         title="Could not load users"
         label="Users"
-        [message]="facade.listError() ?? 'Request failed'"
+        [message]="store.listError() ?? 'Request failed'"
       >
         <div class="mt-4">
           <app-button
             variant="primary"
             size="sm"
-            (clicked)="facade.retryLoadUsers()"
+            (clicked)="store.retryLoadUsers()"
           >
             Try again
           </app-button>
@@ -182,11 +182,11 @@
   </section>
 </div>
 
-@if (facade.showCreateForm()) {
+@if (store.showCreateForm()) {
   <app-modal
     size="lg"
     ariaLabel="Create user"
-    (closed)="facade.closeCreateForm()"
+    (closed)="store.closeCreateForm()"
   >
     <div modalHeader class="flex min-w-0 items-center gap-3">
       <span
@@ -212,7 +212,7 @@
       <app-button
         variant="primary"
         size="sm"
-        [loading]="facade.actionLoading() === 'create'"
+        [loading]="store.actionLoading() === 'create'"
         (clicked)="createForm.submit()"
       >
         Create user
@@ -221,11 +221,11 @@
   </app-modal>
 }
 
-@if (facade.selectedUser(); as user) {
+@if (store.selectedUser(); as user) {
   <app-modal
     size="lg"
     [ariaLabel]="user.displayName + ' details'"
-    (closed)="facade.clearSelection()"
+    (closed)="store.clearSelection()"
   >
     <div modalHeader class="flex min-w-0 items-center gap-3">
       <app-user-avatar
@@ -267,7 +267,7 @@
         variant="primary"
         size="sm"
         [disabled]="!detailPanel.anyDirty()"
-        [loading]="facade.actionLoading() === 'save'"
+        [loading]="store.actionLoading() === 'save'"
         (clicked)="detailPanel.saveChanges()"
       >
         Save changes

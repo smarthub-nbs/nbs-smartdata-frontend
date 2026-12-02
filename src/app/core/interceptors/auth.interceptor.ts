@@ -1,6 +1,6 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 
 /** Endpoints that must not send Bearer — an expired access token would 401 them. */
 const SKIP_BEARER_PATHS = [

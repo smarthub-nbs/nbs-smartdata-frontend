@@ -11,7 +11,7 @@ import {
   GeoChartQuery,
   hasCensusGeography,
   yFieldName,
-} from '@app/features/explore/utils/census-geo.util';
+} from '@app/shared/geo/census-geo.util';
 
 interface BackendCategory {
   id: string;

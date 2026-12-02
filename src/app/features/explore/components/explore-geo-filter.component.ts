@@ -7,7 +7,7 @@ import {
 import {
   AreaFilterValue,
   GeoPlace,
-} from '@app/features/explore/utils/census-geo.util';
+} from '@app/shared/geo/census-geo.util';
 
 @Component({
   selector: 'app-explore-geo-filter',

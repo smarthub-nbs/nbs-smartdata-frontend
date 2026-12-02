@@ -1,4 +1,4 @@
-@if (facade.selectedUser(); as user) {
+@if (store.selectedUser(); as user) {
   <div aria-label="User details">
     <div class="space-y-6">
       <div class="flex flex-wrap gap-1.5">
@@ -78,7 +78,7 @@
           }
         </div>
         <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          @for (group of facade.groups(); track group.id) {
+          @for (group of store.groups(); track group.id) {
             <label
               class="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors"
               [class.cursor-pointer]="!isBaselineGroup(group.name)"
@@ -146,7 +146,7 @@
                 <app-button
                   variant="danger"
                   size="sm"
-                  [loading]="facade.actionLoading() === 'deactivate'"
+                  [loading]="store.actionLoading() === 'deactivate'"
                   (clicked)="confirmDeactivateUser()"
                 >
                   Confirm deactivate
@@ -168,7 +168,7 @@
                 <app-button
                   variant="primary"
                   size="sm"
-                  [loading]="facade.actionLoading() === 'reactivate'"
+                  [loading]="store.actionLoading() === 'reactivate'"
                   (clicked)="confirmReactivateUser()"
                 >
                   Confirm reactivate
@@ -214,7 +214,7 @@
         >
           <span class="inline-flex items-center gap-2">
             Permissions
-            @if (facade.detailLoading()) {
+            @if (store.detailLoading()) {
               <span
                 class="inline-block size-3 animate-spin rounded-full border-2 border-nbs-primary border-t-transparent"
                 aria-hidden="true"
@@ -240,7 +240,7 @@
           </svg>
         </button>
         @if (showPermissions()) {
-          @if (facade.detailLoading()) {
+          @if (store.detailLoading()) {
             <p class="mt-3 text-xs text-nbs-muted">Loading permissions…</p>
           } @else if (user.permissions.length === 0) {
             <p class="mt-3 text-xs text-nbs-muted">No permissions assigned.</p>

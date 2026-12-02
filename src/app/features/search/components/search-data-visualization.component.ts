@@ -14,14 +14,14 @@ import {
 import { DecimalPipe } from '@angular/common';
 import { Chart, ChartConfiguration, Chart as ChartInstance } from 'chart.js';
 import { SmartSearchResult } from '@app/features/search/models/smart-search.model';
-import { ensureChartJsRegistered } from '@app/features/explore/utils/chart-js.util';
+import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
 import {
   CHART_COLORS,
   chartAxisTicksColor,
   chartGridColor,
   chartLegendOptions,
   chartTooltipOptions,
-} from '@app/features/explore/utils/chart-colors.util';
+} from '@app/shared/charts/chart-colors.util';
 
 type SearchViewType = 'cards' | 'bar' | 'line' | 'pie' | 'pyramid';
 interface VisualizationPoint {

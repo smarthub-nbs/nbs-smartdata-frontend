@@ -2,7 +2,6 @@ export { DevelopersPageComponent } from './developers-page.component';
 export { ApiDocsPanelComponent } from './components/api-docs-panel.component';
 export { ApiKeyManagerComponent } from './components/api-key-manager.component';
 export { ApiTryItConsoleComponent } from './components/api-try-it-console.component';
-export { DatasetDownloadMenuComponent } from './components/dataset-download-menu.component';
 export { DatasetExportService } from './services/dataset-export.service';
 export { DeveloperApiService } from './services/developer-api.service';
 export type {
@@ -13,4 +12,7 @@ export type {
   BackendIssuedApiKey,
   BackendPaginatedResponse,
 } from './models/developer-api.model';
-export type { DatasetExportFormat } from './models/export-format.model';
+export {
+  EXPORT_FORMAT_OPTIONS,
+  type DatasetExportFormat,
+} from './models/export-format.model';

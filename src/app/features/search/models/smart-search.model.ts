@@ -1,4 +1,4 @@
-import { Dataset } from '@app/features/discovery';
+import { Dataset } from '@app/features/datasets';
 
 export interface SmartSearchResult {
   dataset: Dataset;

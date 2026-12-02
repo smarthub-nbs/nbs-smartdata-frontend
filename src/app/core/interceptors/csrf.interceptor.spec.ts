@@ -9,7 +9,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { csrfInterceptor } from '@app/core/interceptors/csrf.interceptor';
-import { CsrfService } from '@app/core/services/csrf.service';
+import { CsrfService } from '@app/core/auth/csrf.service';
 import { environment } from '@env/environment';
 
 describe('csrfInterceptor', () => {

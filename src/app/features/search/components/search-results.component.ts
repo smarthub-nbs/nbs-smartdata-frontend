@@ -9,7 +9,7 @@ import { RecommendedDatasetsComponent } from '@app/features/search/components/re
 import { SearchDataVisualizationComponent } from '@app/features/search/components/search-data-visualization.component';
 import { SearchResultCardComponent } from '@app/features/search/components/search-result-card.component';
 import { SmartSearchResponse } from '@app/features/search/models/smart-search.model';
-import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
+import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 import { ButtonComponent } from '@shared/ui';
 
 @Component({

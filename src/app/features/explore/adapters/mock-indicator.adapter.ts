@@ -6,7 +6,7 @@ import {
   ExploreIndicator,
   RegionalValue,
 } from '@app/features/explore/models/explore.model';
-import { GeoChartQuery } from '@app/features/explore/utils/census-geo.util';
+import { GeoChartQuery } from '@app/shared/geo/census-geo.util';
 
 @Injectable()
 export class MockIndicatorAdapter implements IndicatorAdapter {

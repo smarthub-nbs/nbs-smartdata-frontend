@@ -15,14 +15,14 @@ import {
   ExploreChartType,
   ExploreIndicator,
 } from '@app/features/explore/models/explore.model';
-import { ensureChartJsRegistered } from '@app/features/explore/utils/chart-js.util';
+import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
 import {
   CHART_COLORS,
   chartAxisTicksColor,
   chartGridColor,
   chartLegendOptions,
   chartTooltipOptions,
-} from '@app/features/explore/utils/chart-colors.util';
+} from '@app/shared/charts/chart-colors.util';
 
 @Component({
   selector: 'app-indicator-chart',

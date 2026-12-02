@@ -9,7 +9,7 @@
       </p>
       @if (activeSection() === 'publishing') {
         <p class="mt-2 text-xs text-nbs-muted">
-          {{ scopeLabel() }} · {{ facade.statusCounts().all | number }} datasets
+          {{ scopeLabel() }} · {{ store.statusCounts().all | number }} datasets
         </p>
       }
     </div>

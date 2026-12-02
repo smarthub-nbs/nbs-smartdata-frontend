@@ -22,7 +22,7 @@ import {
   ExploreIndicator,
   RegionalValue,
 } from '@app/features/explore/models/explore.model';
-import { downloadTextFile } from '@app/features/explore/utils/chart-export.util';
+import { downloadTextFile } from '@app/shared/charts/chart-export.util';
 import { ExploreDataService } from '@app/features/explore/services/explore-data.service';
 import {
   AreaFilterValue,
@@ -52,7 +52,7 @@ import {
   selectedRegionKey,
   serializeFrame,
   sortOverviewCards,
-} from '@app/features/explore/utils/census-geo.util';
+} from '@app/shared/geo/census-geo.util';
 
 @Injectable()
 export class ExploreWorkspaceStore {

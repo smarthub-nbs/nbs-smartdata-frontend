@@ -6,7 +6,7 @@ import {
   GeoChartQuery,
   drillInto,
   frameForMacro,
-} from '@app/features/explore/utils/census-geo.util';
+} from '@app/shared/geo/census-geo.util';
 
 describe('ExploreDataService', () => {
   it('loads localities by prefix when divisions are empty', () => {

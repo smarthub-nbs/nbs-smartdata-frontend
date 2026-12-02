@@ -13,7 +13,7 @@ import {
   ManagedUserDetail,
   UpdateUserPayload,
 } from '@app/features/users/models/user-management.model';
-import { UsersWorkspaceFacade } from '@app/features/users/services/users-workspace.facade';
+import { UsersWorkspaceStore } from '@app/features/users/services/users-workspace.store';
 import { formatGroupLabel } from '@app/features/users/utils/user-display.util';
 import {
   ButtonComponent,
@@ -34,7 +34,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserDetailPanelComponent {
-  protected readonly facade = inject(UsersWorkspaceFacade);
+  protected readonly store = inject(UsersWorkspaceStore);
 
   protected readonly email = signal('');
   protected readonly firstName = signal('');
@@ -47,7 +47,7 @@ export class UserDetailPanelComponent {
   protected readonly showPermissions = signal(false);
 
   protected readonly profileDirty = computed(() => {
-    const user = this.facade.selectedUser();
+    const user = this.store.selectedUser();
     if (!user) {
       return false;
     }
@@ -60,7 +60,7 @@ export class UserDetailPanelComponent {
   });
 
   protected readonly groupsDirty = computed(() => {
-    const user = this.facade.selectedUser();
+    const user = this.store.selectedUser();
     if (!user) {
       return false;
     }
@@ -75,7 +75,7 @@ export class UserDetailPanelComponent {
   constructor() {
     effect(
       () => {
-        const user = this.facade.selectedUser();
+        const user = this.store.selectedUser();
         if (!user) {
           return;
         }
@@ -88,11 +88,11 @@ export class UserDetailPanelComponent {
   }
 
   close(): void {
-    this.facade.clearSelection();
+    this.store.clearSelection();
   }
 
   saveChanges(): void {
-    const user = this.facade.selectedUser();
+    const user = this.store.selectedUser();
     if (!user) {
       return;
     }
@@ -109,7 +109,7 @@ export class UserDetailPanelComponent {
       return;
     }
 
-    this.facade.saveUserChanges(user.id, profile, groups);
+    this.store.saveUserChanges(user.id, profile, groups);
   }
 
   private buildProfilePayload(
@@ -152,21 +152,21 @@ export class UserDetailPanelComponent {
   }
 
   protected confirmDeactivateUser(): void {
-    const user = this.facade.selectedUser();
+    const user = this.store.selectedUser();
     if (!user) {
       return;
     }
     this.confirmDeactivate.set(false);
-    this.facade.deactivateUser(user.id);
+    this.store.deactivateUser(user.id);
   }
 
   protected confirmReactivateUser(): void {
-    const user = this.facade.selectedUser();
+    const user = this.store.selectedUser();
     if (!user) {
       return;
     }
     this.confirmReactivate.set(false);
-    this.facade.reactivateUser(user.id);
+    this.store.reactivateUser(user.id);
   }
 
   protected toggleGroup(name: string, checked: boolean): void {
@@ -185,7 +185,7 @@ export class UserDetailPanelComponent {
   protected isBaselineGroup(name: string): boolean {
     return (
       name === BASELINE_USER_GROUP &&
-      this.facade.selectedUser()?.isSuperuser !== true
+      this.store.selectedUser()?.isSuperuser !== true
     );
   }
 
@@ -194,8 +194,8 @@ export class UserDetailPanelComponent {
   }
 
   protected isSelf(): boolean {
-    const user = this.facade.selectedUser();
-    return user !== null && user.id === this.facade.currentUserId();
+    const user = this.store.selectedUser();
+    return user !== null && user.id === this.store.currentUserId();
   }
 
   protected formatGroupLabel(name: string): string {

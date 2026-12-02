@@ -1,7 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { switchMap } from 'rxjs';
-import { CsrfService } from '@app/core/services/csrf.service';
+import { CsrfService } from '@app/core/auth/csrf.service';
 import { environment } from '@env/environment';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

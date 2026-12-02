@@ -9,7 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, catchError, of } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
-import { AuthError, AuthService } from '@app/core/services/auth.service';
+import { AuthError, AuthService } from '@app/core/auth/auth.service';
 import { ApiService } from '@app/core/services/api.service';
 import { ToastService } from '@app/core/services/toast.service';
 import {
@@ -18,7 +18,7 @@ import {
   SavedDatasetItem,
   SavedQueryItem,
 } from '@app/features/account/models/account.model';
-import { Dataset, DatasetService } from '@app/features/discovery';
+import { Dataset, DatasetService } from '@app/features/datasets';
 
 const DEFAULT_PREFERENCES: AccountPreferences = {
   language: 'en',

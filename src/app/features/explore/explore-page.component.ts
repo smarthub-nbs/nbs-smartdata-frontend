@@ -11,7 +11,7 @@ import { ExploreFiguresTableComponent } from '@app/features/explore/components/e
 import { ExploreOverviewComponent } from '@app/features/explore/components/explore-overview.component';
 import { ExploreSeriesChartComponent } from '@app/features/explore/components/explore-series-chart.component';
 import { ExploreWorkspaceStore } from '@app/features/explore/services/explore-workspace.store';
-import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
+import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 import { ButtonComponent } from '@shared/ui';
 
 @Component({

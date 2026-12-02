@@ -5,8 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { csrfInterceptor } from '@app/core/interceptors/csrf.interceptor';
 import { authInterceptor } from '@app/core/interceptors/auth.interceptor';
 import { errorInterceptor } from '@app/core/interceptors/error.interceptor';
-import { AuthService } from '@app/core/services/auth.service';
-import { discoveryProviders } from '@app/features/discovery/discovery.providers';
+import { AuthService } from '@app/core/auth/auth.service';
+import { datasetsProviders } from '@app/features/datasets/datasets.providers';
 import { exploreProviders } from '@app/features/explore/explore.providers';
 
 import { routes } from './app.routes';
@@ -24,7 +24,7 @@ export const appConfig: ApplicationConfig = {
       useFactory: (auth: AuthService) => () =>
         firstValueFrom(auth.loadCurrentUser()),
     },
-    ...discoveryProviders,
+    ...datasetsProviders,
     ...exploreProviders,
   ],
 };

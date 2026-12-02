@@ -21,13 +21,13 @@ import {
   RegionalValue,
   ExploreChartType,
 } from '@app/features/explore/models/explore.model';
-import { ensureChartJsRegistered } from '@app/features/explore/utils/chart-js.util';
+import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
 import {
   CHART_COLORS,
   chartAxisTicksColor,
   chartGridColor,
   chartTooltipOptions,
-} from '@app/features/explore/utils/chart-colors.util';
+} from '@app/shared/charts/chart-colors.util';
 
 const COMPACT_NUMBER = new Intl.NumberFormat('en-TZ', {
   notation: 'compact',

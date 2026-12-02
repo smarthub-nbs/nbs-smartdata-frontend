@@ -7,7 +7,7 @@ import {
 import { IndicatorChartComponent } from '@app/features/explore/components/indicator-chart.component';
 import { RegionalComparisonChartComponent } from '@app/features/explore/components/regional-comparison-chart.component';
 import { ExploreWorkspaceStore } from '@app/features/explore/services/explore-workspace.store';
-import { downloadCanvasAsPng } from '@app/features/explore/utils/chart-export.util';
+import { downloadCanvasAsPng } from '@app/shared/charts/chart-export.util';
 import { ButtonComponent } from '@shared/ui';
 
 @Component({

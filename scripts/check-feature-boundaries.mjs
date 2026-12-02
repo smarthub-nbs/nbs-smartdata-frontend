@@ -14,7 +14,7 @@ function walk(dir, files = []) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
       walk(path, files);
-    } else if (path.endsWith(".ts") && !path.endsWith(".spec.ts")) {
+    } else if (path.endsWith(".ts")) {
       files.push(path);
     }
   }
@@ -60,6 +60,27 @@ function isMockImport(spec) {
   return /\/data\/mock-/.test(spec.replace(/\\/g, "/"));
 }
 
+function isBarrelImport(importerPath, spec) {
+  if (
+    /^@app\/features\/[^/]+$/.test(spec) ||
+    /^@app\/features\/[^/]+\/index$/.test(spec)
+  ) {
+    return true;
+  }
+  if (!spec.startsWith(".")) {
+    return false;
+  }
+  const resolved = relative(FEATURES, resolve(dirname(importerPath), spec)).replace(
+    /\\/g,
+    "/",
+  );
+  const parts = resolved.split("/");
+  return (
+    parts.length === 1 ||
+    (parts.length === 2 && (parts[1] === "index" || parts[1] === "index.ts"))
+  );
+}
+
 function isAllowedMockImporter(importerPath, ownerFeature) {
   const rel = relative(APP, importerPath).replace(/\\/g, "/");
   const allowed = [
@@ -79,6 +100,17 @@ function checkFile(filePath) {
     const importedFeature = targetFeature(filePath, spec);
     if (!importedFeature) {
       continue;
+    }
+
+    if (
+      importerFeature &&
+      importedFeature !== importerFeature &&
+      !isBarrelImport(filePath, spec)
+    ) {
+      violations.push({
+        rule: "feature-barrel-only",
+        message: `Cross-feature import must use the feature barrel: ${relative(ROOT, filePath)} imports ${spec}`,
+      });
     }
 
     if (
