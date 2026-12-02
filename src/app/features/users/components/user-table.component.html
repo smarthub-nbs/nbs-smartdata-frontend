@@ -1,5 +1,128 @@
-<div class="-mx-6 overflow-x-auto">
-  <table class="min-w-full divide-y divide-nbs-border">
+<div class="space-y-3 lg:hidden">
+  @if (facade.listLoading() && facade.items().length === 0) {
+    <div class="space-y-3" aria-hidden="true">
+      @for (row of skeletonRows; track row) {
+        <div class="h-24 animate-pulse rounded-xl bg-nbs-surface"></div>
+      }
+    </div>
+    <p class="sr-only" aria-live="polite">Loading users…</p>
+  } @else if (facade.items().length === 0) {
+    <div class="px-2 py-10 text-center">
+      <p class="text-sm font-medium text-nbs-ink">
+        @if (facade.hasActiveFilters()) {
+          No matching users
+        } @else {
+          No users yet
+        }
+      </p>
+      <p class="mt-1 text-sm text-nbs-muted">
+        @if (facade.hasActiveFilters()) {
+          Try adjusting or clearing your filters.
+        } @else {
+          Create a user to get started.
+        }
+      </p>
+    </div>
+  } @else {
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md border border-nbs-border px-3 text-sm font-medium text-nbs-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+        (click)="toggleSort('email')"
+      >
+        User
+        <span class="text-xs text-nbs-muted" aria-hidden="true">{{
+          sortIndicator('email')
+        }}</span>
+      </button>
+      <button
+        type="button"
+        class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md border border-nbs-border px-3 text-sm font-medium text-nbs-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+        (click)="toggleSort('last_login_at')"
+      >
+        Last login
+        <span class="text-xs text-nbs-muted" aria-hidden="true">{{
+          sortIndicator('last_login_at')
+        }}</span>
+      </button>
+    </div>
+    <ul class="space-y-3">
+      @for (user of facade.items(); track user.id) {
+        <li>
+          <button
+            type="button"
+            class="w-full rounded-xl border border-nbs-border bg-white p-4 text-left transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+            [class.border-nbs-primary]="isSelected(user)"
+            [class.bg-nbs-primary-soft]="isSelected(user)"
+            [attr.aria-label]="'Open ' + user.displayName + ' details'"
+            (click)="selectRow(user)"
+          >
+            <span class="flex items-center gap-3">
+              <app-user-avatar
+                [name]="user.displayName"
+                [seed]="user.id"
+                [muted]="!user.isActive"
+                size="sm"
+              />
+              <span class="min-w-0">
+                <span class="flex items-center gap-2">
+                  <span class="truncate text-sm font-medium text-nbs-ink">{{
+                    user.displayName
+                  }}</span>
+                  @if (isSelf(user)) {
+                    <app-badge
+                      variant="primary"
+                      class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                    >
+                      You
+                    </app-badge>
+                  }
+                </span>
+                <span class="block truncate text-xs text-nbs-muted">{{
+                  user.email
+                }}</span>
+              </span>
+            </span>
+            <span class="mt-3 flex flex-wrap gap-1.5">
+              @if (user.groups.length === 0) {
+                <span class="text-xs text-nbs-muted">No groups</span>
+              } @else {
+                @for (group of user.groups; track group) {
+                  <app-badge variant="neutral">{{
+                    formatGroupLabel(group)
+                  }}</app-badge>
+                }
+              }
+            </span>
+            <span class="mt-2 flex flex-wrap gap-1.5">
+              @if (user.isActive) {
+                <app-badge variant="success" [dot]="true">Active</app-badge>
+              } @else {
+                <app-badge variant="neutral" [dot]="true">Inactive</app-badge>
+              }
+              @if (user.isVerified) {
+                <app-badge variant="info" [dot]="true">Verified</app-badge>
+              } @else {
+                <app-badge variant="warning" [dot]="true">Unverified</app-badge>
+              }
+            </span>
+            <span class="mt-2 block text-xs text-nbs-muted">
+              Last login
+              @if (user.lastLoginAt) {
+                {{ user.lastLoginAt | date: 'medium' }}
+              } @else {
+                Never
+              }
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<div class="hidden lg:block">
+  <table class="w-full divide-y divide-nbs-border">
     <thead class="bg-nbs-surface/80">
       <tr>
         <th
@@ -161,7 +284,7 @@
                 </div>
               }
             </td>
-            <td class="whitespace-nowrap px-4 py-3">
+            <td class="px-4 py-3">
               <div class="flex flex-wrap gap-1.5">
                 @if (user.isActive) {
                   <app-badge variant="success" [dot]="true">Active</app-badge>
@@ -177,7 +300,7 @@
                 }
               </div>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-nbs-muted">
+            <td class="px-4 py-3 text-sm text-nbs-muted">
               @if (user.lastLoginAt) {
                 {{ user.lastLoginAt | date: 'medium' }}
               } @else {
@@ -187,7 +310,7 @@
             <td class="px-6 py-3 text-right">
               <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-md p-1 text-nbs-muted transition-colors duration-200 hover:text-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 group-hover:text-nbs-primary"
+                class="inline-flex size-11 items-center justify-center rounded-md text-nbs-muted transition-colors duration-200 hover:text-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 group-hover:text-nbs-primary"
                 [class.text-nbs-primary]="isSelected(user)"
                 [attr.aria-label]="'Open ' + user.displayName + ' details'"
                 (click)="$event.stopPropagation(); selectRow(user)"
@@ -204,7 +327,7 @@
 
 @if (facade.items().length > 0) {
   <div
-    class="-mx-6 flex flex-col gap-3 border-t border-nbs-border/80 px-6 py-3 text-sm text-nbs-muted sm:flex-row sm:items-center sm:justify-between"
+    class="mt-3 flex flex-col gap-3 border-t border-nbs-border/80 pt-3 text-sm text-nbs-muted sm:flex-row sm:items-center sm:justify-between"
   >
     <span>{{ facade.pageRangeLabel() }}</span>
     @if (facade.pagination().totalPages > 1) {

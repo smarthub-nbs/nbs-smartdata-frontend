@@ -1,122 +1,202 @@
 @if (presentation() === 'accordion' && !expanded()) {
-<button type="button"
-  class="flex w-full items-center justify-between gap-2 text-left transition-colors hover:text-nbs-primary"
-  [attr.aria-expanded]="expanded()" (click)="toggle()">
-  <span class="flex items-start gap-2.5">
-    <app-icon name="plus" [size]="16" class="mt-0.5 text-nbs-primary" />
-    <span>
-      <span class="block text-sm font-semibold text-nbs-ink">Create draft</span>
-      <span class="mt-0.5 block text-xs text-nbs-muted">
-        Start a new dataset when you are ready to publish something new.
+  <button
+    type="button"
+    class="flex w-full items-center justify-between gap-2 text-left transition-colors hover:text-nbs-primary"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggle()"
+  >
+    <span class="flex items-start gap-2.5">
+      <app-icon name="plus" [size]="16" class="mt-0.5 text-nbs-primary" />
+      <span>
+        <span class="block text-sm font-semibold text-nbs-ink"
+          >Create draft</span
+        >
+        <span class="mt-0.5 block text-xs text-nbs-muted">
+          Start a new dataset when you are ready to publish something new.
+        </span>
       </span>
     </span>
-  </span>
-  <app-icon name="chevron-down" [size]="16" class="text-nbs-muted transition-transform motion-safe:duration-200"
-    [class.rotate-180]="expanded()" />
-</button>
+    <app-icon
+      name="chevron-down"
+      [size]="16"
+      class="text-nbs-muted transition-transform motion-safe:duration-200"
+      [class.rotate-180]="expanded()"
+    />
+  </button>
 }
 
 @if (presentation() === 'modal' || expanded()) {
-<div #root [class]="
+  <div
+    #root
+    [class]="
       presentation() === 'inline'
         ? 'rounded-lg border border-nbs-primary/25 bg-nbs-primary-soft/30 p-4'
         : presentation() === 'accordion'
           ? 'border-t border-nbs-border pt-4'
           : ''
-    ">
-  @if (presentation() === 'inline') {
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <div class="flex items-start gap-2.5">
-      <app-icon name="plus" [size]="18" class="mt-0.5 text-nbs-primary" />
-      <div>
-        <h3 class="text-sm font-semibold text-nbs-ink">New draft</h3>
-        <p class="mt-0.5 text-xs text-nbs-muted">
-          Fill in the details below to start a new dataset.
-        </p>
+    "
+  >
+    @if (presentation() === 'inline') {
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <app-icon name="plus" [size]="18" class="mt-0.5 text-nbs-primary" />
+          <div>
+            <h3 class="text-sm font-semibold text-nbs-ink">New draft</h3>
+            <p class="mt-0.5 text-xs text-nbs-muted">
+              Fill in the details below to start a new dataset.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-nbs-muted transition-colors hover:bg-white hover:text-nbs-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+          aria-label="Close new draft form"
+          (click)="close()"
+        >
+          <app-icon name="x" [size]="18" />
+        </button>
       </div>
-    </div>
-    <button type="button"
-      class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-nbs-muted transition-colors hover:bg-white hover:text-nbs-secondary"
-      aria-label="Close new draft form" (click)="close()">
-      <app-icon name="x" [size]="18" />
-    </button>
-  </div>
-  }
+    }
 
-  @if (categoriesLoading()) {
-  <p class="text-sm text-nbs-muted">Loading categories…</p>
-  } @else if (categoriesError()) {
-  <p class="text-sm text-nbs-danger" role="alert">
-    {{ categoriesError() }}
-  </p>
-  } @else {
-  <form [class]="
-            presentation() === 'modal' || presentation() === 'inline'
-              ? 'grid gap-4 md:grid-cols-2'
-              : 'mt-4 grid gap-4 md:grid-cols-2'
-          " [formGroup]="form" (ngSubmit)="submit()">
-    <app-select-input formControlName="categoryId" label="Category" [required]="true" [options]="categoryOptions()"
-      [error]="controlError('categoryId')" />
-    <app-text-input formControlName="title" label="Title" [required]="true" [error]="controlError('title')" />
-    @if (canCreateTags()) {
-    <label class="block">
-      <span class="mb-1 block text-xs font-medium text-nbs-muted">Tag</span>
-      <input type="text" formControlName="tagName" placeholder="e.g. Population" list="draft-tag-options"
-        [attr.aria-invalid]="controlError('tagName') || null"
-        class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm text-nbs-ink placeholder:text-nbs-muted focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30" />
-      <datalist id="draft-tag-options">
-        @for (tag of tags(); track tag.id) {
-        <option [value]="tag.name"></option>
-        }
-      </datalist>
-      <p class="mt-1 text-xs text-nbs-muted">
-        At least one tag is required before review. You can add more tags later.
+    @if (categoriesLoading()) {
+      <p class="text-sm text-nbs-muted">Loading categories…</p>
+    } @else if (categoriesError()) {
+      <p class="text-sm text-nbs-danger" role="alert">
+        {{ categoriesError() }}
       </p>
-      @if (controlError('tagName')) {
-      <p class="mt-1 text-xs text-nbs-danger" role="alert">
-        {{ controlError('tagName') }}
-      </p>
-      }
-    </label>
     } @else {
-    <app-select-input formControlName="tagName" label="Tag" [required]="true" [options]="tagOptions()"
-      hint="At least one tag is required before review. You can add more tags later."
-      [error]="controlError('tagName')" />
+      <form
+        [class]="
+          presentation() === 'modal' || presentation() === 'inline'
+            ? 'grid gap-4 md:grid-cols-2'
+            : 'mt-4 grid gap-4 md:grid-cols-2'
+        "
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+      >
+        <app-select-input
+          formControlName="categoryId"
+          label="Category"
+          [required]="true"
+          [options]="categoryOptions()"
+          [error]="controlError('categoryId')"
+        />
+        <app-text-input
+          formControlName="title"
+          label="Title"
+          [required]="true"
+          [error]="controlError('title')"
+        />
+        @if (canCreateTags()) {
+          <label class="block">
+            <span class="mb-1 block text-xs font-medium text-nbs-muted"
+              >Tag</span
+            >
+            <input
+              type="text"
+              formControlName="tagName"
+              placeholder="e.g. Population"
+              list="draft-tag-options"
+              [attr.aria-invalid]="controlError('tagName') || null"
+              class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm text-nbs-ink placeholder:text-nbs-muted focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+            />
+            <datalist id="draft-tag-options">
+              @for (tag of tags(); track tag.id) {
+                <option [value]="tag.name"></option>
+              }
+            </datalist>
+            <p class="mt-1 text-xs text-nbs-muted">
+              At least one tag is required before review. You can add more tags
+              later.
+            </p>
+            @if (controlError('tagName')) {
+              <p class="mt-1 text-xs text-nbs-danger" role="alert">
+                {{ controlError('tagName') }}
+              </p>
+            }
+          </label>
+        } @else {
+          <app-select-input
+            formControlName="tagName"
+            label="Tag"
+            [required]="true"
+            [options]="tagOptions()"
+            hint="At least one tag is required before review. You can add more tags later."
+            [error]="controlError('tagName')"
+          />
+        }
+        <app-text-input
+          formControlName="region"
+          label="Region"
+          [required]="true"
+          [error]="controlError('region')"
+        />
+        <app-select-input
+          formControlName="year"
+          label="Year"
+          [required]="true"
+          [options]="yearOptions"
+          [error]="controlError('year')"
+        />
+        <app-select-input
+          formControlName="frequency"
+          label="Frequency"
+          [required]="true"
+          [options]="frequencyOptions"
+          [error]="controlError('frequency')"
+        />
+        <app-text-input
+          formControlName="license"
+          label="License"
+          [required]="true"
+          [error]="controlError('license')"
+        />
+        <div class="md:col-span-2">
+          <app-form-field label="Description" [required]="true">
+            <textarea
+              formControlName="description"
+              rows="3"
+              aria-label="Description"
+              class="w-full rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-ink focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+            ></textarea>
+          </app-form-field>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block">
+            <span class="mb-1 block text-xs font-medium text-nbs-muted">
+              Data file (optional on create)
+            </span>
+            <input
+              type="file"
+              accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip"
+              class="block w-full text-sm"
+              (change)="onFileSelected($event)"
+            />
+          </label>
+        </div>
+        @if (presentation() === 'inline' || presentation() === 'accordion') {
+          <div class="flex flex-wrap gap-2 md:col-span-2">
+            <app-button
+              type="submit"
+              variant="primary"
+              size="sm"
+              [loading]="creating()"
+            >
+              Create draft dataset
+            </app-button>
+            @if (presentation() === 'inline') {
+              <app-button
+                type="button"
+                variant="outline"
+                size="sm"
+                (clicked)="close()"
+              >
+                Cancel
+              </app-button>
+            }
+          </div>
+        }
+      </form>
     }
-    <app-text-input formControlName="region" label="Region" [required]="true" [error]="controlError('region')" />
-    <app-select-input formControlName="year" label="Year" [required]="true" [options]="yearOptions"
-      [error]="controlError('year')" />
-    <app-select-input formControlName="frequency" label="Frequency" [required]="true" [options]="frequencyOptions"
-      [error]="controlError('frequency')" />
-    <app-text-input formControlName="license" label="License" [required]="true" [error]="controlError('license')" />
-    <div class="md:col-span-2">
-      <app-form-field label="Description" [required]="true">
-        <textarea formControlName="description" rows="3" aria-label="Description"
-          class="w-full rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-ink focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"></textarea>
-      </app-form-field>
-    </div>
-    <div class="md:col-span-2">
-      <label class="block">
-        <span class="mb-1 block text-xs font-medium text-nbs-muted">
-          Data file (optional on create)
-        </span>
-        <input type="file" accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip" class="block w-full text-sm"
-          (change)="onFileSelected($event)" />
-      </label>
-    </div>
-    @if (presentation() === 'inline' || presentation() === 'accordion') {
-    <div class="flex flex-wrap gap-2 md:col-span-2">
-      <app-button type="submit" variant="primary" size="sm" [loading]="creating()">
-        Create draft dataset
-      </app-button>
-      @if (presentation() === 'inline') {
-      <app-button type="button" variant="outline" size="sm" (clicked)="close()">
-        Cancel
-      </app-button>
-      }
-    </div>
-    }
-  </form>
-  }
-</div>
+  </div>
 }
