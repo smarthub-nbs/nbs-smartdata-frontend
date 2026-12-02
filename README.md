@@ -77,7 +77,7 @@ Specs live in `e2e/smoke/` and `e2e/a11y/`. Playwright starts the e2e dev server
 
 GitHub Actions workflow [`.github/workflows/frontend-ci.yml`](.github/workflows/frontend-ci.yml) runs on push and pull request to `main` and `development`:
 
-1. **Lint, Test, And Build** — lint, format check, dependency audit (does not fail the job), architecture check, unit tests, production build
+1. **Lint, Test, And Build** — lint, format check, production dependency audit (`npm audit --omit=dev --audit-level=high`, fails the job), architecture check, unit tests, production build
 2. **Playwright Smoke Tests** — install Chromium, run the e2e suite
 
 ## Project structure

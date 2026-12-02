@@ -1,6 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from '@app/core/auth/auth.service';
+import { isAppApiRequest } from '@app/core/http/is-app-api-request';
 
 /** Endpoints that must not send Bearer — an expired access token would 401 them. */
 const SKIP_BEARER_PATHS = [
@@ -12,12 +13,13 @@ const SKIP_BEARER_PATHS = [
 ];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (SKIP_BEARER_PATHS.some((path) => req.url.includes(path))) {
-    return next(req);
-  }
-
   const token = inject(AuthService).getAccessToken();
-  if (!token) {
+  if (
+    !token ||
+    !isAppApiRequest(req.url) ||
+    req.headers.has('X-API-Key') ||
+    SKIP_BEARER_PATHS.some((path) => req.url.includes(path))
+  ) {
     return next(req);
   }
 

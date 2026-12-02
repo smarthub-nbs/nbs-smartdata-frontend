@@ -134,4 +134,17 @@ describe('csrfInterceptor', () => {
     logoutRequest.flush({ success: true, message: 'ok', data: null });
     document.cookie = 'csrftoken=; Max-Age=0; path=/';
   });
+
+  it('does not send the session cookie with an API key', () => {
+    http
+      .get(`${apiBase}/v1/gateway/datasets/`, {
+        headers: { 'X-API-Key': 'sd_live_test' },
+      })
+      .subscribe();
+
+    const request = httpMock.expectOne(`${apiBase}/v1/gateway/datasets/`);
+    expect(request.request.withCredentials).toBeFalse();
+    expect(request.request.headers.get('X-API-Key')).toBe('sd_live_test');
+    request.flush('[]');
+  });
 });

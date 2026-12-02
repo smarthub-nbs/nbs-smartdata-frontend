@@ -28,10 +28,10 @@ module.exports = function configureKarma(config) {
       ],
       check: {
         global: {
-          statements: 40,
-          branches: 25,
-          functions: 30,
-          lines: 40,
+          statements: 55,
+          branches: 45,
+          functions: 46,
+          lines: 55,
         },
       },
     },
