@@ -22,6 +22,7 @@ import { PageStateComponent } from '@app/shared/ui/page-state/page-state.compone
 import { DatasetDetailStore } from '@app/features/datasets/services/dataset-detail.store';
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-detail-page',
   providers: [DatasetDetailStore],
   imports: [

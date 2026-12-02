@@ -19,6 +19,7 @@ import { PageStateComponent } from '@app/shared/ui/page-state/page-state.compone
 import { ButtonComponent, CopyButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-api-key-manager',
   imports: [
     FormsModule,

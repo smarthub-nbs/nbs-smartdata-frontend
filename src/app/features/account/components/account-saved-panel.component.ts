@@ -3,6 +3,7 @@ import { AccountHubStore } from '@app/features/account/services/account-hub.stor
 import { ButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-account-saved-panel',
   imports: [ButtonComponent],
   host: { class: 'block min-w-0' },

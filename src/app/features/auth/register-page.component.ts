@@ -10,12 +10,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@app/core/auth/auth.service';
 import { safeReturnUrl } from '@app/core/auth/safe-return-url';
-import { ButtonComponent, TextInputComponent } from '@shared/ui';
+import { ButtonComponent } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 type RegisterField =
   'firstName' | 'lastName' | 'email' | 'password' | 'confirmPassword';
 
 @Component({
+  standalone: true,
   selector: 'app-register-page',
   imports: [
     ReactiveFormsModule,

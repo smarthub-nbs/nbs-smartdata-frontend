@@ -14,6 +14,7 @@ import { IconComponent } from '@shared/ui';
 import { filter, fromEvent } from 'rxjs';
 
 @Component({
+  standalone: true,
   selector: 'app-profile-menu',
   imports: [RouterLink, IconComponent],
   templateUrl: './profile-menu.component.html',

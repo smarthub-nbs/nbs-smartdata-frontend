@@ -20,6 +20,7 @@ import {
 import { ButtonComponent, CopyButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-api-try-it-console',
   imports: [FormsModule, ButtonComponent, CopyButtonComponent],
   templateUrl: './api-try-it-console.component.html',

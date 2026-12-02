@@ -7,6 +7,7 @@ import { AccountHubStore } from '@app/features/account/services/account-hub.stor
 import { ButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-account-page',
   imports: [
     ButtonComponent,

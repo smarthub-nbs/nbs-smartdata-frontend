@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { DatasetUpdateRecord } from '@app/features/datasets/models/dataset.model';
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-update-history',
   imports: [DatePipe],
   templateUrl: './dataset-update-history.component.html',

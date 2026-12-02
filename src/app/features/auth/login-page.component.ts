@@ -16,14 +16,11 @@ import {
   isGoogleSignInConfigured,
   requestGoogleAccessToken,
 } from '@app/features/auth/utils/social-auth.util';
-import {
-  ButtonComponent,
-  AlertComponent,
-  IconComponent,
-  TextInputComponent,
-} from '@shared/ui';
+import { ButtonComponent, AlertComponent, IconComponent } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
+  standalone: true,
   selector: 'app-login-page',
   imports: [
     ReactiveFormsModule,

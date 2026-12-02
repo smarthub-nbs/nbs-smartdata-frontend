@@ -12,6 +12,7 @@ import { DatasetService } from '@app/features/datasets/services/dataset.service'
 import { ButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-filter-bar',
   imports: [FormsModule, ButtonComponent, IconComponent],
   templateUrl: './dataset-filter-bar.component.html',

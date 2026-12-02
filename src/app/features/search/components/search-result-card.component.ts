@@ -9,6 +9,7 @@ import { SmartSearchResult } from '@app/features/search/models/smart-search.mode
 import { IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-search-result-card',
   imports: [RouterLink, IconComponent],
   templateUrl: './search-result-card.component.html',

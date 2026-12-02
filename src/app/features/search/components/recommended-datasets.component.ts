@@ -11,6 +11,7 @@ import { SmartSearchService } from '@app/features/search/services/smart-search.s
 import { IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-recommended-datasets',
   imports: [RouterLink, IconComponent],
   templateUrl: './recommended-datasets.component.html',

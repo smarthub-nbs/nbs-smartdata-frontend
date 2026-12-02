@@ -13,6 +13,7 @@ import { PageStateComponent } from '@app/shared/ui/page-state/page-state.compone
 import { ButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-search-results',
   imports: [
     RouterLink,

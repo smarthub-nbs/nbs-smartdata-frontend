@@ -23,6 +23,7 @@ import { ButtonComponent, IconComponent, ModalComponent } from '@shared/ui';
 import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 
 @Component({
+  standalone: true,
   selector: 'app-users-page',
   imports: [
     DecimalPipe,

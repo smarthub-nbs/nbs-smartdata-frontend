@@ -26,8 +26,8 @@ import {
   IconComponent,
   SelectInputComponent,
   SelectOption,
-  TextInputComponent,
 } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 export interface CreateDraftPayload {
   draft: AdminDatasetDraft;
@@ -36,6 +36,7 @@ export interface CreateDraftPayload {
 
 @Component({
   selector: 'app-dataset-create-draft',
+  standalone: true,
   imports: [
     ReactiveFormsModule,
     ButtonComponent,

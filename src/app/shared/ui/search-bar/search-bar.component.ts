@@ -12,6 +12,7 @@ import { COMPACT_SEARCH_INPUT } from '@shared/ui/utils/form-control-styles';
 export type SearchBarVariant = 'hero' | 'default' | 'compact';
 
 @Component({
+  standalone: true,
   selector: 'app-search-bar',
   imports: [ButtonComponent, IconComponent],
   template: `

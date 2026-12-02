@@ -12,6 +12,7 @@ const RING_RADIUS = 42;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 @Component({
+  standalone: true,
   selector: 'app-idle-warning',
   imports: [ModalComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

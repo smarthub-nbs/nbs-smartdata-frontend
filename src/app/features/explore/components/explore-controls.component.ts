@@ -9,6 +9,7 @@ import { ExploreWorkspaceStore } from '@app/features/explore/services/explore-wo
 import { ButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-explore-controls',
   imports: [ButtonComponent, ExploreGeoFilterComponent],
   templateUrl: './explore-controls.component.html',

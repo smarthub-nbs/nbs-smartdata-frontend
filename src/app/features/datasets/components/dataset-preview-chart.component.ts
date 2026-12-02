@@ -38,6 +38,7 @@ interface PendingChart {
 }
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-preview-chart',
   imports: [ButtonComponent],
   templateUrl: './dataset-preview-chart.component.html',

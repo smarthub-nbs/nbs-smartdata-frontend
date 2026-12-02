@@ -10,6 +10,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '@app/core/auth/auth.service';
 
 @Component({
+  standalone: true,
   selector: 'app-verify-email-page',
   imports: [RouterLink],
   templateUrl: './verify-email-page.component.html',

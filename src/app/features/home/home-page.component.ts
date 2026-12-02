@@ -30,6 +30,7 @@ interface CatalogStats {
 }
 
 @Component({
+  standalone: true,
   selector: 'app-home-page',
   imports: [DatePipe, DecimalPipe, SearchBarComponent, IconComponent],
   templateUrl: './home-page.component.html',

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
 
 @Component({
+  standalone: true,
   selector: 'app-empty-state',
   imports: [IconComponent],
   template: `

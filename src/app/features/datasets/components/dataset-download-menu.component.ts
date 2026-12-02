@@ -22,6 +22,7 @@ import { environment } from '@env/environment';
 import { IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-download-menu',
   imports: [IconComponent],
   templateUrl: './dataset-download-menu.component.html',

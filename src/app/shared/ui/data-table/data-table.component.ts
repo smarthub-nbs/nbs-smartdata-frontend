@@ -15,6 +15,7 @@ import { AlertComponent } from '@shared/ui/alert/alert.component';
 import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
 
 @Component({
+  standalone: true,
   selector: 'app-data-table',
   imports: [AlertComponent, IconComponent, NgTemplateOutlet],
   template: `

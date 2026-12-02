@@ -21,6 +21,7 @@ import { ButtonComponent, IconComponent, SearchBarComponent } from '@shared/ui';
 import { filter, map, startWith } from 'rxjs';
 
 @Component({
+  standalone: true,
   selector: 'app-header',
   imports: [
     FormsModule,

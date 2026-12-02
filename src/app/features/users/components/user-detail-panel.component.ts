@@ -15,13 +15,11 @@ import {
 } from '@app/features/users/models/user-management.model';
 import { UsersWorkspaceStore } from '@app/features/users/services/users-workspace.store';
 import { formatGroupLabel } from '@app/features/users/utils/user-display.util';
-import {
-  ButtonComponent,
-  BadgeComponent,
-  TextInputComponent,
-} from '@shared/ui';
+import { ButtonComponent, BadgeComponent } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
+  standalone: true,
   selector: 'app-user-detail-panel',
   imports: [
     DatePipe,

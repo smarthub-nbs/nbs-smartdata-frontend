@@ -10,6 +10,7 @@ import { Dataset } from '@app/features/datasets/models/dataset.model';
 import { ButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-detail-header',
   imports: [RouterLink, ButtonComponent, IconComponent],
   templateUrl: './dataset-detail-header.component.html',

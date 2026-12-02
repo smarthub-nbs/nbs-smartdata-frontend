@@ -32,6 +32,7 @@ type ActivityLoadState =
 
 @Component({
   selector: 'app-dataset-activity-log',
+  standalone: true,
   imports: [DatePipe, IconComponent],
   templateUrl: './dataset-activity-log.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

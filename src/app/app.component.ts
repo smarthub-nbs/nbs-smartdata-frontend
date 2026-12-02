@@ -5,6 +5,7 @@ import { ToastContainerComponent } from '@app/core/components/toast-container.co
 import { SessionIdleService } from '@app/core/services/session-idle.service';
 
 @Component({
+  standalone: true,
   selector: 'app-root',
   imports: [RouterOutlet, IdleWarningComponent, ToastContainerComponent],
   templateUrl: './app.component.html',

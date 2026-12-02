@@ -8,9 +8,10 @@ import { FormsModule } from '@angular/forms';
 import { CreateUserPayload } from '@app/features/users/models/user-management.model';
 import { UsersWorkspaceStore } from '@app/features/users/services/users-workspace.store';
 import { formatGroupLabel } from '@app/features/users/utils/user-display.util';
-import { TextInputComponent } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
+  standalone: true,
   selector: 'app-user-create-form',
   imports: [FormsModule, TextInputComponent],
   templateUrl: './user-create-form.component.html',

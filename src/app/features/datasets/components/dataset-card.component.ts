@@ -10,6 +10,7 @@ import { Dataset } from '@app/features/datasets/models/dataset.model';
 import { IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-card',
   imports: [RouterLink, DatePipe, IconComponent],
   templateUrl: './dataset-card.component.html',

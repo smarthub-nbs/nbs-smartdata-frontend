@@ -10,9 +10,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '@app/core/auth/auth.service';
 import { ToastService } from '@app/core/services/toast.service';
-import { ButtonComponent, TextInputComponent } from '@shared/ui';
+import { ButtonComponent } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
+  standalone: true,
   selector: 'app-account-security',
   imports: [FormsModule, ButtonComponent, TextInputComponent],
   templateUrl: './account-security.component.html',

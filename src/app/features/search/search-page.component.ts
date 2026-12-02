@@ -21,6 +21,7 @@ import { PageStateComponent } from '@app/shared/ui/page-state/page-state.compone
 import { ButtonComponent, SearchBarComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-search-page',
   imports: [
     FormsModule,

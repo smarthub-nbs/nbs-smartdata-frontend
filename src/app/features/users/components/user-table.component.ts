@@ -12,6 +12,7 @@ import { formatGroupLabel } from '@app/features/users/utils/user-display.util';
 import { BadgeComponent, IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-user-table',
   imports: [DatePipe, BadgeComponent, IconComponent, UserAvatarComponent],
   templateUrl: './user-table.component.html',

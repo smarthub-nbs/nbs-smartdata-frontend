@@ -14,6 +14,7 @@ import { PageStateComponent } from '@app/shared/ui/page-state/page-state.compone
 import { AlertComponent, IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-github-callback-page',
   imports: [RouterLink, AlertComponent, IconComponent, PageStateComponent],
   templateUrl: './github-callback-page.component.html',

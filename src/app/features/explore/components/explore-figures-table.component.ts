@@ -3,6 +3,7 @@ import { ExploreWorkspaceStore } from '@app/features/explore/services/explore-wo
 import { ButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-explore-figures-table',
   imports: [ButtonComponent],
   templateUrl: './explore-figures-table.component.html',

@@ -11,6 +11,7 @@ import { downloadCanvasAsPng } from '@app/shared/charts/chart-export.util';
 import { ButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-explore-series-chart',
   imports: [
     ButtonComponent,

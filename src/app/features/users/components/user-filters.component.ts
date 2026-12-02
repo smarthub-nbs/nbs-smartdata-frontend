@@ -11,6 +11,7 @@ import {
 } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-user-filters',
   imports: [FormsModule, ButtonComponent, IconComponent, SelectInputComponent],
   templateUrl: './user-filters.component.html',

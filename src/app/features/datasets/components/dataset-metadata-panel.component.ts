@@ -6,6 +6,7 @@ import {
 } from '@app/features/datasets/models/dataset.model';
 
 @Component({
+  standalone: true,
   selector: 'app-dataset-metadata-panel',
   imports: [DatePipe, DecimalPipe],
   templateUrl: './dataset-metadata-panel.component.html',

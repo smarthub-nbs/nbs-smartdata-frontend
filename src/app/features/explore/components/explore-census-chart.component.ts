@@ -10,6 +10,7 @@ import { downloadCanvasAsPng } from '@app/shared/charts/chart-export.util';
 import { ButtonComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-explore-census-chart',
   imports: [ButtonComponent, RegionalComparisonChartComponent],
   templateUrl: './explore-census-chart.component.html',

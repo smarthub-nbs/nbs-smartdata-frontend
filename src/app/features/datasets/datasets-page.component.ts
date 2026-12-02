@@ -21,6 +21,7 @@ import {
 type CatalogView = 'cards' | 'table';
 
 @Component({
+  standalone: true,
   selector: 'app-datasets-page',
   imports: [
     ButtonComponent,

@@ -31,11 +31,12 @@ import {
   FormFieldComponent,
   SelectInputComponent,
   SelectOption,
-  TextInputComponent,
 } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
   selector: 'app-dataset-metadata-editor',
+  standalone: true,
   imports: [
     ReactiveFormsModule,
     ButtonComponent,

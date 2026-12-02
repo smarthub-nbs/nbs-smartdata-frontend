@@ -20,6 +20,7 @@ interface UsageRow {
 }
 
 @Component({
+  standalone: true,
   selector: 'app-developer-usage-summary',
   imports: [DecimalPipe],
   templateUrl: './developer-usage-summary.component.html',

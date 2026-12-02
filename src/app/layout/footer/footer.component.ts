@@ -12,6 +12,7 @@ interface FooterLinkGroup {
 }
 
 @Component({
+  standalone: true,
   selector: 'app-footer',
   imports: [RouterLink],
   templateUrl: './footer.component.html',

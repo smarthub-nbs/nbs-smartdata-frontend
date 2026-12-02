@@ -16,6 +16,7 @@ import { DeveloperApiService } from '@app/features/developers/services/developer
 import { CopyButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
+  standalone: true,
   selector: 'app-developers-page',
   imports: [
     ApiDocsPanelComponent,

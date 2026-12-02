@@ -43,6 +43,7 @@ interface EditState {
 
 @Component({
   selector: 'app-taxonomy-manager',
+  standalone: true,
   imports: [FormsModule, ButtonComponent, EmptyStateComponent, IconComponent],
   templateUrl: './taxonomy-manager.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
