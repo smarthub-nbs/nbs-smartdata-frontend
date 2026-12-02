@@ -77,6 +77,16 @@
           <p class="mt-1 line-clamp-2 text-xs text-nbs-muted">
             {{ point.context }}
           </p>
+          @if (point.sourceUrl) {
+            <a
+              class="relative z-10 mt-2 inline-block text-xs font-medium text-nbs-primary underline decoration-nbs-primary/30 underline-offset-2 hover:decoration-nbs-primary"
+              [href]="point.sourceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Source table
+            </a>
+          }
         </article>
       }
     </div>
@@ -95,9 +105,6 @@
       "
     ></canvas>
   </div>
-  <p class="mt-2 text-xs text-nbs-muted">
-    Values are derived from the official NBS/TISP records returned above.
-  </p>
   <div
     class="mt-4 flex cursor-ns-resize touch-none select-none items-center justify-center rounded-lg border border-dashed border-nbs-border py-2 text-xs text-slate-400 transition-colors hover:border-nbs-primary/40 hover:text-nbs-primary"
     role="separator"

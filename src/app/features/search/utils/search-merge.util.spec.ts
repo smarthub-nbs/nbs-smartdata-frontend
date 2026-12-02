@@ -29,12 +29,26 @@ describe('mergeSearchDatasets', () => {
       title: 'Population size in Tanzania (2022)',
       topicSlug: 'population',
       dataSummary: 'Population size in Tanzania was 61,741,120 in 2022.',
+      sourceUrl: 'https://tisp.nbs.go.tz:8000/census/dmdata/',
+      figures: [
+        {
+          indicator: 'Population size',
+          subgroup: '',
+          area: 'Tanzania',
+          period: '2022',
+          value: 61741120,
+          sourceLabel: 'TISP census table',
+          sourceUrl: 'https://tisp.nbs.go.tz:8000/census/dmdata/',
+        },
+      ],
     };
 
     const merged = mergeSearchDatasets([catalog], [external]);
 
     expect(merged[0]?.id).toBe('hub-1');
     expect(merged[0]?.dataSummary).toBe(external.dataSummary);
+    expect(merged[0]?.figures).toBe(external.figures);
+    expect(merged[0]?.sourceUrl).toBeUndefined();
   });
 
   it('scores a dataset on the same topic above one that only shares a region', () => {

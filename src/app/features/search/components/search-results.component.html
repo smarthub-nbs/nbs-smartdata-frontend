@@ -32,14 +32,22 @@
             result of response().results.slice(0, 3);
             track result.dataset.id
           ) {
-            @if (result.dataset.sourceUrl) {
+            @if (result.dataset.sourceUrl || result.dataset.figures?.[0]) {
               <a
-                [href]="result.dataset.sourceUrl"
+                [href]="
+                  result.dataset.sourceUrl ??
+                  result.dataset.figures?.[0]?.sourceUrl
+                "
                 target="_blank"
                 rel="noopener noreferrer"
                 class="text-sm font-medium text-nbs-primary underline decoration-nbs-primary/30 underline-offset-2 hover:decoration-nbs-primary"
               >
-                {{ result.dataset.title }}
+                {{
+                  result.dataset.sourceUrl
+                    ? result.dataset.title
+                    : (result.dataset.figures?.[0]?.sourceLabel ??
+                      result.dataset.title)
+                }}
               </a>
             }
           }
@@ -60,7 +68,7 @@
     </p>
   </section>
 
-  @if (response().results.length > 0) {
+  @if (response().results.length > 0 && canVisualize()) {
     @if (!showVisualization()) {
       <section
         class="rounded-xl border border-nbs-primary/15 bg-nbs-primary/5 p-4 sm:p-5"

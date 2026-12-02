@@ -54,7 +54,7 @@
                 {{ workspace.isCensus() ? workspace.grainLabel() : 'Region' }}
               </th>
               <th scope="col" class="px-5 py-3">
-                {{ workspace.measureLabel() }}
+                {{ workspace.measureLabel() || 'Value' }}
               </th>
             </tr>
           </thead>

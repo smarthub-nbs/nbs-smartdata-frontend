@@ -142,11 +142,7 @@ describe('census-geo.util', () => {
       'Population size from the NBS TISP census map (2022). Tanzania was 61,741,120. 4804 area records.',
     );
     expect(publicIndicatorLead('  ')).toBe('');
-    expect(displayMeasure('data_value', 'Population size (2022)')).toBe(
-      'people',
-    );
-    expect(displayMeasure('data_value', 'Population growth rate')).toBe(
-      'count',
-    );
+    expect(displayMeasure('data_value', 'Population size (2022)')).toBe('');
+    expect(displayMeasure('%', 'Population growth rate')).toBe('%');
   });
 });

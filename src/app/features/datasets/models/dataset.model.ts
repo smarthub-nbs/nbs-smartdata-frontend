@@ -24,6 +24,16 @@ export interface DatasetIndexingStatus {
   details: string;
 }
 
+export interface CitedFigure {
+  indicator: string;
+  subgroup: string;
+  area: string;
+  period: string;
+  value: number;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
 export interface DatasetFilePreview {
   columns: string[];
   rows: Record<string, string | number | boolean | null>[];
@@ -54,6 +64,7 @@ export interface Dataset {
   license: string;
   sourceUrl?: string;
   dataSummary?: string;
+  figures?: CitedFigure[];
   searchVisualization?: {
     type: 'population-pyramid';
     labels: string[];

@@ -1,4 +1,5 @@
-import { Dataset } from '@app/features/datasets';
+import { CitedFigure, Dataset } from '@app/features/datasets';
+import { citedFigure } from '@app/features/search/utils/cited-figure.util';
 
 export interface TispCensusRow {
   data_value: number | null;
@@ -118,25 +119,34 @@ export function dedupeDatasets(datasets: Dataset[]): Dataset[] {
 }
 
 export function summarizeDatavalues(values: TispDatavalueRow[]): string {
-  const facts = values
-    .map((value) => {
-      const numericValue = value.data_value ?? value.datavalue ?? null;
-      if (numericValue === null || Number.isNaN(numericValue)) {
-        return null;
-      }
-      const subgroup = value.subgroup_name
-        ? ` for ${cleanTitle(value.subgroup_name)}`
-        : '';
-      return factSentence(
-        `${cleanTitle(value.indicator_name)}${subgroup}`,
-        cleanTitle(value.area_name),
-        formatValue(numericValue),
-        value.time_name,
-      );
-    })
-    .filter((fact): fact is string => fact !== null)
-    .slice(0, 3);
+  return summarizeCitedFigures(
+    values.flatMap((value) => {
+      const figure = citedFigure({
+        indicator: cleanTitle(value.indicator_name),
+        subgroup: cleanTitle(value.subgroup_name ?? ''),
+        area: cleanTitle(value.area_name),
+        period: readableTime(value.time_name),
+        value: value.data_value ?? value.datavalue ?? null,
+        sourceLabel: 'TISP indicator table',
+        sourceUrl: 'https://tisp.nbs.go.tz',
+      });
+      return figure ? [figure] : [];
+    }),
+  );
+}
 
+export function summarizeCitedFigures(figures: CitedFigure[]): string {
+  const facts = figures.slice(0, 3).map((figure) => {
+    const subject = figure.subgroup
+      ? `${figure.indicator} for ${figure.subgroup}`
+      : figure.indicator;
+    return factSentence(
+      subject,
+      figure.area,
+      formatValue(figure.value),
+      figure.period,
+    );
+  });
   if (facts.length === 0) {
     return '';
   }
@@ -263,7 +273,6 @@ export function mapIndicatorRow(
   const indicator = cleanTitle(row.indicator_name);
   const subgroupName = subgroup ? cleanTitle(subgroup.subgroupName) : '';
   const sector = row.sector_name.trim();
-  const dataSummary = summarizeDatavalues(values);
   const sourceUrl = new URL(`${sourceBaseUrl}/datavalue`);
   sourceUrl.searchParams.set('tag', String(row.tag ?? 0));
   sourceUrl.searchParams.set('timeperiodkey', String(row.timeperiodkey));
@@ -271,6 +280,19 @@ export function mapIndicatorRow(
   if (subgroup) {
     sourceUrl.searchParams.set('subgroupkey', String(subgroup.subgroupkey));
   }
+  const figures = values.flatMap((value) => {
+    const figure = citedFigure({
+      indicator: cleanTitle(value.indicator_name) || indicator,
+      subgroup: cleanTitle(value.subgroup_name ?? '') || subgroupName,
+      area: cleanTitle(value.area_name),
+      period: readableTime(value.time_name),
+      value: value.data_value ?? value.datavalue ?? null,
+      sourceLabel: 'TISP indicator table',
+      sourceUrl: sourceUrl.toString(),
+    });
+    return figure ? [figure] : [];
+  });
+  const dataSummary = summarizeCitedFigures(figures);
 
   return {
     id: `external-tisp-indicator-${row.indicatorkey}-${row.timeperiodkey}-${subgroup?.subgroupkey ?? 'all'}`,
@@ -294,6 +316,7 @@ export function mapIndicatorRow(
     license: '',
     sourceUrl: sourceUrl.toString(),
     dataSummary,
+    figures: figures.slice(0, 8),
   };
 }
 
@@ -304,16 +327,28 @@ export function mapCensusRow(
   const indicator = cleanTitle(row.indicator_name);
   const area = cleanTitle(row.area_name);
   const value = formatValue(row.data_value);
+  const sourceUrl = `${sourceBaseUrl}/census/dmdata/`;
+  const figure = citedFigure({
+    indicator,
+    subgroup: '',
+    area,
+    period: readableTime(row.time_name),
+    value: row.data_value,
+    sourceLabel: 'TISP census table',
+    sourceUrl,
+  });
 
   return {
     id: `external-tisp-census-${slug(`${indicator}-${row.area_code}-${row.time_name}`)}`,
     title: titledFact(indicator, area, row.time_name),
-    description: censusDescription(value, area, row.time_name, row.area_level),
+    description: figure
+      ? censusDescription(value, area, row.time_name, row.area_level)
+      : `${indicator} in ${area}.`,
     topicSlug: 'official-statistics',
     topicName: 'Official statistics',
     format: null,
     frequency: toFrequency(row.time_name),
-    region: area,
+    region: '',
     keywords: [row.indicator_name, row.area_name, row.time_name].filter(
       (keyword) => keyword.trim().length > 0,
     ),
@@ -321,8 +356,11 @@ export function mapCensusRow(
     updatedAt: null,
     recordCount: 1,
     license: '',
-    sourceUrl: `${sourceBaseUrl}/census/dmdata/`,
-    dataSummary: `${factSentence(indicator, area, value, row.time_name)}.`,
+    sourceUrl,
+    dataSummary: figure
+      ? `${factSentence(indicator, area, value, row.time_name)}.`
+      : '',
+    figures: figure ? [figure] : [],
   };
 }
 

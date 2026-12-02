@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   output,
 } from '@angular/core';
@@ -31,4 +32,10 @@ export class SearchResultsComponent {
   readonly showVisualization = input(false);
   readonly topResultId = input<string | null>(null);
   readonly visualize = output<void>();
+
+  protected readonly canVisualize = computed(() =>
+    this.response().results.some(
+      (result) => (result.dataset.figures?.length ?? 0) > 0,
+    ),
+  );
 }

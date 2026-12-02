@@ -13,5 +13,8 @@ test.describe('Search smoke', () => {
         name: 'Gross Domestic Product — quarterly national accounts',
       }),
     ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Visualize these results' }),
+    ).toHaveCount(0);
   });
 });

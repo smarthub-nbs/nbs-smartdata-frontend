@@ -100,7 +100,9 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
     if (!top) {
       return `${this.title()} comparison.`;
     }
-    return `${this.title()} comparison. Highest ${top.region}: ${top.value} ${this.unit()}.`;
+    const unit = this.unit();
+    const value = unit ? `${top.value} ${unit}` : String(top.value);
+    return `${this.title()} comparison. Highest ${top.region}: ${value}.`;
   });
 
   private readonly canvasRef =
@@ -165,7 +167,7 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
         labels: series.labels,
         datasets: [
           {
-            label: `${title} (${unit})`,
+            label: unit ? `${title} (${unit})` : title,
             data: series.values,
             borderColor: CHART_COLORS.accent,
             backgroundColor: isLine
@@ -213,7 +215,7 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
             },
             grid: { color: chartGridColor() },
             title: {
-              display: !isLine,
+              display: !isLine && Boolean(unit),
               text: axisTitles.x,
               color: CHART_COLORS.muted,
             },
@@ -226,7 +228,7 @@ export class RegionalComparisonChartComponent implements AfterViewInit {
             },
             grid: { color: chartGridColor() },
             title: {
-              display: isLine,
+              display: isLine && Boolean(unit),
               text: axisTitles.y,
               color: CHART_COLORS.muted,
             },

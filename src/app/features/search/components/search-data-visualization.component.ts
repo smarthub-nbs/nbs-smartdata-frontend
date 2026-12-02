@@ -14,7 +14,10 @@ import {
 import { DecimalPipe } from '@angular/common';
 import { Chart, ChartConfiguration, Chart as ChartInstance } from 'chart.js';
 import { SmartSearchResult } from '@app/features/search/models/smart-search.model';
-import { searchVisualizationPoints } from '@app/features/search/utils/search-visualization.util';
+import {
+  citedFigurePeriods,
+  searchVisualizationPoints,
+} from '@app/features/search/utils/search-visualization.util';
 import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
 import {
   CHART_COLORS,
@@ -62,13 +65,8 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
     if (this.pyramidData()) return 'pyramid';
     const points = this.points();
     if (points.length < 2) return 'cards';
-    const hasMultipleYears = this.results()
-      .flatMap((result) => result.dataset.dataSummary ?? '')
-      .join(' ')
-      .match(/\b(?:19|20)\d{2}\b/g);
-    return hasMultipleYears && new Set(hasMultipleYears).size > 1
-      ? 'line'
-      : 'bar';
+    const periods = citedFigurePeriods(this.results());
+    return new Set(periods).size > 1 ? 'line' : 'bar';
   });
   private readonly canvasRef =
     viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');

@@ -9,7 +9,7 @@ import {
 } from '@app/features/search/services/indicator-result.mapper';
 
 describe('tisp dataset facts', () => {
-  it('omits the year when the source row has no time name', () => {
+  it('omits a figure when the source row has no period', () => {
     const row = {
       indicator_name: 'Population size',
       subgroup_name: 'Female',
@@ -18,9 +18,7 @@ describe('tisp dataset facts', () => {
       time_name: '',
     } as TispDatavalueRow;
 
-    expect(summarizeDatavalues([row])).toBe(
-      'Population size for Female in Dodoma was 1,068,614.',
-    );
+    expect(summarizeDatavalues([row])).toBe('');
   });
 
   it('keeps the year when the source row has one', () => {
@@ -54,7 +52,18 @@ describe('tisp dataset facts', () => {
 
     const dataset = mapCensusRow(row, 'https://tisp.nbs.go.tz:8000');
 
-    expect(dataset.region).toBe('Mainland');
+    expect(dataset.region).toBe('');
+    expect(dataset.figures).toEqual([
+      {
+        indicator: 'Population size',
+        subgroup: '',
+        area: 'Mainland',
+        period: '2022',
+        value: 3085625,
+        sourceLabel: 'TISP census table',
+        sourceUrl: 'https://tisp.nbs.go.tz:8000/census/dmdata/',
+      },
+    ]);
     expect(dataset.updatedAt).toBeNull();
     expect(dataset.frequency).toBeNull();
     expect(dataset.format).toBeNull();

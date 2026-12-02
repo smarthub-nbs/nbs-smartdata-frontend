@@ -62,9 +62,12 @@ export function publicIndicatorLead(description: string): string {
   return description.trim();
 }
 
-export function displayMeasure(unit: string, name: string): string {
-  if (unit === 'data_value' || unit === 'datavalue' || unit === 'count') {
-    return /population size|usual residents/i.test(name) ? 'people' : 'count';
+const COLUMN_UNITS = new Set(['data_value', 'datavalue', 'count', 'value']);
+
+/** A column name is not a unit. Real units are returned unchanged. */
+export function displayMeasure(unit: string, _name: string): string {
+  if (COLUMN_UNITS.has(unit.trim().toLowerCase())) {
+    return '';
   }
   return unit;
 }

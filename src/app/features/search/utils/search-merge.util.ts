@@ -20,6 +20,7 @@ export function mergeSearchDatasets(
     return {
       ...match,
       dataSummary: dataset.dataSummary ?? match.dataSummary,
+      figures: dataset.figures ?? match.figures,
     };
   });
 
