@@ -1,12 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, forkJoin, map, of, switchMap, throwError } from 'rxjs';
-import { ApiError } from '@app/core/models/api-error.model';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import { AdminDatasetJobService } from '@app/features/admin/services/admin-dataset-job.service';
 import { AdminTaxonomyService } from '@app/features/admin/services/admin-taxonomy.service';
 import {
   AdminDatasetDraft,
-  AdminDatasetFile,
   AdminDatasetMetadata,
   AdminDatasetMetadataForm,
   AdminDatasetQueueParams,
@@ -15,16 +13,13 @@ import {
   AdminDatasetRecord,
   AdminDatasetResources,
   AdminDatasetTagLink,
-  AdminDatasetVersion,
   BackendAdminCategory,
   BackendAdminDataset,
   BackendAdminQueueResponse,
   BackendAdminRegion,
   BackendAdminTag,
   BackendAuditLog,
-  BackendDatasetFile,
   BackendDatasetTagLink,
-  BackendDatasetVersion,
   BackendStatusHistory,
   DatasetBulkAction,
   DatasetBulkActionJob,
@@ -33,22 +28,20 @@ import {
   DatasetBulkUploadJobListPayload,
   DatasetBulkUploadItemInput,
   DatasetBulkUploadJob,
-  DatasetFrequencyValue,
 } from '@app/features/admin/models/admin-dataset.model';
-import {
-  matchesDatasetId,
-  resolveDatasetMetadata,
-  resolveDatasetTitle,
-} from '@app/features/admin/utils/dataset-metadata.util';
+import { matchesDatasetId } from '@app/features/admin/utils/dataset-metadata.util';
 import {
   toAdminMetadata,
   toAdminRecord,
-  toFile,
   toQueueParams,
   toQueueResponse,
   toTagLink,
-  toVersion,
 } from '@app/features/admin/services/admin-dataset-record.mapper';
+import {
+  createDraftWithMetadata as createDraftCommand,
+  ensureDatasetTagLink,
+  listDatasetResources,
+} from '@app/features/admin/services/admin-dataset-commands';
 
 @Injectable({ providedIn: 'root' })
 export class AdminDatasetWorkflowService {
@@ -198,32 +191,7 @@ export class AdminDatasetWorkflowService {
   }
 
   listResources(datasetId: string): Observable<AdminDatasetResources> {
-    const params = { dataset: datasetId };
-    return forkJoin({
-      versions: this.api.get<BackendDatasetVersion[]>(
-        '/v1/dataset/versions/',
-        params,
-      ),
-      files: this.api.get<BackendDatasetFile[]>('/v1/dataset/files/', params),
-      tagLinks: this.api.get<BackendDatasetTagLink[]>(
-        '/v1/dataset/tag-links/',
-        params,
-      ),
-    }).pipe(
-      map(({ versions, files, tagLinks }) => ({
-        versions: versions
-          .filter((version) => matchesDatasetId(version.dataset, datasetId))
-          .map((version) => toVersion(version)),
-        files: files
-          .filter((file) =>
-            matchesDatasetId(file.dataset_version?.dataset, datasetId),
-          )
-          .map((file) => toFile(file)),
-        tagLinks: tagLinks
-          .filter((link) => matchesDatasetId(link.dataset, datasetId))
-          .map((link) => toTagLink(link)),
-      })),
-    );
+    return listDatasetResources(this.api, datasetId);
   }
 
   deleteDataset(datasetId: string): Observable<void> {
@@ -272,30 +240,9 @@ export class AdminDatasetWorkflowService {
     draft: AdminDatasetDraft,
     allowTagCreate = true,
   ): Observable<string> {
-    return this.api
-      .post<BackendAdminDataset>('/v1/dataset/', {
-        category: draft.categoryId,
-      })
-      .pipe(
-        switchMap((dataset) =>
-          this.api
-            .post('/v1/dataset/metadata/', {
-              dataset_id: dataset.id,
-              title: draft.title.trim(),
-              description: draft.description.trim(),
-              license: draft.license.trim(),
-              frequency: draft.frequency,
-              region: draft.region.trim(),
-              year: draft.year,
-            })
-            .pipe(
-              switchMap(() =>
-                this.ensureTagLink(dataset.id, draft.tagName, allowTagCreate),
-              ),
-              map(() => dataset.id),
-            ),
-        ),
-      );
+    return createDraftCommand(this.api, draft, allowTagCreate, (id, tag, allow) =>
+      this.ensureTagLink(id, tag, allow),
+    );
   }
 
   uploadFile(
@@ -472,45 +419,13 @@ export class AdminDatasetWorkflowService {
     tagName: string,
     allowCreate: boolean,
   ): Observable<void> {
-    const normalized = tagName.trim();
-    if (!normalized) {
-      return of(undefined);
-    }
-
-    return this.listTags().pipe(
-      switchMap((tags) => {
-        const slug = normalized
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '');
-        const existing = tags.find(
-          (tag) =>
-            tag.slug === slug ||
-            tag.name.toLowerCase() === normalized.toLowerCase(),
-        );
-
-        if (!existing && !allowCreate) {
-          return throwError(
-            () =>
-              new ApiError(
-                'Choose an existing tag from the list. Only admins can create new tags.',
-                400,
-              ),
-          );
-        }
-
-        const tagId$ = existing
-          ? of(existing.id)
-          : this.api
-              .post<BackendAdminTag>('/v1/dataset/tags/', {
-                name: normalized,
-              })
-              .pipe(map((tag) => tag.id));
-
-        return tagId$.pipe(
-          switchMap((tagId) => this.linkTagById(datasetId, tagId)),
-        );
-      }),
+    return ensureDatasetTagLink(
+      datasetId,
+      tagName,
+      allowCreate,
+      () => this.listTags(),
+      (name) => this.api.post<BackendAdminTag>('/v1/dataset/tags/', { name }),
+      (id, tagId) => this.linkTagById(id, tagId),
     );
   }
 }
