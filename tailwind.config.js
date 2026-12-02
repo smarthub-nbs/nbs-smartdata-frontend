@@ -18,7 +18,7 @@ module.exports = {
           muted: '#475569',
           border: '#e2e8f0',
           surface: '#f8fafc',
-          success: '#059669',
+          success: '#047857',
           'success-soft': '#ecfdf5',
           'success-border': '#a7f3d0',
           warning: '#d97706',

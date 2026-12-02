@@ -43,12 +43,12 @@
 
   @switch (activeSection()) {
     @case ('publishing') {
-      <div [nbsSwapEnter]="'publishing'" nbsSwapEnterMode="fade">
+      <div [appNbsSwapEnter]="'publishing'" appNbsSwapEnterMode="fade">
         <app-dataset-workflow-panel />
       </div>
     }
     @case ('taxonomy') {
-      <div [nbsSwapEnter]="'taxonomy'" nbsSwapEnterMode="fade">
+      <div [appNbsSwapEnter]="'taxonomy'" appNbsSwapEnterMode="fade">
         <app-taxonomy-manager [embedded]="true" />
       </div>
     }
@@ -56,8 +56,8 @@
       <section
         class="space-y-6 nbs-surface-elevated"
         aria-labelledby="platform-activity-heading"
-        [nbsSwapEnter]="'activity'"
-        nbsSwapEnterMode="fade"
+        [appNbsSwapEnter]="'activity'"
+        appNbsSwapEnterMode="fade"
       >
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="flex items-start gap-3">

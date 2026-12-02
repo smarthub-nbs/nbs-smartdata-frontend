@@ -20,16 +20,16 @@ const ANIMATION_CLASSES = ['nbs-enter', 'nbs-fade'] as const;
  * descendants (e.g. modal overlays) inside the host instead of the viewport.
  */
 @Directive({
-  selector: '[nbsSwapEnter]',
+  selector: '[appNbsSwapEnter]',
   standalone: true,
 })
 export class NbsSwapEnterDirective implements OnInit, OnChanges {
   readonly swapKey = input<string | number | boolean | null | undefined>(
     undefined,
-    { alias: 'nbsSwapEnter' },
+    { alias: 'appNbsSwapEnter' },
   );
   readonly mode = input<NbsSwapEnterMode>('enter', {
-    alias: 'nbsSwapEnterMode',
+    alias: 'appNbsSwapEnterMode',
   });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

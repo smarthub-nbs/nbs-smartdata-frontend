@@ -1,11 +1,12 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NbsSwapEnterDirective } from '@shared/ui/directives/nbs-swap-enter.directive';
 
 @Component({
   standalone: true,
   imports: [NbsSwapEnterDirective],
-  template: `<div [nbsSwapEnter]="key">content</div>`,
+  template: `<div [appNbsSwapEnter]="key">content</div>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class HostComponent {
   key = 'a';

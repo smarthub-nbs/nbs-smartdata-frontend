@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -7,7 +7,11 @@ import { ExploreDataService } from '@app/features/explore/services/explore-data.
 import { ExploreWorkspaceStore } from '@app/features/explore/services/explore-workspace.store';
 import { successState } from '@app/shared/models/async-state.model';
 
-@Component({ template: '', standalone: true })
+@Component({
+  template: '',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 class ExploreHostComponent {}
 
 const population: ExploreIndicator = {

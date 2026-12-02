@@ -19,7 +19,6 @@ import {
 } from 'rxjs';
 import {
   ExploreChartType,
-  ExploreIndicator,
   RegionalValue,
 } from '@app/features/explore/models/explore.model';
 import { downloadTextFile } from '@app/shared/charts/chart-export.util';
