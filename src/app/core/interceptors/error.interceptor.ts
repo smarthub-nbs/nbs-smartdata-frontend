@@ -15,25 +15,31 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
+      const session = hasSession(auth);
+
       if (isLoginEndpoint(req.url)) {
         return throwError(() => error);
       }
 
       if (isAuthEndpoint(req.url)) {
-        auth.signOut();
-        void router.navigate(['/login'], {
-          queryParams: { returnUrl: router.url },
-        });
+        if (session) {
+          auth.signOut();
+          void router.navigate(['/login'], {
+            queryParams: { returnUrl: router.url },
+          });
+        }
         return throwError(() => error);
       }
 
       return auth.refreshAccessToken().pipe(
         switchMap((token) => {
           if (!token) {
-            auth.signOut();
-            void router.navigate(['/login'], {
-              queryParams: { returnUrl: router.url },
-            });
+            if (session) {
+              auth.signOut();
+              void router.navigate(['/login'], {
+                queryParams: { returnUrl: router.url },
+              });
+            }
             return throwError(() => error);
           }
 
@@ -47,6 +53,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+function hasSession(auth: AuthService): boolean {
+  return auth.getAccessToken() !== null || auth.isAuthenticated();
+}
 
 function isLoginEndpoint(url: string): boolean {
   return url.includes('/v1/auth/login/');

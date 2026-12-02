@@ -1,7 +1,7 @@
 <section class="space-y-6 nbs-surface-elevated">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h2 class="text-sm font-semibold text-slate-900">Publishing queue</h2>
+      <h2 class="text-sm font-semibold text-nbs-ink">Publishing queue</h2>
       <p class="mt-0.5 text-xs text-nbs-muted">
         Select a dataset to review and publish.
       </p>
@@ -28,8 +28,8 @@
   }
 
   @if (canReview()) {
-  <section class="rounded-lg border border-slate-200 bg-white" aria-labelledby="recent-bulk-jobs-heading">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
+  <section class="rounded-lg border border-nbs-border bg-white" aria-labelledby="recent-bulk-jobs-heading">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-nbs-border px-3 py-2">
       <h3 id="recent-bulk-jobs-heading" class="text-xs font-semibold uppercase tracking-wide text-nbs-muted">
         Recent jobs
       </h3>
@@ -43,14 +43,14 @@
     } @else if (facade.recentBulkJobs().length === 0) {
     <p class="px-3 py-3 text-xs text-nbs-muted">No bulk jobs yet.</p>
     } @else {
-    <ul class="divide-y divide-slate-100">
+    <ul class="divide-y divide-nbs-border">
       @for (job of facade.recentBulkJobs(); track job.kind + '-' + job.id) {
       <li>
         <button type="button"
-          class="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-slate-50 focus:outline-none focus-visible:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
+          class="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-nbs-surface focus:outline-none focus-visible:bg-nbs-surface disabled:cursor-default disabled:hover:bg-transparent"
           [disabled]="job.status !== 'queued' && job.status !== 'running'" (click)="onRecentJobClick(job)">
           <div class="min-w-0">
-            <p class="font-medium text-slate-900">{{ job.label }}</p>
+            <p class="font-medium text-nbs-ink">{{ job.label }}</p>
             <p class="text-xs text-nbs-muted">
               {{ job.status }} · {{ job.processedCount }}/{{ job.totalCount }}
               @if (job.failedCount > 0) {
@@ -87,8 +87,8 @@
   }
 
   @if (canReview() && facade.checkedCount() > 0) {
-  <div class="flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-slate-50/80 p-3">
-    <p class="mr-auto text-sm text-slate-700">
+  <div class="flex flex-wrap items-end gap-2 rounded-lg border border-nbs-border bg-nbs-surface/80 p-3">
+    <p class="mr-auto text-sm text-nbs-secondary">
       {{ facade.checkedCount() }} selected
     </p>
     <app-button variant="outline" size="sm" [loading]="facade.actionLoading() === 'bulk'"
@@ -97,7 +97,7 @@
     </app-button>
     <label class="flex min-w-[12rem] flex-1 flex-col gap-1">
       <span class="text-[11px] font-medium text-nbs-muted">Reject reason</span>
-      <input type="text" class="h-9 rounded-md border border-slate-200 px-2 text-sm" [ngModel]="bulkRejectReason()"
+      <input type="text" class="h-9 rounded-md border border-nbs-border px-2 text-sm" [ngModel]="bulkRejectReason()"
         (ngModelChange)="bulkRejectReason.set($event)" placeholder="Required for reject" />
     </label>
     <app-button variant="outline" size="sm" [loading]="facade.actionLoading() === 'bulk'" (clicked)="runBulk('reject')">
@@ -146,7 +146,7 @@
   </app-empty-state>
   } @else {
   <div
-    class="border-t border-slate-100 pt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-0">
+    class="border-t border-nbs-border pt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-0">
     <aside class="lg:sticky lg:top-6 lg:self-start lg:pr-5" [class.max-lg:hidden]="showDetailOnMobile()">
       <app-dataset-queue-list [items]="facade.items()" [pagination]="facade.pagination()"
         [searchTerm]="facade.searchTerm()" [selectedId]="facade.selectedId()" [checkedIds]="facade.checkedIds()"
@@ -157,7 +157,7 @@
         (toggleCheckAll)="facade.toggleCheckAllOnPage()" />
     </aside>
 
-    <div class="min-w-0 lg:border-l lg:border-slate-200/70 lg:pl-6" [class.max-lg:hidden]="showQueueOnMobile()">
+    <div class="min-w-0 lg:border-l lg:border-nbs-border/70 lg:pl-6" [class.max-lg:hidden]="showQueueOnMobile()">
       @if (facade.selectedRecord(); as record) {
       <div class="lg:hidden">
         <button type="button"
@@ -166,7 +166,7 @@
           <app-icon name="arrow-right" [size]="15" class="rotate-180" />
           Back to queue
         </button>
-        <p class="truncate text-sm font-semibold text-slate-900">{{ record.title }}</p>
+        <p class="truncate text-sm font-semibold text-nbs-ink">{{ record.title }}</p>
       </div>
       }
 
@@ -216,7 +216,7 @@
       <app-icon name="plus" [size]="20" />
     </span>
     <div class="min-w-0">
-      <h2 class="text-base font-semibold text-slate-900">New draft</h2>
+      <h2 class="text-base font-semibold text-nbs-ink">New draft</h2>
       <p class="text-sm text-nbs-muted">
         Fill in the details to start a new dataset.
       </p>
@@ -226,7 +226,7 @@
     [canCreateTags]="canReview()" [categoriesLoading]="categoriesLoading()" [categoriesError]="categoriesError()"
     [creating]="facade.actionLoading() === 'create'" (draftCreate)="onCreateDraft($event)" />
   <div modalFooter
-    class="flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-nbs-border bg-slate-50/50 px-5 py-4">
+    class="flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-nbs-border bg-nbs-surface/50 px-5 py-4">
     <app-button variant="ghost" size="sm" (clicked)="closeCreateDraft()">
       Cancel
     </app-button>
@@ -241,25 +241,25 @@
 @if (bulkUploadOpen()) {
 <app-modal size="xl" ariaLabel="Bulk upload dataset files" (closed)="closeBulkUpload()">
   <div modalHeader>
-    <h2 class="text-base font-semibold text-slate-900">Bulk upload</h2>
+    <h2 class="text-base font-semibold text-nbs-ink">Bulk upload</h2>
     <p class="mt-1 text-sm text-nbs-muted">
       Upload files to existing datasets. Map each file to a dataset on this page.
     </p>
   </div>
   <div class="space-y-4 px-1">
     <label class="block">
-      <span class="mb-1 block text-sm font-medium text-slate-900">Files</span>
+      <span class="mb-1 block text-sm font-medium text-nbs-ink">Files</span>
       <input type="file" multiple accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip"
         class="block w-full text-sm" (change)="onBulkFilesSelected($event)" />
     </label>
     @if (bulkUploadRows().length > 0) {
     <ul class="space-y-2">
       @for (row of bulkUploadRows(); track $index) {
-      <li class="flex flex-wrap items-center gap-2 rounded-md border border-slate-200 px-3 py-2">
-        <span class="min-w-0 flex-1 truncate text-sm text-slate-900">{{ row.file.name }}</span>
+      <li class="flex flex-wrap items-center gap-2 rounded-md border border-nbs-border px-3 py-2">
+        <span class="min-w-0 flex-1 truncate text-sm text-nbs-ink">{{ row.file.name }}</span>
         <label class="min-w-[14rem]">
           <span class="sr-only">Dataset for {{ row.file.name }}</span>
-          <select class="h-9 w-full rounded-md border border-slate-200 px-2 text-sm" [ngModel]="row.datasetId"
+          <select class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm" [ngModel]="row.datasetId"
             (ngModelChange)="setBulkUploadDataset($index, $event)">
             <option value="">Select dataset</option>
             @for (item of facade.items(); track item.id) {
@@ -270,8 +270,8 @@
       </li>
       }
     </ul>
-    <label class="inline-flex items-center gap-2 text-sm text-slate-700">
-      <input type="checkbox" class="size-3.5 rounded border-slate-300 text-nbs-primary" [ngModel]="bulkPublishAfter()"
+    <label class="inline-flex items-center gap-2 text-sm text-nbs-secondary">
+      <input type="checkbox" class="size-3.5 rounded border-nbs-border text-nbs-primary" [ngModel]="bulkPublishAfter()"
         (ngModelChange)="bulkPublishAfter.set($event)" />
       Publish after upload
     </label>

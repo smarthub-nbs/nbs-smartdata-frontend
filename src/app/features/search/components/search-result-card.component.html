@@ -12,13 +12,13 @@
         [attr.href]="externalHref()"
         [attr.target]="externalHref() ? '_blank' : null"
         [attr.rel]="externalHref() ? 'noopener noreferrer' : null"
-        class="mt-2 block text-base font-semibold text-slate-900 transition-colors after:absolute after:inset-0 group-hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2">
+        class="mt-2 block text-base font-semibold text-nbs-ink transition-colors after:absolute after:inset-0 group-hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2">
         {{ result().dataset.title }}
       </a>
       <p class="mt-1 line-clamp-2 text-sm text-nbs-muted">
         {{ result().dataset.description }}
       </p>
-      <p class="mt-2 text-xs text-slate-500">
+      <p class="mt-2 text-xs text-nbs-muted">
         <span class="font-medium">Why:</span> {{ result().matchReason }}
       </p>
     </div>

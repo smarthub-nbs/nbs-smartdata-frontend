@@ -6,7 +6,7 @@
     <div class="flex items-start gap-2.5">
       <app-icon name="tag" [size]="18" class="mt-0.5 text-nbs-accent" />
       <div>
-        <h2 class="text-sm font-semibold text-slate-900">Topics & tags</h2>
+        <h2 class="text-sm font-semibold text-nbs-ink">Topics & tags</h2>
         <p class="mt-1 text-xs text-nbs-muted">
           Names people use to find datasets.
         </p>
@@ -21,7 +21,7 @@
       <app-icon name="tag" [size]="17" />
     </span>
     <div>
-      <h2 class="text-base font-semibold text-slate-900">Topics, tags & places</h2>
+      <h2 class="text-base font-semibold text-nbs-ink">Topics, tags & places</h2>
       <p class="mt-0.5 text-sm text-nbs-muted">
         Keep these names short and familiar. They appear in catalog filters.
       </p>
@@ -60,7 +60,7 @@
 
       <form class="flex flex-col gap-3 sm:flex-row sm:items-end" (ngSubmit)="addItem()">
         <label class="min-w-0 flex-1">
-          <span class="mb-1 block text-xs font-medium text-slate-600">{{ copy().addLabel }}</span>
+          <span class="mb-1 block text-xs font-medium text-nbs-muted">{{ copy().addLabel }}</span>
           <input type="text" name="newTaxonomyName" [class]="inputClass" [placeholder]="copy().placeholder"
             [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
         </label>
@@ -82,9 +82,9 @@
       <app-empty-state [compact]="true" [title]="query().trim() ? copy().emptySearchTitle : copy().emptyTitle"
         [message]="query().trim() ? 'Try a different name.' : 'Add one using the field above.'" />
       } @else {
-      <ul class="max-h-[28rem] overflow-y-auto rounded-xl border border-slate-200 bg-white">
+      <ul class="max-h-[28rem] overflow-y-auto rounded-xl border border-nbs-border bg-white">
         @for (item of visibleItems(); track item.id) {
-        <li class="flex items-center justify-between gap-3 border-b border-slate-100 px-3 py-3 last:border-b-0">
+        <li class="flex items-center justify-between gap-3 border-b border-nbs-border px-3 py-3 last:border-b-0">
           @if (isEditing(item.id)) {
           <label class="min-w-0 flex-1">
             <span class="sr-only">Rename {{ copy().title }}</span>
@@ -98,8 +98,8 @@
             <app-button variant="ghost" size="sm" (clicked)="cancelEdit()">Cancel</app-button>
           </div>
           } @else if (confirmingId() === item.id) {
-          <p class="min-w-0 flex-1 text-sm text-slate-700">
-            Remove <span class="font-medium text-slate-900">{{ item.name }}</span>?
+          <p class="min-w-0 flex-1 text-sm text-nbs-secondary">
+            Remove <span class="font-medium text-nbs-ink">{{ item.name }}</span>?
             Datasets using it keep their files; they just lose this label.
           </p>
           <div class="flex shrink-0 items-center gap-1">
@@ -110,17 +110,17 @@
             <app-button variant="ghost" size="sm" (clicked)="cancelDelete()">Keep</app-button>
           </div>
           } @else {
-          <p class="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">
+          <p class="min-w-0 flex-1 truncate text-sm font-medium text-nbs-ink">
             {{ item.name }}
           </p>
           <div class="flex shrink-0 items-center gap-1">
             <button type="button"
-              class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+              class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
               (click)="startEdit(item)">
               Rename
             </button>
             <button type="button"
-              class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-nbs-danger-soft hover:text-nbs-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-danger/30"
+              class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-nbs-muted transition-colors hover:bg-nbs-danger-soft hover:text-nbs-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-danger/30"
               (click)="requestDelete(item.id)">
               Remove
             </button>

@@ -1,5 +1,5 @@
 <section class="nbs-card p-5" aria-labelledby="developer-usage-heading">
-  <h2 id="developer-usage-heading" class="text-base font-semibold text-slate-900">
+  <h2 id="developer-usage-heading" class="text-base font-semibold text-nbs-ink">
     Your API usage
   </h2>
   <p class="mt-1 text-sm text-nbs-muted">
@@ -15,7 +15,7 @@
   } @else {
   <div class="mt-4 overflow-x-auto">
     <table class="min-w-full text-left text-sm">
-      <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-nbs-muted">
+      <thead class="border-b border-nbs-border text-xs uppercase tracking-wide text-nbs-muted">
         <tr>
           <th class="py-2 pr-4 font-semibold">Dataset</th>
           <th class="py-2 pr-4 font-semibold">API calls</th>
@@ -23,10 +23,10 @@
           <th class="py-2 font-semibold">Views</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100">
+      <tbody class="divide-y divide-nbs-border">
         @for (row of rows(); track row.datasetId) {
         <tr>
-          <td class="py-2 pr-4 font-medium text-slate-800">
+          <td class="py-2 pr-4 font-medium text-nbs-secondary">
             {{ row.datasetId || 'Unattributed' }}
           </td>
           <td class="py-2 pr-4 tabular-nums">{{ row.apiCalls | number }}</td>

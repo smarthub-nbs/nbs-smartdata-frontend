@@ -20,7 +20,7 @@
   <section class="space-y-6 nbs-surface-elevated" aria-labelledby="users-workspace-heading">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h2 id="users-workspace-heading" class="text-base font-semibold text-slate-900">
+        <h2 id="users-workspace-heading" class="text-base font-semibold text-nbs-ink">
           Accounts
         </h2>
         <p class="mt-0.5 text-sm text-nbs-muted">
@@ -31,7 +31,7 @@
         </p>
       </div>
       <button type="button"
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-60"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-nbs-border px-3 py-2 text-sm font-medium text-nbs-muted transition-colors duration-200 hover:bg-nbs-primary-soft hover:text-nbs-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-60"
         [disabled]="facade.listLoading()" (click)="refreshUsers()">
         <app-icon name="refresh-cw" [size]="15" [class.animate-spin]="facade.listLoading()" />
         Refresh
@@ -41,7 +41,7 @@
     @if (facade.listLoading() && facade.items().length === 0) {
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-hidden="true">
       @for (placeholder of [0, 1, 2, 3]; track placeholder) {
-      <article class="rounded-xl border border-slate-200/70 bg-slate-50/60 p-4">
+      <article class="rounded-xl border border-nbs-border/70 bg-nbs-surface/60 p-4">
         <div class="h-3 w-20 animate-pulse rounded bg-slate-200"></div>
         <div class="mt-3 h-7 w-16 animate-pulse rounded bg-slate-200"></div>
         <div class="mt-2 h-3 w-24 animate-pulse rounded bg-slate-200"></div>
@@ -51,25 +51,25 @@
     <p class="sr-only" aria-live="polite">Loading users…</p>
     } @else {
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <article class="rounded-xl border border-slate-200/70 bg-slate-50/60 p-4">
+      <article class="rounded-xl border border-nbs-border/70 bg-nbs-surface/60 p-4">
         <p class="text-xs font-semibold uppercase tracking-wide text-nbs-muted">
           Total users
         </p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">
+        <p class="mt-2 text-2xl font-semibold tabular-nums text-nbs-ink">
           {{ facade.pagination().totalItems | number }}
         </p>
         <p class="mt-1 text-xs text-nbs-muted">All accounts</p>
       </article>
-      <article class="rounded-xl border border-slate-200/70 bg-slate-50/60 p-4">
+      <article class="rounded-xl border border-nbs-border/70 bg-nbs-surface/60 p-4">
         <p class="text-xs font-semibold uppercase tracking-wide text-nbs-muted">
           Showing
         </p>
-        <p class="mt-2 text-2xl font-semibold tabular-nums text-slate-900">
+        <p class="mt-2 text-2xl font-semibold tabular-nums text-nbs-ink">
           {{ facade.items().length | number }}
         </p>
         <p class="mt-1 text-xs text-nbs-muted">On this page</p>
       </article>
-      <article class="rounded-xl border border-slate-200/70 bg-slate-50/60 p-4">
+      <article class="rounded-xl border border-nbs-border/70 bg-nbs-surface/60 p-4">
         <p class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-nbs-muted">
           <span class="size-1.5 rounded-full bg-nbs-success" aria-hidden="true"></span>
           Active
@@ -79,7 +79,7 @@
         </p>
         <p class="mt-1 text-xs text-nbs-muted">On this page</p>
       </article>
-      <article class="rounded-xl border border-slate-200/70 bg-slate-50/60 p-4">
+      <article class="rounded-xl border border-nbs-border/70 bg-nbs-surface/60 p-4">
         <p class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-nbs-muted">
           <span class="size-1.5 rounded-full bg-nbs-info" aria-hidden="true"></span>
           Verified
@@ -127,7 +127,7 @@
       <app-icon name="plus" [size]="20" />
     </span>
     <div class="min-w-0">
-      <h2 class="text-base font-semibold text-slate-900">Create user</h2>
+      <h2 class="text-base font-semibold text-nbs-ink">Create user</h2>
       <p class="truncate text-sm text-nbs-muted">
         Add a new account with optional group assignments.
       </p>
@@ -151,7 +151,7 @@
     <app-user-avatar [name]="user.displayName" [seed]="user.id" [muted]="!user.isActive" size="md" />
     <div class="min-w-0">
       <div class="flex items-center gap-2">
-        <h2 class="truncate text-base font-semibold text-slate-900">
+        <h2 class="truncate text-base font-semibold text-nbs-ink">
           {{ user.displayName }}
         </h2>
         @if (isSelf(user)) {

@@ -19,14 +19,14 @@
       </span>
       } @else if (user.isStaff) {
       <span
-        class="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">
+        class="inline-flex items-center rounded-md border border-nbs-border bg-nbs-surface px-2 py-0.5 text-xs font-medium text-nbs-secondary">
         Staff
       </span>
       }
     </div>
 
     <section>
-      <h3 class="text-sm font-semibold text-slate-900">Profile</h3>
+      <h3 class="text-sm font-semibold text-nbs-ink">Profile</h3>
       <div class="mt-3 grid gap-3 sm:grid-cols-2">
         <app-text-input class="sm:col-span-2" label="Email" type="email" [required]="true" [error]="fieldError('email')"
           [ngModel]="email()" (ngModelChange)="email.set($event)" name="detailEmail" />
@@ -34,8 +34,8 @@
           (ngModelChange)="firstName.set($event)" name="detailFirstName" />
         <app-text-input label="Last name" [required]="true" [error]="fieldError('lastName')" [ngModel]="lastName()"
           (ngModelChange)="lastName.set($event)" name="detailLastName" />
-        <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 sm:col-span-2">
-          <input type="checkbox" class="size-4 rounded border-slate-300 text-nbs-primary focus:ring-nbs-primary/30"
+        <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-nbs-secondary sm:col-span-2">
+          <input type="checkbox" class="size-4 rounded border-nbs-border text-nbs-primary focus:ring-nbs-primary/30"
             [checked]="isVerified()" (change)="isVerified.set($any($event.target).checked)" />
           Verified email
         </label>
@@ -44,7 +44,7 @@
 
     <section>
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-sm font-semibold text-slate-900">Groups</h3>
+        <h3 class="text-sm font-semibold text-nbs-ink">Groups</h3>
         @if (groupsDirty()) {
         <span class="text-xs font-medium text-nbs-highlight">Unsaved</span>
         }
@@ -55,11 +55,11 @@
           [class.cursor-pointer]="!isBaselineGroup(group.name)" [class.cursor-not-allowed]="isBaselineGroup(group.name)"
           [class.border-nbs-primary]="isGroupSelected(group.name)"
           [class.bg-nbs-primary-soft]="isGroupSelected(group.name)" [class.text-nbs-ink]="isGroupSelected(group.name)"
-          [class.border-slate-200]="!isGroupSelected(group.name)" [class.text-slate-700]="!isGroupSelected(group.name)"
+          [class.border-nbs-border]="!isGroupSelected(group.name)" [class.text-nbs-secondary]="!isGroupSelected(group.name)"
           [class.hover:border-nbs-primary]="
                 !isGroupSelected(group.name) && !isBaselineGroup(group.name)
               ">
-          <input type="checkbox" class="size-4 rounded border-slate-300 text-nbs-primary focus:ring-nbs-primary/30"
+          <input type="checkbox" class="size-4 rounded border-nbs-border text-nbs-primary focus:ring-nbs-primary/30"
             [checked]="
                   isGroupSelected(group.name) || isBaselineGroup(group.name)
                 " [disabled]="isBaselineGroup(group.name)"
@@ -67,7 +67,7 @@
           <span class="flex-1">{{ formatGroupLabel(group.name) }}</span>
           @if (isBaselineGroup(group.name)) {
           <span
-            class="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-nbs-muted">
+            class="rounded-md border border-nbs-border bg-nbs-surface px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-nbs-muted">
             Required
           </span>
           }
@@ -83,7 +83,7 @@
     </section>
 
     <section>
-      <h3 class="text-sm font-semibold text-slate-900">Account status</h3>
+      <h3 class="text-sm font-semibold text-nbs-ink">Account status</h3>
       <p class="mt-1 text-xs text-nbs-muted">
         Created {{ user.createdAt | date: 'medium' }}
         @if (user.updatedAt) {
@@ -141,7 +141,7 @@
 
     <section>
       <button type="button"
-        class="inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded text-sm font-semibold text-slate-900 transition-colors hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+        class="inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded text-sm font-semibold text-nbs-ink transition-colors hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
         [attr.aria-expanded]="showPermissions()" (click)="togglePermissions()">
         <span class="inline-flex items-center gap-2">
           Permissions
@@ -164,9 +164,9 @@
       } @else if (user.permissions.length === 0) {
       <p class="mt-3 text-xs text-nbs-muted">No permissions assigned.</p>
       } @else {
-      <ul class="mt-3 max-h-48 space-y-1 overflow-y-auto rounded-md border border-slate-200 bg-nbs-surface p-3">
+      <ul class="mt-3 max-h-48 space-y-1 overflow-y-auto rounded-md border border-nbs-border bg-nbs-surface p-3">
         @for (permission of user.permissions; track permission) {
-        <li class="font-mono text-xs text-slate-700">
+        <li class="font-mono text-xs text-nbs-secondary">
           {{ permission }}
         </li>
         }

@@ -1,0 +1,282 @@
+import { Dataset } from '@app/features/discovery';
+
+export interface TispCensusRow {
+  data_value: number | null;
+  area_name: string;
+  area_code: string;
+  area_level: string;
+  area_tag: number;
+  time_name: string;
+  parent_code: string | null;
+  indicator_name: string;
+}
+
+export interface TispDatavalueRow {
+  data_value?: number | null;
+  datavalue?: number | null;
+  area_code?: string | null;
+  area_level?: string | null;
+  area_name: string;
+  time_name: string;
+  indicator_name: string;
+  subgroupkey?: number | null;
+  subgroup_name?: string | null;
+  subgroup_code?: string | null;
+  source_name?: string | null;
+}
+
+export interface TispFilterPaneRow {
+  indicatorkey: number;
+  timeperiodkey: number;
+  timeperiod_name: string;
+  sectorkey: number;
+  sector_name: string;
+  sector_short_name?: string;
+  subsectorkey: number;
+  subsector_name: string;
+  indicator_name: string;
+  indicator_metadata?: string | null;
+  tag?: number | null;
+}
+
+export interface TispSubgroup {
+  subgroupkey: number;
+  subgroupName: string;
+}
+
+export function cleanTitle(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+export function formatValue(value: number | null): string {
+  if (value === null || Number.isNaN(value)) {
+    return 'no value';
+  }
+  return new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+export function slug(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 90);
+}
+
+export function tokenize(query: string): string[] {
+  return query
+    .split(/[\s,.;:!?()[\]'"-]+/)
+    .map((token) => token.trim().toLowerCase())
+    .filter((token) => token.length >= 3);
+}
+
+export function extractYears(query: string): number[] {
+  const matches = query.match(/\b(?:19|20)\d{2}\b/g) ?? [];
+  return matches.map((match) => Number(match));
+}
+
+export function inferTopic(text: string): { slug: string; name: string } {
+  const normalized = text.toLowerCase();
+  if (/(population|census|demograph|household)/.test(normalized)) {
+    return { slug: 'population', name: 'Population' };
+  }
+  if (/(gdp|econom|inflation|price|cpi|trade|labour|labor)/.test(normalized)) {
+    return { slug: 'economy', name: 'Economy & labour' };
+  }
+  if (/(agriculture|crop|maize|rice|livestock|food)/.test(normalized)) {
+    return { slug: 'agriculture', name: 'Agriculture' };
+  }
+  if (/(health|hospital|clinic|dispensar)/.test(normalized)) {
+    return { slug: 'health', name: 'Health' };
+  }
+  if (/(education|school|student|teacher)/.test(normalized)) {
+    return { slug: 'education', name: 'Education' };
+  }
+  return { slug: 'official-statistics', name: 'Official statistics' };
+}
+
+export function toFrequency(timeperiodName: string): Dataset['frequency'] {
+  const normalized = timeperiodName.toLowerCase();
+  if (normalized.includes('month')) {
+    return 'Monthly';
+  }
+  if (normalized.includes('quarter')) {
+    return 'Quarterly';
+  }
+  return 'Annual';
+}
+
+export function dedupeDatasets(datasets: Dataset[]): Dataset[] {
+  return [
+    ...new Map(datasets.map((dataset) => [dataset.id, dataset])).values(),
+  ];
+}
+
+export function summarizeDatavalues(values: TispDatavalueRow[]): string {
+  const facts = values
+    .map((value) => {
+      const numericValue = value.data_value ?? value.datavalue ?? null;
+      if (numericValue === null || Number.isNaN(numericValue)) {
+        return null;
+      }
+      const subgroup = value.subgroup_name
+        ? ` for ${cleanTitle(value.subgroup_name)}`
+        : '';
+      return `${cleanTitle(value.indicator_name)}${subgroup} in ${cleanTitle(value.area_name)} was ${formatValue(numericValue)} in ${value.time_name}`;
+    })
+    .filter((fact): fact is string => fact !== null)
+    .slice(0, 3);
+
+  if (facts.length === 0) {
+    return '';
+  }
+  return `${facts.join('; ')}.`;
+}
+
+export function filterDatavaluesForQuery(
+  values: TispDatavalueRow[],
+  query: string,
+): TispDatavalueRow[] {
+  const normalizedQuery = query.toLowerCase();
+  const knownAreas = [
+    'tanzania',
+    'mainland',
+    'zanzibar',
+    'arusha',
+    'dar es salaam',
+    'dodoma',
+    'mwanza',
+    'mbeya',
+    'morogoro',
+    'tanga',
+    'tanga mjini',
+    'tanga city',
+    'tanga cc',
+    'tanga city council',
+    'simiyu',
+    'mara',
+    'kigoma',
+    'kilimanjaro',
+    'tabora',
+    'iringa',
+    'mtwara',
+    'lindi',
+    'pwani',
+    'geita',
+    'katavi',
+    'rukwa',
+    'singida',
+    'shinyanga',
+    'kagera',
+    'njombe',
+  ];
+  let requestedAreas = knownAreas.filter((area) =>
+    normalizedQuery.includes(area),
+  );
+  if (
+    requestedAreas.some((area) =>
+      ['tanga cc', 'tanga city council', 'tanga mjini', 'tanga city'].includes(
+        area,
+      ),
+    )
+  ) {
+    requestedAreas = requestedAreas.filter((area) => area !== 'tanga');
+  }
+  if (requestedAreas.length === 0) {
+    return values;
+  }
+
+  const matchingRows = values.filter((value) => {
+    const areaName = value.area_name.toLowerCase();
+    const areaCode = value.area_code?.toLowerCase() ?? '';
+    return requestedAreas.some((area) => {
+      if (
+        area === 'tanga mjini' ||
+        area === 'tanga city' ||
+        area === 'tanga cc' ||
+        area === 'tanga city council'
+      ) {
+        return [
+          'tanga mjini',
+          'tanga city',
+          'tanga municipal',
+          'tanga cc',
+          'tanga city council',
+        ].includes(areaName);
+      }
+      return areaName === area || areaCode === area;
+    });
+  });
+
+  return matchingRows;
+}
+
+export function prioritizeDatavalues(
+  values: TispDatavalueRow[],
+): TispDatavalueRow[] {
+  const areaPriority = (value: TispDatavalueRow): number => {
+    const areaCode = value.area_code?.toUpperCase();
+    const areaName = value.area_name.toLowerCase();
+    if (areaCode === 'TZ' || areaName === 'tanzania') {
+      return 0;
+    }
+    if (areaCode === 'TZMAIN' || areaName === 'mainland') {
+      return 1;
+    }
+    if (areaCode === 'TZ002' || areaName === 'zanzibar') {
+      return 2;
+    }
+    if (value.area_level === 'LVL1') {
+      return 3;
+    }
+    if (value.area_level === 'LVL2') {
+      return 4;
+    }
+    return 5;
+  };
+
+  return [...values].sort((a, b) => {
+    const priorityDiff = areaPriority(a) - areaPriority(b);
+    if (priorityDiff !== 0) {
+      return priorityDiff;
+    }
+    return a.area_name.localeCompare(b.area_name);
+  });
+}
+
+export function mapCensusRow(
+  row: TispCensusRow,
+  sourceBaseUrl: string,
+): Dataset {
+  const indicator = cleanTitle(row.indicator_name);
+  const area = cleanTitle(row.area_name);
+  const value = formatValue(row.data_value);
+  const topic = inferTopic(row.indicator_name);
+
+  return {
+    id: `external-tisp-census-${slug(`${indicator}-${row.area_code}-${row.time_name}`)}`,
+    title: `${indicator} in ${area} (${row.time_name})`,
+    description: `TISP census data reports ${value} for ${area} in ${row.time_name}. Area level: ${row.area_level}.`,
+    topicSlug: topic.slug,
+    topicName: topic.name,
+    format: 'JSON',
+    frequency: 'Annual',
+    region: row.area_level === 'LVL1' ? 'National' : area,
+    keywords: [
+      'TISP',
+      'census',
+      'population',
+      row.indicator_name,
+      row.area_name,
+      row.time_name,
+    ],
+    publisher: 'National Bureau of Statistics',
+    updatedAt: '2026-07-02',
+    recordCount: 1,
+    license: 'Official NBS public data',
+    sourceUrl: `${sourceBaseUrl}/census/dmdata/`,
+    dataSummary: `${indicator} in ${area} was ${value} in ${row.time_name}.`,
+  };
+}

@@ -24,6 +24,8 @@ import {
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminTaxonomyStore } from '@app/features/admin/services/admin-taxonomy.store';
 import { AdminWorkspaceFacade } from '@app/features/admin/services/admin-workspace.facade';
+import { AdminBulkJobService } from '@app/features/admin/services/admin-bulk-job.service';
+import { AdminQueueStore } from '@app/features/admin/services/admin-queue.store';
 import {
   AdminSection,
   parseAdminSection,
@@ -61,7 +63,12 @@ const VALID_STATUSES = new Set<DatasetWorkflowStatus>([
 
 const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { key: 'publishing', label: 'Publishing', icon: 'layers' },
-  { key: 'taxonomy', label: 'Topics & tags', icon: 'tag', requiresReview: true },
+  {
+    key: 'taxonomy',
+    label: 'Topics & tags',
+    icon: 'tag',
+    requiresReview: true,
+  },
   { key: 'activity', label: 'Activity', icon: 'bar-chart' },
 ];
 
@@ -83,7 +90,12 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   ],
   templateUrl: './admin-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [AdminWorkspaceFacade, AdminTaxonomyStore],
+  providers: [
+    AdminWorkspaceFacade,
+    AdminBulkJobService,
+    AdminQueueStore,
+    AdminTaxonomyStore,
+  ],
 })
 export class AdminPageComponent {
   protected readonly facade = inject(AdminWorkspaceFacade);

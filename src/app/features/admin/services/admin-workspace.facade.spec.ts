@@ -9,6 +9,8 @@ import {
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminDatasetWorkflowService } from '@app/features/admin/services/admin-dataset-workflow.service';
 import { AdminWorkspaceFacade } from '@app/features/admin/services/admin-workspace.facade';
+import { AdminBulkJobService } from '@app/features/admin/services/admin-bulk-job.service';
+import { AdminQueueStore } from '@app/features/admin/services/admin-queue.store';
 import { DatasetService } from '@app/features/discovery/services/dataset.service';
 import { of, throwError } from 'rxjs';
 
@@ -64,6 +66,7 @@ describe('AdminWorkspaceFacade', () => {
   let toast: jasmine.SpyObj<ToastService>;
   let auth: {
     canSeeAllDatasets: jasmine.Spy;
+    canReviewDatasets: jasmine.Spy;
   };
 
   beforeEach(() => {
@@ -84,6 +87,9 @@ describe('AdminWorkspaceFacade', () => {
       canSeeAllDatasets: jasmine
         .createSpy('canSeeAllDatasets')
         .and.returnValue(true),
+      canReviewDatasets: jasmine
+        .createSpy('canReviewDatasets')
+        .and.returnValue(false),
     };
 
     workflow.listAdminQueue.and.returnValue(of(queueResponse));
@@ -99,6 +105,8 @@ describe('AdminWorkspaceFacade', () => {
     TestBed.configureTestingModule({
       providers: [
         AdminWorkspaceFacade,
+        AdminBulkJobService,
+        AdminQueueStore,
         provideRouter([]),
         { provide: AdminDatasetWorkflowService, useValue: workflow },
         { provide: DatasetService, useValue: datasetService },
@@ -183,6 +191,8 @@ describe('AdminWorkspaceFacade', () => {
     TestBed.configureTestingModule({
       providers: [
         AdminWorkspaceFacade,
+        AdminBulkJobService,
+        AdminQueueStore,
         provideRouter([]),
         { provide: AdminDatasetWorkflowService, useValue: workflow },
         { provide: DatasetService, useValue: datasetService },

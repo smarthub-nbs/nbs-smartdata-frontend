@@ -23,7 +23,11 @@ describe('errorInterceptor', () => {
     auth = jasmine.createSpyObj('AuthService', [
       'refreshAccessToken',
       'signOut',
+      'getAccessToken',
+      'isAuthenticated',
     ]);
+    auth.getAccessToken.and.returnValue('access-token');
+    auth.isAuthenticated.and.returnValue(true);
 
     TestBed.configureTestingModule({
       providers: [
@@ -60,6 +64,21 @@ describe('errorInterceptor', () => {
     expect(auth.refreshAccessToken).not.toHaveBeenCalled();
   });
 
+  it('leaves anonymous visitors on the current page when refresh has no session', () => {
+    auth.getAccessToken.and.returnValue(null);
+    auth.isAuthenticated.and.returnValue(false);
+
+    http.get('/api/v1/auth/refresh/').subscribe({
+      error: () => undefined,
+    });
+
+    const request = httpMock.expectOne('/api/v1/auth/refresh/');
+    request.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    expect(auth.signOut).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
   it('signs out when an auth endpoint returns 401', () => {
     http.get('/api/v1/auth/refresh/').subscribe({
       error: () => undefined,
@@ -73,6 +92,22 @@ describe('errorInterceptor', () => {
       queryParams: { returnUrl: router.url },
     });
     expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('stays on the page when an anonymous request is unauthorized', () => {
+    auth.getAccessToken.and.returnValue(null);
+    auth.isAuthenticated.and.returnValue(false);
+    auth.refreshAccessToken.and.returnValue(of(null));
+
+    http.get('/api/v1/dataset/').subscribe({
+      error: () => undefined,
+    });
+
+    const first = httpMock.expectOne('/api/v1/dataset/');
+    first.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    expect(auth.signOut).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('retries the request after a successful token refresh', () => {

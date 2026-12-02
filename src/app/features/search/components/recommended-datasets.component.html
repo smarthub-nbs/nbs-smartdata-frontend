@@ -1,9 +1,9 @@
 <section class="nbs-panel-muted">
-  <h2 class="text-sm font-semibold text-slate-900">{{ title() }}</h2>
+  <h2 class="text-sm font-semibold text-nbs-ink">{{ title() }}</h2>
   <p class="mt-1 text-xs text-nbs-muted">{{ subtitle() }}</p>
 
   @if (resolvedDatasets().length === 0) {
-    <p class="mt-4 text-sm text-slate-500">No recommendations available.</p>
+    <p class="mt-4 text-sm text-nbs-muted">No recommendations available.</p>
   } @else {
     <ul class="mt-4 space-y-2">
       @for (dataset of resolvedDatasets(); track dataset.id) {
@@ -14,7 +14,7 @@
           >
             <span>
               <span
-                class="line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-nbs-primary"
+                class="line-clamp-2 text-sm font-medium text-nbs-ink group-hover:text-nbs-primary"
               >
                 {{ dataset.title }}
               </span>

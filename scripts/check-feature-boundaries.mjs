@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-/**
- * Architecture guardrails (Phase 0):
- * - No cross-feature imports from another feature's data/ folder.
- * - mock-* modules may only be imported from the owning feature's data/ or adapters/.
- */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

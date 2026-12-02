@@ -80,7 +80,6 @@ export class SessionIdleService {
     this.destroyRef.onDestroy(() => this.stopMonitoring());
   }
 
-  /** Dismiss the warning and restart the idle countdown. */
   continueSession(): void {
     this.scheduleIdleTimeout();
   }

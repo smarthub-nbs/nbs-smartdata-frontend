@@ -8,14 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import {
-  Observable,
-  catchError,
-  map,
-  of,
-  switchMap,
-  tap,
-} from 'rxjs';
+import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
 import { UserProfile, UserRole } from '@app/core/models/user.model';
 import { ApiService } from '@app/core/services/api.service';
@@ -77,9 +70,9 @@ interface CurrentUserResponse {
   roles: string[];
 }
 
-const ACCESS_TOKEN_KEY = 'nbs_access_token';
-const REFRESH_TOKEN_KEY = 'nbs_refresh_token';
 const USER_KEY = 'nbs_user';
+const LEGACY_ACCESS_TOKEN_KEY = 'nbs_access_token';
+const LEGACY_REFRESH_TOKEN_KEY = 'nbs_refresh_token';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -90,14 +83,13 @@ export class AuthService {
   private readonly csrf = inject(CsrfService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly currentUser = signal<UserProfile | null>(this.readUser());
-  private readonly accessToken = signal<string | null>(
-    localStorage.getItem(ACCESS_TOKEN_KEY),
-  );
+  private readonly accessToken = signal<string | null>(null);
+  private readonly sessionActive = signal(false);
   private refreshInFlight: Observable<string | null> | null = null;
 
   readonly user = this.currentUser.asReadonly();
   readonly isAuthenticated = computed(
-    () => this.currentUser() !== null && this.accessToken() !== null,
+    () => this.sessionActive() && this.currentUser() !== null,
   );
   readonly isAdmin = computed(
     () =>
@@ -215,24 +207,15 @@ export class AuthService {
   }
 
   signOut(options?: SignOutOptions): void {
-    const access = this.accessToken();
-    if (access || localStorage.getItem(REFRESH_TOKEN_KEY)) {
-      this.withCsrf((headers) =>
-        this.http.post(
-          `${environment.apiBaseUrl}/v1/auth/logout/`,
-          {},
-          {
-            headers: {
-              ...headers,
-              ...(access ? { Authorization: `Bearer ${access}` } : {}),
-            },
-            withCredentials: true,
-          },
-        ),
-      )
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({ error: () => undefined });
-    }
+    this.withCsrf((headers) =>
+      this.http.post(
+        `${environment.apiBaseUrl}/v1/auth/logout/`,
+        {},
+        { headers, withCredentials: true },
+      ),
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => undefined });
     this.clearSession();
     this.toast.dismissAll();
     if (options?.reason === 'idle') {
@@ -258,7 +241,7 @@ export class AuthService {
     ).pipe(
       map((response) => {
         this.accessToken.set(response.data.access);
-        localStorage.setItem(ACCESS_TOKEN_KEY, response.data.access);
+        this.sessionActive.set(true);
         return response.data.access;
       }),
       catchError(() => {
@@ -278,17 +261,16 @@ export class AuthService {
   }
 
   loadCurrentUser(): Observable<UserProfile | null> {
-    if (!this.accessToken()) {
-      this.clearSession();
-      return of(null);
-    }
     return this.fetchCurrentUser().pipe(
+      tap(() => this.sessionActive.set(true)),
       catchError((error: unknown) => {
-        if (this.isAuthFailure(error)) {
-          this.clearSession();
-          return of(null);
+        if (!this.isAuthFailure(error)) {
+          return of(this.currentUser());
         }
-        return of(this.currentUser());
+        return this.refreshAccessToken().pipe(
+          switchMap((token) => (token ? this.fetchCurrentUser() : of(null))),
+          catchError(() => of(null)),
+        );
       }),
     );
   }
@@ -447,7 +429,10 @@ export class AuthService {
       )
       .pipe(
         map((response) => this.toUserProfile(response.data)),
-        tap((user) => this.saveUser(user)),
+        tap((user) => {
+          this.saveUser(user);
+          this.sessionActive.set(true);
+        }),
       );
   }
 
@@ -461,9 +446,10 @@ export class AuthService {
   private clearSession(): void {
     this.currentUser.set(null);
     this.accessToken.set(null);
+    this.sessionActive.set(false);
     this.csrf.clearToken();
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
+    localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   }
 
@@ -480,12 +466,9 @@ export class AuthService {
 
   private saveTokens(tokens: LoginResponse): void {
     this.accessToken.set(tokens.access);
-    localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access);
-    if (tokens.refresh) {
-      localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh);
-    } else {
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
-    }
+    this.sessionActive.set(true);
+    localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
+    localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY);
   }
 
   private withCsrf<T>(

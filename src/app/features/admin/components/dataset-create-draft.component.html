@@ -5,7 +5,7 @@
   <span class="flex items-start gap-2.5">
     <app-icon name="plus" [size]="16" class="mt-0.5 text-nbs-primary" />
     <span>
-      <span class="block text-sm font-semibold text-slate-900">Create draft</span>
+      <span class="block text-sm font-semibold text-nbs-ink">Create draft</span>
       <span class="mt-0.5 block text-xs text-nbs-muted">
         Start a new dataset when you are ready to publish something new.
       </span>
@@ -29,14 +29,14 @@
     <div class="flex items-start gap-2.5">
       <app-icon name="plus" [size]="18" class="mt-0.5 text-nbs-primary" />
       <div>
-        <h3 class="text-sm font-semibold text-slate-900">New draft</h3>
+        <h3 class="text-sm font-semibold text-nbs-ink">New draft</h3>
         <p class="mt-0.5 text-xs text-nbs-muted">
           Fill in the details below to start a new dataset.
         </p>
       </div>
     </div>
     <button type="button"
-      class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-white hover:text-slate-700"
+      class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-nbs-muted transition-colors hover:bg-white hover:text-nbs-secondary"
       aria-label="Close new draft form" (click)="close()">
       <app-icon name="x" [size]="18" />
     </button>
@@ -60,10 +60,10 @@
     <app-text-input formControlName="title" label="Title" [required]="true" [error]="controlError('title')" />
     @if (canCreateTags()) {
     <label class="block">
-      <span class="mb-1 block text-xs font-medium text-slate-600">Tag</span>
+      <span class="mb-1 block text-xs font-medium text-nbs-muted">Tag</span>
       <input type="text" formControlName="tagName" placeholder="e.g. Population" list="draft-tag-options"
         [attr.aria-invalid]="controlError('tagName') || null"
-        class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30" />
+        class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm text-nbs-ink placeholder:text-nbs-muted focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30" />
       <datalist id="draft-tag-options">
         @for (tag of tags(); track tag.id) {
         <option [value]="tag.name"></option>
@@ -92,12 +92,12 @@
     <div class="md:col-span-2">
       <app-form-field label="Description" [required]="true">
         <textarea formControlName="description" rows="3" aria-label="Description"
-          class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"></textarea>
+          class="w-full rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-ink focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"></textarea>
       </app-form-field>
     </div>
     <div class="md:col-span-2">
       <label class="block">
-        <span class="mb-1 block text-xs font-medium text-slate-600">
+        <span class="mb-1 block text-xs font-medium text-nbs-muted">
           Data file (optional on create)
         </span>
         <input type="file" accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip" class="block w-full text-sm"

@@ -17,7 +17,6 @@ import {
 
 let registered = false;
 
-/** Registers Chart.js components once when explore charts first render. */
 export function ensureChartJsRegistered(): void {
   if (registered) {
     return;

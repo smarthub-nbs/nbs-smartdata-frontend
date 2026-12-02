@@ -227,7 +227,6 @@ export class DatasetService {
     return this.datasets();
   }
 
-  /** Stable slice for demos, seeds, and previews without exposing mutable state. */
   getSnapshot(limit?: number): Dataset[] {
     const all = this.datasets();
     if (limit === undefined) {

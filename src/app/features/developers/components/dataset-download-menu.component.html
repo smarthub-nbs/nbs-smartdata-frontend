@@ -8,10 +8,10 @@
 </button>
 
 @if (open()) {
-<div class="absolute right-0 z-30 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-2 shadow-lg" role="menu"
+<div class="absolute right-0 z-30 mt-2 w-72 rounded-lg border border-nbs-border bg-white p-2 shadow-lg" role="menu"
   aria-label="Download and export formats">
   @if (!hasDownloads()) {
-  <p class="px-3 py-2 text-sm text-slate-600">
+  <p class="px-3 py-2 text-sm text-nbs-muted">
     No downloadable file is attached to this dataset yet.
   </p>
   }
@@ -20,8 +20,8 @@
   <button type="button" role="menuitem"
     class="flex w-full cursor-pointer flex-col rounded-md px-3 py-2 text-left transition-colors duration-200 hover:bg-nbs-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
     [disabled]="exporting()" (click)="downloadPrimaryFile()">
-    <span class="text-sm font-medium text-slate-900">Primary file</span>
-    <span class="mt-0.5 text-xs text-slate-600">
+    <span class="text-sm font-medium text-nbs-ink">Primary file</span>
+    <span class="mt-0.5 text-xs text-nbs-muted">
       Download {{ dataset().format }} file
     </span>
   </button>
@@ -31,19 +31,19 @@
   <button type="button" role="menuitem"
     class="flex w-full cursor-pointer flex-col rounded-md px-3 py-2 text-left transition-colors duration-200 hover:bg-nbs-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
     [disabled]="exporting() || !isFormatAvailable(format.id)" (click)="download(format.id)">
-    <span class="text-sm font-medium text-slate-900">{{
+    <span class="text-sm font-medium text-nbs-ink">{{
       format.label
       }}</span>
-    <span class="mt-0.5 text-xs text-slate-600">{{
+    <span class="mt-0.5 text-xs text-nbs-muted">{{
       formatDescription(format.id)
       }}</span>
   </button>
   }
 
   @if (exporting() || errorMessage() || successMessage()) {
-  <div class="mt-1 border-t border-slate-100 px-3 pt-2">
+  <div class="mt-1 border-t border-nbs-border px-3 pt-2">
     @if (exporting()) {
-    <p class="text-xs text-slate-600">Preparing download…</p>
+    <p class="text-xs text-nbs-muted">Preparing download…</p>
     }
     @if (errorMessage()) {
     <p class="text-xs text-nbs-danger" role="alert">

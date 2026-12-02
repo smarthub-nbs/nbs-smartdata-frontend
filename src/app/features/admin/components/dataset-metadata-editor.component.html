@@ -7,12 +7,12 @@
   <div class="space-y-4 transition-opacity duration-200 motion-reduce:transition-none" [class.opacity-50]="loading()"
     [attr.aria-busy]="loading() || null">
     @if (readOnly()) {
-    <div class="rounded-xl bg-slate-50/70 p-5">
-      <div class="border-b border-slate-200/60 pb-5">
+    <div class="rounded-xl bg-nbs-surface/70 p-5">
+      <div class="border-b border-nbs-border/60 pb-5">
         <p class="text-[11px] font-medium uppercase tracking-wider text-nbs-muted">
           Description
         </p>
-        <p class="mt-1.5 max-w-prose whitespace-pre-line text-sm leading-relaxed text-slate-700">
+        <p class="mt-1.5 max-w-prose whitespace-pre-line text-sm leading-relaxed text-nbs-secondary">
           {{ form.value.description || '—' }}
         </p>
       </div>
@@ -23,7 +23,7 @@
           <dt class="text-[11px] font-medium uppercase tracking-wider text-nbs-muted">
             {{ field.label }}
           </dt>
-          <dd class="mt-0.5 text-sm font-medium text-slate-900">
+          <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
             {{ field.value || '—' }}
           </dd>
         </div>
@@ -40,7 +40,7 @@
         <div class="md:col-span-2">
           <app-form-field label="Description" [required]="true" [error]="controlError('description')">
             <textarea id="metadata-description" formControlName="description" rows="4" aria-label="Description"
-              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"></textarea>
+              class="w-full rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-ink focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"></textarea>
           </app-form-field>
         </div>
 
@@ -52,10 +52,10 @@
 
       <dl class="flex items-baseline gap-2 text-sm">
         <dt class="text-xs text-nbs-muted">Publisher</dt>
-        <dd class="font-medium text-slate-900">{{ publisher() || 'NBS' }}</dd>
+        <dd class="font-medium text-nbs-ink">{{ publisher() || 'NBS' }}</dd>
       </dl>
 
-      <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+      <div class="flex flex-wrap items-center gap-2 border-t border-nbs-border pt-3">
         <app-button type="submit" variant="primary" size="sm" [loading]="saving()" [disabled]="!form.dirty">
           Save metadata
         </app-button>

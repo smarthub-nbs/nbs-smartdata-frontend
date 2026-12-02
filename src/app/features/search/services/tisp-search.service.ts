@@ -12,49 +12,26 @@ import {
 } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import { Dataset } from '@app/features/discovery';
-
-interface TispCensusRow {
-  data_value: number | null;
-  area_name: string;
-  area_code: string;
-  area_level: string;
-  area_tag: number;
-  time_name: string;
-  parent_code: string | null;
-  indicator_name: string;
-}
+import {
+  TispCensusRow,
+  TispDatavalueRow,
+  TispFilterPaneRow,
+  TispSubgroup,
+  cleanTitle,
+  dedupeDatasets,
+  extractYears,
+  filterDatavaluesForQuery,
+  inferTopic,
+  mapCensusRow as toCensusDataset,
+  prioritizeDatavalues,
+  summarizeDatavalues,
+  toFrequency,
+  tokenize,
+} from '@app/features/search/services/tisp-dataset.mapper';
 
 interface TispPaginatedResponse<T> {
   results?: T[];
   data?: T[];
-}
-
-interface TispDatavalueRow {
-  data_value?: number | null;
-  datavalue?: number | null;
-  area_code?: string | null;
-  area_level?: string | null;
-  area_name: string;
-  time_name: string;
-  indicator_name: string;
-  subgroupkey?: number | null;
-  subgroup_name?: string | null;
-  subgroup_code?: string | null;
-  source_name?: string | null;
-}
-
-interface TispFilterPaneRow {
-  indicatorkey: number;
-  timeperiodkey: number;
-  timeperiod_name: string;
-  sectorkey: number;
-  sector_name: string;
-  sector_short_name?: string;
-  subsectorkey: number;
-  subsector_name: string;
-  indicator_name: string;
-  indicator_metadata?: string | null;
-  tag?: number | null;
 }
 
 interface TispSubgroupOption {
@@ -65,11 +42,6 @@ interface TispSubgroupOption {
 interface TispSubgroupResponse {
   filter_options?: Record<string, TispSubgroupOption[]>;
   sub_group_map?: Record<string, number>;
-}
-
-interface TispSubgroup {
-  subgroupkey: number;
-  subgroupName: string;
 }
 
 interface KnownTispDatavalueLookup {
@@ -124,10 +96,6 @@ export class TispSearchService {
       return of([]);
     }
 
-    // The cache is fast and preserves previously fetched TISP responses, but
-    // it is deliberately sparse. Fall back to the live TISP catalogue when a
-    // query has not been cached yet (or when the cache endpoint is unavailable)
-    // so search is not limited to the one seeded indicator.
     return this.searchBackendCache(query).pipe(
       switchMap((datasets) =>
         datasets.length ? of(datasets) : this.searchLiveTisp(normalized),
@@ -156,7 +124,7 @@ export class TispSearchService {
       indicators: this.searchIndicators(normalized),
     }).pipe(
       map(({ census, indicators }) =>
-        this.dedupe([...census, ...indicators]).slice(0, 30),
+        dedupeDatasets([...census, ...indicators]).slice(0, 30),
       ),
       catchError(() => of([])),
     );
@@ -186,8 +154,8 @@ export class TispSearchService {
   }
 
   private searchCensus(query: string): Observable<Dataset[]> {
-    const tokens = this.tokenize(query);
-    const years = this.extractYears(query);
+    const tokens = tokenize(query);
+    const years = extractYears(query);
 
     return this.getCensusRows().pipe(
       map((rows) =>
@@ -200,7 +168,7 @@ export class TispSearchService {
   }
 
   private searchIndicators(query: string): Observable<Dataset[]> {
-    const tokens = this.tokenize(query);
+    const tokens = tokenize(query);
 
     return this.getFilterRows().pipe(
       map((rows) =>
@@ -227,7 +195,7 @@ export class TispSearchService {
                   selectedSubgroups.map((subgroup) =>
                     this.getDatavalues(row, subgroup).pipe(
                       map((values) => ({
-                        values: this.filterDatavaluesForQuery(values, query),
+                        values: filterDatavaluesForQuery(values, query),
                         subgroup,
                       })),
                       filter(({ values }) => values.length > 0),
@@ -262,10 +230,7 @@ export class TispSearchService {
       .pipe(
         map((values) =>
           Array.isArray(values)
-            ? this.prioritizeDatavalues(values as TispDatavalueRow[]).slice(
-                0,
-                12,
-              )
+            ? prioritizeDatavalues(values as TispDatavalueRow[]).slice(0, 12)
             : [],
         ),
         catchError(() => of([])),
@@ -514,35 +479,7 @@ export class TispSearchService {
   }
 
   private mapCensusRow(row: TispCensusRow): Dataset {
-    const indicator = this.cleanTitle(row.indicator_name);
-    const area = this.cleanTitle(row.area_name);
-    const value = this.formatValue(row.data_value);
-    const topic = this.inferTopic(row.indicator_name);
-
-    return {
-      id: `external-tisp-census-${this.slug(`${indicator}-${row.area_code}-${row.time_name}`)}`,
-      title: `${indicator} in ${area} (${row.time_name})`,
-      description: `TISP census data reports ${value} for ${area} in ${row.time_name}. Area level: ${row.area_level}.`,
-      topicSlug: topic.slug,
-      topicName: topic.name,
-      format: 'JSON',
-      frequency: 'Annual',
-      region: row.area_level === 'LVL1' ? 'National' : area,
-      keywords: [
-        'TISP',
-        'census',
-        'population',
-        row.indicator_name,
-        row.area_name,
-        row.time_name,
-      ],
-      publisher: 'National Bureau of Statistics',
-      updatedAt: '2026-07-02',
-      recordCount: 1,
-      license: 'Official NBS public data',
-      sourceUrl: `${this.sourceBaseUrl}/census/dmdata/`,
-      dataSummary: `${indicator} in ${area} was ${value} in ${row.time_name}.`,
-    };
+    return toCensusDataset(row, this.sourceBaseUrl);
   }
 
   private mapFilterRow(
@@ -550,9 +487,9 @@ export class TispSearchService {
     subgroup: TispSubgroup | null,
     values: TispDatavalueRow[],
   ): Dataset {
-    const indicator = this.cleanTitle(row.indicator_name);
-    const subgroupName = subgroup ? this.cleanTitle(subgroup.subgroupName) : '';
-    const topic = this.inferTopic(
+    const indicator = cleanTitle(row.indicator_name);
+    const subgroupName = subgroup ? cleanTitle(subgroup.subgroupName) : '';
+    const topic = inferTopic(
       `${row.sector_name} ${row.subsector_name} ${row.indicator_name}`,
     );
     const sourceUrl = new URL(`${this.sourceBaseUrl}/datavalue`);
@@ -563,7 +500,7 @@ export class TispSearchService {
       sourceUrl.searchParams.set('subgroupkey', String(subgroup.subgroupkey));
     }
 
-    const dataSummary = this.summarizeDatavalues(values);
+    const dataSummary = summarizeDatavalues(values);
 
     return {
       id: `external-tisp-indicator-${row.indicatorkey}-${row.timeperiodkey}-${subgroup?.subgroupkey ?? 'all'}`,
@@ -574,7 +511,7 @@ export class TispSearchService {
       topicSlug: topic.slug,
       topicName: topic.name,
       format: 'JSON',
-      frequency: this.toFrequency(row.timeperiod_name),
+      frequency: toFrequency(row.timeperiod_name),
       region: row.tag === 2 ? 'Zanzibar' : 'National',
       keywords: [
         'TISP',
@@ -594,211 +531,5 @@ export class TispSearchService {
       sourceUrl: sourceUrl.toString(),
       dataSummary,
     };
-  }
-
-  private summarizeDatavalues(values: TispDatavalueRow[]): string {
-    const facts = values
-      .map((value) => {
-        const numericValue = value.data_value ?? value.datavalue ?? null;
-        if (numericValue === null || Number.isNaN(numericValue)) {
-          return null;
-        }
-        const subgroup = value.subgroup_name
-          ? ` for ${this.cleanTitle(value.subgroup_name)}`
-          : '';
-        return `${this.cleanTitle(value.indicator_name)}${subgroup} in ${this.cleanTitle(value.area_name)} was ${this.formatValue(numericValue)} in ${value.time_name}`;
-      })
-      .filter((fact): fact is string => fact !== null)
-      .slice(0, 3);
-
-    if (facts.length === 0) {
-      return '';
-    }
-    return `${facts.join('; ')}.`;
-  }
-
-  private filterDatavaluesForQuery(
-    values: TispDatavalueRow[],
-    query: string,
-  ): TispDatavalueRow[] {
-    const normalizedQuery = query.toLowerCase();
-    const knownAreas = [
-      'tanzania',
-      'mainland',
-      'zanzibar',
-      'arusha',
-      'dar es salaam',
-      'dodoma',
-      'mwanza',
-      'mbeya',
-      'morogoro',
-      'tanga',
-      'tanga mjini',
-      'tanga city',
-      'tanga cc',
-      'tanga city council',
-      'simiyu',
-      'mara',
-      'kigoma',
-      'kilimanjaro',
-      'mara',
-      'tabora',
-      'iringa',
-      'mtwara',
-      'lindi',
-      'pwani',
-      'geita',
-      'katavi',
-      'rukwa',
-      'singida',
-      'shinyanga',
-      'kagera',
-      'njombe',
-    ];
-    let requestedAreas = knownAreas.filter((area) =>
-      normalizedQuery.includes(area),
-    );
-    if (
-      requestedAreas.some((area) =>
-        [
-          'tanga cc',
-          'tanga city council',
-          'tanga mjini',
-          'tanga city',
-        ].includes(area),
-      )
-    ) {
-      requestedAreas = requestedAreas.filter((area) => area !== 'tanga');
-    }
-    if (requestedAreas.length === 0) {
-      return values;
-    }
-
-    const matchingRows = values.filter((value) => {
-      const areaName = value.area_name.toLowerCase();
-      const areaCode = value.area_code?.toLowerCase() ?? '';
-      return requestedAreas.some((area) => {
-        if (
-          area === 'tanga mjini' ||
-          area === 'tanga city' ||
-          area === 'tanga cc' ||
-          area === 'tanga city council'
-        ) {
-          return [
-            'tanga mjini',
-            'tanga city',
-            'tanga municipal',
-            'tanga cc',
-            'tanga city council',
-          ].includes(areaName);
-        }
-        return areaName === area || areaCode === area;
-      });
-    });
-
-    return matchingRows;
-  }
-
-  private prioritizeDatavalues(values: TispDatavalueRow[]): TispDatavalueRow[] {
-    const areaPriority = (value: TispDatavalueRow): number => {
-      const areaCode = value.area_code?.toUpperCase();
-      const areaName = value.area_name.toLowerCase();
-      if (areaCode === 'TZ' || areaName === 'tanzania') {
-        return 0;
-      }
-      if (areaCode === 'TZMAIN' || areaName === 'mainland') {
-        return 1;
-      }
-      if (areaCode === 'TZ002' || areaName === 'zanzibar') {
-        return 2;
-      }
-      if (value.area_level === 'LVL1') {
-        return 3;
-      }
-      if (value.area_level === 'LVL2') {
-        return 4;
-      }
-      return 5;
-    };
-
-    return [...values].sort((a, b) => {
-      const priorityDiff = areaPriority(a) - areaPriority(b);
-      if (priorityDiff !== 0) {
-        return priorityDiff;
-      }
-      return a.area_name.localeCompare(b.area_name);
-    });
-  }
-
-  private inferTopic(text: string): { slug: string; name: string } {
-    const normalized = text.toLowerCase();
-    if (/(population|census|demograph|household)/.test(normalized)) {
-      return { slug: 'population', name: 'Population' };
-    }
-    if (
-      /(gdp|econom|inflation|price|cpi|trade|labour|labor)/.test(normalized)
-    ) {
-      return { slug: 'economy', name: 'Economy & labour' };
-    }
-    if (/(agriculture|crop|maize|rice|livestock|food)/.test(normalized)) {
-      return { slug: 'agriculture', name: 'Agriculture' };
-    }
-    if (/(health|hospital|clinic|dispensar)/.test(normalized)) {
-      return { slug: 'health', name: 'Health' };
-    }
-    if (/(education|school|student|teacher)/.test(normalized)) {
-      return { slug: 'education', name: 'Education' };
-    }
-    return { slug: 'official-statistics', name: 'Official statistics' };
-  }
-
-  private toFrequency(timeperiodName: string): Dataset['frequency'] {
-    const normalized = timeperiodName.toLowerCase();
-    if (normalized.includes('month')) {
-      return 'Monthly';
-    }
-    if (normalized.includes('quarter')) {
-      return 'Quarterly';
-    }
-    return 'Annual';
-  }
-
-  private tokenize(query: string): string[] {
-    return query
-      .split(/[\s,.;:!?()[\]'"-]+/)
-      .map((token) => token.trim().toLowerCase())
-      .filter((token) => token.length >= 3);
-  }
-
-  private extractYears(query: string): number[] {
-    const matches = query.match(/\b(?:19|20)\d{2}\b/g) ?? [];
-    return matches.map((match) => Number(match));
-  }
-
-  private cleanTitle(value: string): string {
-    return value.replace(/\s+/g, ' ').trim();
-  }
-
-  private formatValue(value: number | null): string {
-    if (value === null || Number.isNaN(value)) {
-      return 'no value';
-    }
-    return new Intl.NumberFormat('en-US', {
-      maximumFractionDigits: 2,
-    }).format(value);
-  }
-
-  private slug(value: string): string {
-    return value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 90);
-  }
-
-  private dedupe(datasets: Dataset[]): Dataset[] {
-    return [
-      ...new Map(datasets.map((dataset) => [dataset.id, dataset])).values(),
-    ];
   }
 }

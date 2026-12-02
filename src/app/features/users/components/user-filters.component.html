@@ -1,7 +1,7 @@
-<div class="border-y border-slate-200/80 py-4">
+<div class="border-y border-nbs-border/80 py-4">
   <div class="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,0.7fr))]">
     <div class="flex flex-col gap-1.5">
-      <label for="user-search" class="text-sm font-medium text-slate-700">
+      <label for="user-search" class="text-sm font-medium text-nbs-secondary">
         Search
       </label>
       <div class="relative">
@@ -9,7 +9,7 @@
           <app-icon name="search" [size]="16" />
         </span>
         <input id="user-search" type="search"
-          class="h-10 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-10 w-full rounded-md border border-nbs-border bg-white pl-9 pr-3 text-sm text-nbs-ink transition-colors placeholder:text-nbs-muted focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           placeholder="Email or name…" [value]="facade.searchTerm()" (input)="onSearchInput($event)" />
       </div>
     </div>

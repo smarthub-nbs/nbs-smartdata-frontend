@@ -67,7 +67,7 @@
 
   <section #overviewAnchor class="scroll-mt-24 space-y-4 border-b border-nbs-border pb-6">
     <div class="space-y-2">
-      <h3 class="text-2xl font-semibold tracking-tight text-slate-900">
+      <h3 class="text-2xl font-semibold tracking-tight text-nbs-ink">
         {{ record.title }}
       </h3>
       <div class="flex flex-wrap items-center gap-2">
@@ -141,41 +141,41 @@
       </p>
     </div>
 
-    @if (tagLinksError()) {
-    <app-alert variant="error">{{ tagLinksError() }}</app-alert>
-    } @else if (tagLinksLoading()) {
+    @if (datasetTags.error()) {
+    <app-alert variant="error">{{ datasetTags.error() }}</app-alert>
+    } @else if (datasetTags.loading()) {
     <p class="text-xs text-nbs-muted" aria-live="polite">Loading tags…</p>
-    } @else if (tagLinks().length > 0) {
+    } @else if (datasetTags.links().length > 0) {
     <ul class="flex flex-wrap gap-2" aria-label="Linked tags">
-      @for (link of tagLinks(); track link.linkId) {
+      @for (link of datasetTags.links(); track link.linkId) {
       <li>
-        @if (confirmingUnlinkId() === link.linkId) {
+        @if (datasetTags.confirmingId() === link.linkId) {
         <app-alert variant="warning" class="text-xs">
           <p>
-            @if (isLastTagLink(link.linkId)) {
+            @if (datasetTags.isLast(link.linkId)) {
             Unlink final tag? At least one tag is required before review.
             } @else {
             Unlink “{{ link.tagName }}”?
             }
           </p>
           <div class="mt-2 flex flex-wrap gap-2">
-            <app-button variant="danger" size="sm" [disabled]="tagLinking()" (clicked)="confirmUnlinkTag(link)">
+            <app-button variant="danger" size="sm" [disabled]="datasetTags.linking()" (clicked)="datasetTags.confirmUnlink(link)">
               Confirm
             </app-button>
-            <app-button variant="ghost" size="sm" (clicked)="cancelUnlinkTag()">
+            <app-button variant="ghost" size="sm" (clicked)="datasetTags.cancelUnlink()">
               Cancel
             </app-button>
           </div>
         </app-alert>
         } @else {
         <span
-          class="inline-flex items-center gap-1.5 rounded-md bg-slate-50 py-0.5 pl-2.5 text-xs font-medium text-slate-700"
+          class="inline-flex items-center gap-1.5 rounded-md bg-nbs-surface py-0.5 pl-2.5 text-xs font-medium text-nbs-secondary"
           [class.pr-2.5]="!contentEditable()" [class.pr-1]="contentEditable()">
           {{ link.tagName }}
           @if (contentEditable()) {
           <button type="button"
-            class="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
-            aria-label="Unlink tag" [disabled]="tagLinking()" (click)="requestUnlinkTag(link.linkId)">
+            class="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-nbs-primary-soft hover:text-nbs-secondary disabled:opacity-50"
+            aria-label="Unlink tag" [disabled]="datasetTags.linking()" (click)="datasetTags.requestUnlink(link.linkId)">
             <app-icon name="x" [size]="13" />
           </button>
           }
@@ -189,25 +189,25 @@
     }
 
     @if (contentEditable()) {
-    <form class="flex flex-wrap items-end gap-2" (submit)="submitTag(); $event.preventDefault()">
+    <form class="flex flex-wrap items-end gap-2" (submit)="datasetTags.submit(); $event.preventDefault()">
       @if (canCreateTags()) {
       <div class="min-w-[12rem] flex-1">
-        <app-text-input label="Add tag" placeholder="e.g. Population" [ngModel]="tagName()"
-          (ngModelChange)="onTagNameModelChange($event)" [error]="tagLinkError()" [disabled]="tagLinking()" />
+        <app-text-input label="Add tag" placeholder="e.g. Population" [ngModel]="datasetTags.name()"
+          (ngModelChange)="datasetTags.setName($event)" [error]="datasetTags.fieldError()" [disabled]="datasetTags.linking()" />
       </div>
       } @else {
       <div class="min-w-[12rem] flex-1">
         <app-select-input label="Add tag"
-          [placeholder]="tagSelectOptions().length === 0 ? 'No tags available' : 'Select tag'"
-          [options]="tagSelectOptions()" [ngModel]="selectedTagId()" (ngModelChange)="onTagSelectModelChange($event)"
-          [error]="tagLinkError()" [disabled]="tagLinking() || tagSelectOptions().length === 0" />
+          [placeholder]="datasetTags.selectOptions().length === 0 ? 'No tags available' : 'Select tag'"
+          [options]="datasetTags.selectOptions()" [ngModel]="datasetTags.selectedId()" (ngModelChange)="datasetTags.setSelectedId($event)"
+          [error]="datasetTags.fieldError()" [disabled]="datasetTags.linking() || datasetTags.selectOptions().length === 0" />
       </div>
       }
-      <app-button type="submit" variant="outline" size="sm" [loading]="tagLinking()" [disabled]="!canLinkTag()">
+      <app-button type="submit" variant="outline" size="sm" [loading]="datasetTags.linking()" [disabled]="!datasetTags.canLink()">
         Link tag
       </app-button>
     </form>
-    @if (!canCreateTags() && tagSelectOptions().length === 0 && !tagLinksLoading()) {
+    @if (!canCreateTags() && datasetTags.selectOptions().length === 0 && !datasetTags.loading()) {
     <p class="text-xs text-nbs-muted">
       Ask an admin to add tags under Topics & tags before linking them here.
     </p>
@@ -238,7 +238,7 @@
     @if (contentEditable() && !record.hasFile) {
     <div class="space-y-2">
       <label class="block">
-        <span class="mb-1 block text-sm font-medium text-slate-900">
+        <span class="mb-1 block text-sm font-medium text-nbs-ink">
           Primary data file
         </span>
         <input #fileInput type="file" accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip"
@@ -268,15 +268,15 @@
 @if (transferOpen()) {
 <app-modal size="md" ariaLabel="Transfer dataset ownership" (closed)="closeTransfer()">
   <div modalHeader>
-    <h2 class="text-base font-semibold text-slate-900">Transfer ownership</h2>
+    <h2 class="text-base font-semibold text-nbs-ink">Transfer ownership</h2>
     <p class="mt-1 text-sm text-nbs-muted">
       Search for an active user who can manage datasets.
     </p>
   </div>
   <div class="space-y-3 px-1">
     <label class="block">
-      <span class="mb-1 block text-sm font-medium text-slate-900">User search</span>
-      <input type="search" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+      <span class="mb-1 block text-sm font-medium text-nbs-ink">User search</span>
+      <input type="search" class="h-10 w-full rounded-lg border border-nbs-border px-3 text-sm"
         [ngModel]="transferQuery()" (ngModelChange)="transferQuery.set($event)" (keyup.enter)="searchTransferUsers()"
         placeholder="Email or name" />
     </label>
@@ -288,7 +288,7 @@
       <li>
         <button type="button" [class]="ownerRowClasses(user.id)" (click)="selectedOwnerId.set(user.id)">
           <span>
-            <span class="block font-medium text-slate-900">{{ user.displayName }}</span>
+            <span class="block font-medium text-nbs-ink">{{ user.displayName }}</span>
             <span class="text-xs text-nbs-muted">{{ user.email }}</span>
           </span>
         </button>

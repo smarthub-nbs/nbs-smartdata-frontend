@@ -108,10 +108,11 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBeTrue();
     expect(service.user()?.role).toBe('admin');
     expect(service.getAccessToken()).toBe('access-token');
-    expect(localStorage.getItem('nbs_access_token')).toBe('access-token');
+    expect(localStorage.getItem('nbs_access_token')).toBeNull();
+    expect(localStorage.getItem('nbs_refresh_token')).toBeNull();
   });
 
-  it('stores access only when login omits refresh (cookie-based auth)', () => {
+  it('keeps the access token in memory when login uses cookies', () => {
     let result: unknown;
 
     service
@@ -119,6 +120,8 @@ describe('AuthService', () => {
       .subscribe((value) => {
         result = value;
       });
+
+    flushCsrf(httpMock);
 
     httpMock.expectOne(`${apiBase}/v1/auth/login/`).flush({
       success: true,
@@ -134,6 +137,7 @@ describe('AuthService', () => {
 
     expect(result).toBeNull();
     expect(service.getAccessToken()).toBe('access-token');
+    expect(localStorage.getItem('nbs_access_token')).toBeNull();
     expect(localStorage.getItem('nbs_refresh_token')).toBeNull();
   });
 

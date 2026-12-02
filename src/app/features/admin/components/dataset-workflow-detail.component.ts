@@ -15,20 +15,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ApiError } from '@app/core/models/api-error.model';
-import { fieldErrorsFromApi } from '@app/core/utils/api-field-errors.util';
 import {
   AdminDatasetRecord,
-  AdminDatasetTagLink,
   BackendAdminCategory,
   BackendAdminTag,
   DatasetWorkflowStatus,
 } from '@app/features/admin/models/admin-dataset.model';
-import { AdminDatasetWorkflowService } from '@app/features/admin/services/admin-dataset-workflow.service';
+import { DatasetTagLinks } from '@app/features/admin/services/dataset-tag-links';
 import {
   workflowStatusBadgeVariant,
   workflowStatusLabel,
 } from '@app/features/admin/utils/admin-workflow-status.util';
+import {
+  canSubmitDataset,
+  missingDatasetRequirements,
+  workflowNextAction,
+} from '@app/features/admin/utils/dataset-workflow-actions.util';
 import { DatasetMetadataEditorComponent } from '@app/features/admin/components/dataset-metadata-editor.component';
 import { DatasetResourceManagerComponent } from '@app/features/admin/components/dataset-resource-manager.component';
 import { DatasetActivityLogComponent } from '@app/features/admin/components/dataset-activity-log.component';
@@ -67,6 +69,7 @@ import { BadgeVariant } from '@shared/ui/models/badge-variant.model';
   ],
   templateUrl: './dataset-workflow-detail.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [DatasetTagLinks],
 })
 export class DatasetWorkflowDetailComponent {
   readonly record = input.required<AdminDatasetRecord>();
@@ -94,9 +97,9 @@ export class DatasetWorkflowDetailComponent {
   readonly resourcesChanged = output<void>();
   readonly deleteDataset = output<string>();
 
-  private readonly workflow = inject(AdminDatasetWorkflowService);
   private readonly usersApi = inject(UserManagementService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly datasetTags = inject(DatasetTagLinks);
   private readonly metadataEditor = viewChild(DatasetMetadataEditorComponent);
   private readonly activityLog = viewChild(DatasetActivityLogComponent);
   private readonly resourceManager = viewChild(DatasetResourceManagerComponent);
@@ -114,14 +117,6 @@ export class DatasetWorkflowDetailComponent {
     viewChild<ElementRef<HTMLElement>>('activityAnchor');
 
   protected readonly metadataDirty = signal(false);
-  protected readonly tagName = signal('');
-  protected readonly selectedTagId = signal('');
-  protected readonly tagLinks = signal<AdminDatasetTagLink[]>([]);
-  protected readonly tagLinksLoading = signal(false);
-  protected readonly tagLinksError = signal('');
-  protected readonly tagLinkError = signal('');
-  protected readonly tagLinking = signal(false);
-  protected readonly confirmingUnlinkId = signal('');
   protected readonly pendingCategoryId = signal('');
   protected readonly editMode = signal(false);
   protected readonly activeSectionNav = signal('overview');
@@ -143,12 +138,11 @@ export class DatasetWorkflowDetailComponent {
         const record = this.record();
         this.editMode.set(false);
         this.pendingCategoryId.set(this.currentCategoryId());
-        this.tagName.set('');
-        this.selectedTagId.set('');
-        this.tagLinkError.set('');
-        this.confirmingUnlinkId.set('');
         this.activeSectionNav.set('overview');
-        this.loadTagLinks(record.id);
+        this.datasetTags.setCatalog(this.tags());
+        this.datasetTags.bind(record.id, this.canCreateTags(), () =>
+          this.tagsChanged.emit(),
+        );
       },
       { allowSignalWrites: true },
     );
@@ -217,32 +211,6 @@ export class DatasetWorkflowDetailComponent {
     })),
   );
 
-  protected readonly tagSelectOptions = computed<SelectOption[]>(() =>
-    this.availableTags().map((tag) => ({
-      label: tag.name,
-      value: tag.id,
-    })),
-  );
-
-  protected readonly availableTags = computed(() => {
-    const linkedIds = this.linkedTagIds();
-    return this.tags().filter((tag) => !linkedIds.has(tag.id));
-  });
-
-  private readonly linkedTagIds = computed(
-    () => new Set(this.tagLinks().map((link) => link.tagId)),
-  );
-
-  protected readonly canLinkTag = computed(() => {
-    if (this.tagLinking()) {
-      return false;
-    }
-    if (this.canCreateTags()) {
-      return this.tagName().trim().length > 0;
-    }
-    return this.selectedTagId().length > 0;
-  });
-
   protected startEditing(): void {
     this.editMode.set(true);
   }
@@ -252,9 +220,8 @@ export class DatasetWorkflowDetailComponent {
       this.discardMetadata();
     }
     this.resetCategorySelection();
-    this.tagName.set('');
-    this.selectedTagId.set('');
-    this.tagLinkError.set('');
+    this.datasetTags.setName('');
+    this.datasetTags.setSelectedId('');
     this.editMode.set(false);
   }
 
@@ -308,33 +275,9 @@ export class DatasetWorkflowDetailComponent {
     ];
   }
 
-  protected readonly nextActionText = computed(() => {
-    const record = this.record();
-    switch (record.status) {
-      case 'draft':
-      case 'rejected': {
-        if (this.canSubmit(record)) {
-          return 'Ready to submit for review.';
-        }
-        const missing = this.missingRequirements(record);
-        return missing.length > 0
-          ? `Complete ${missing.join(', ')} before submitting.`
-          : 'Complete all requirements before submitting.';
-      }
-      case 'in_review':
-        return this.canReview()
-          ? 'Review this dataset and approve or reject it.'
-          : 'Waiting for an admin to review this dataset.';
-      case 'approved':
-        return this.canPublish()
-          ? 'Publish to make this dataset visible in Discovery.'
-          : 'Waiting for an admin to publish this dataset.';
-      case 'published':
-        return 'Published and visible in Discovery.';
-      default:
-        return '';
-    }
-  });
+  protected readonly nextActionText = computed(() =>
+    workflowNextAction(this.record(), this.canReview(), this.canPublish()),
+  );
 
   isMetadataDirty(): boolean {
     return this.metadataEditor()?.isDirty() ?? false;
@@ -422,20 +365,6 @@ export class DatasetWorkflowDetailComponent {
     this.pendingCategoryId.set(value);
   }
 
-  protected onTagNameModelChange(value: string): void {
-    this.tagLinkError.set('');
-    this.tagName.set(value);
-  }
-
-  protected onTagSelectModelChange(tagId: string): void {
-    this.tagLinkError.set('');
-    this.selectedTagId.set(tagId);
-  }
-
-  protected onCategoryChange(event: Event): void {
-    this.pendingCategoryId.set((event.target as HTMLSelectElement).value);
-  }
-
   protected resetCategorySelection(): void {
     this.pendingCategoryId.set(this.currentCategoryId());
   }
@@ -455,89 +384,8 @@ export class DatasetWorkflowDetailComponent {
     }
   }
 
-  protected onTagInput(event: Event): void {
-    this.tagLinkError.set('');
-    this.tagName.set((event.target as HTMLInputElement).value);
-  }
-
-  protected onTagSelect(tagId: string): void {
-    this.tagLinkError.set('');
-    this.selectedTagId.set(tagId);
-  }
-
-  protected submitTag(): void {
-    this.tagLinkError.set('');
-    if (this.canCreateTags()) {
-      const value = this.tagName().trim();
-      if (!value) {
-        return;
-      }
-      const existingLink = this.findLinkedTagByName(value);
-      if (existingLink) {
-        this.tagLinkError.set(
-          `"${existingLink.tagName}" is already linked to this dataset.`,
-        );
-        return;
-      }
-      this.runTagLink({ tagName: value });
-      return;
-    }
-
-    const tagId = this.selectedTagId();
-    if (!tagId) {
-      return;
-    }
-    const existingLink = this.findLinkedTagById(tagId);
-    if (existingLink) {
-      this.tagLinkError.set(
-        `"${existingLink.tagName}" is already linked to this dataset.`,
-      );
-      return;
-    }
-    this.runTagLink({ tagId });
-  }
-
-  protected requestUnlinkTag(linkId: string): void {
-    this.confirmingUnlinkId.set(linkId);
-    this.tagLinkError.set('');
-  }
-
-  protected cancelUnlinkTag(): void {
-    this.confirmingUnlinkId.set('');
-  }
-
-  protected isLastTagLink(linkId: string): boolean {
-    const links = this.tagLinks();
-    return links.length === 1 && links[0]?.linkId === linkId;
-  }
-
-  protected confirmUnlinkTag(link: AdminDatasetTagLink): void {
-    this.confirmingUnlinkId.set('');
-    this.tagLinking.set(true);
-    this.tagLinkError.set('');
-    this.workflow
-      .unlinkTag(link.linkId)
-      .pipe(
-        finalize(() => this.tagLinking.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.loadTagLinks(this.record().id);
-          this.tagsChanged.emit();
-        },
-        error: (error: unknown) =>
-          this.tagLinkError.set(this.resolveTagError(error)),
-      });
-  }
-
   protected canSubmit(record: AdminDatasetRecord): boolean {
-    return (
-      (record.status === 'draft' || record.status === 'rejected') &&
-      record.hasMetadata &&
-      record.hasFile &&
-      record.hasTag
-    );
+    return canSubmitDataset(record);
   }
 
   protected canReviewRecord(record: AdminDatasetRecord): boolean {
@@ -606,17 +454,7 @@ export class DatasetWorkflowDetailComponent {
   }
 
   protected missingRequirements(record: AdminDatasetRecord): string[] {
-    const missing: string[] = [];
-    if (!record.hasMetadata) {
-      missing.push('metadata');
-    }
-    if (!record.hasTag) {
-      missing.push('tag');
-    }
-    if (!record.hasFile) {
-      missing.push('primary file');
-    }
-    return missing;
+    return missingDatasetRequirements(record);
   }
 
   protected submitBlockedReason(record: AdminDatasetRecord): string {
@@ -646,96 +484,6 @@ export class DatasetWorkflowDetailComponent {
   }
 
   reloadTagLinks(): void {
-    this.loadTagLinks(this.record().id);
-  }
-
-  private runTagLink(options: { tagId?: string; tagName?: string }): void {
-    const datasetId = this.record().id;
-    const request$ = options.tagId
-      ? this.workflow.linkTagById(datasetId, options.tagId)
-      : this.workflow.linkTagByName(
-          datasetId,
-          options.tagName ?? '',
-          this.canCreateTags(),
-        );
-
-    this.tagLinking.set(true);
-    request$
-      .pipe(
-        finalize(() => this.tagLinking.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.tagName.set('');
-          this.selectedTagId.set('');
-          this.loadTagLinks(datasetId);
-          this.tagsChanged.emit();
-        },
-        error: (error: unknown) =>
-          this.tagLinkError.set(this.resolveTagError(error)),
-      });
-  }
-
-  private findLinkedTagById(tagId: string): AdminDatasetTagLink | undefined {
-    return this.tagLinks().find((link) => link.tagId === tagId);
-  }
-
-  private findLinkedTagByName(name: string): AdminDatasetTagLink | undefined {
-    const normalizedName = this.normalizeTagName(name);
-    const normalizedSlug = this.toTagSlug(name);
-    return this.tagLinks().find(
-      (link) =>
-        this.normalizeTagName(link.tagName) === normalizedName ||
-        link.tagSlug === normalizedSlug,
-    );
-  }
-
-  private normalizeTagName(name: string): string {
-    return name.trim().toLowerCase();
-  }
-
-  private toTagSlug(name: string): string {
-    return this.normalizeTagName(name)
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-  }
-
-  private loadTagLinks(datasetId: string): void {
-    this.tagLinksLoading.set(true);
-    this.tagLinksError.set('');
-    this.workflow
-      .listTagLinks(datasetId)
-      .pipe(
-        finalize(() => this.tagLinksLoading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (tagLinks) => this.tagLinks.set(tagLinks),
-        error: () =>
-          this.tagLinksError.set(
-            'Could not load linked tags for this dataset.',
-          ),
-      });
-  }
-
-  private resolveTagError(error: unknown): string {
-    const fieldErrors = fieldErrorsFromApi(error);
-    return (
-      fieldErrors['tag_id'] ??
-      fieldErrors['tag_name'] ??
-      fieldErrors['name'] ??
-      this.resolveErrorMessage(error)
-    );
-  }
-
-  private resolveErrorMessage(error: unknown): string {
-    if (error instanceof ApiError) {
-      return error.message;
-    }
-    if (error instanceof Error) {
-      return error.message;
-    }
-    return 'Failed to update tags.';
+    this.datasetTags.load(this.record().id);
   }
 }
