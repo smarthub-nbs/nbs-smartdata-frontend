@@ -442,23 +442,7 @@ export function framesEqual(left: GeoFrame, right: GeoFrame): boolean {
   );
 }
 
-export function publicIndicatorLead(name: string, description: string): string {
-  const ingestCopy = /TISP|area records/i.test(description);
-  if (ingestCopy || !description.trim()) {
-    const yearMatch = /(?:19|20)\d{2}/.exec(name);
-    const year = yearMatch?.[0];
-    if (/population size/i.test(name)) {
-      return year
-        ? `Total usual residents, ${year} Population and Housing Census.`
-        : 'Total usual residents, Population and Housing Census.';
-    }
-    if (/literate/i.test(name)) {
-      return year
-        ? `Literacy status, ${year} Population and Housing Census.`
-        : 'Literacy status from the Population and Housing Census.';
-    }
-    return 'Official figures for one administrative grain at a time.';
-  }
+export function publicIndicatorLead(description: string): string {
   return description.trim();
 }
 

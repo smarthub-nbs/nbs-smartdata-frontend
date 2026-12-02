@@ -166,7 +166,7 @@ export class ExploreWorkspaceStore {
     if (!indicator) {
       return 'Official figures for one place at a time — no download required.';
     }
-    return publicIndicatorLead(indicator.name, indicator.description);
+    return publicIndicatorLead(indicator.description);
   });
   readonly measureLabel = computed(() => {
     const indicator = this.selectedIndicator();

@@ -26,6 +26,7 @@ describe('HttpIndicatorAdapter', () => {
           {
             id: 'dataset-1',
             slug: 'population-size-2022',
+            status: 'published',
             category: { id: 'cat-1', name: 'Census', slug: 'census' },
           },
         ]);
@@ -139,6 +140,7 @@ describe('HttpIndicatorAdapter', () => {
           {
             id: 'dataset-1',
             slug: 'population-size-2022',
+            status: 'published',
             category: { id: 'cat-1', name: 'Census', slug: 'census' },
           },
         ]);

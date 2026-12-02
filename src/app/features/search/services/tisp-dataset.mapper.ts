@@ -98,14 +98,17 @@ export function inferTopic(text: string): { slug: string; name: string } {
 }
 
 export function toFrequency(timeperiodName: string): Dataset['frequency'] {
-  const normalized = timeperiodName.toLowerCase();
+  const normalized = timeperiodName.trim().toLowerCase();
   if (normalized.includes('month')) {
     return 'Monthly';
   }
   if (normalized.includes('quarter')) {
     return 'Quarterly';
   }
-  return 'Annual';
+  if (normalized === 'annual' || normalized === 'yearly') {
+    return 'Annual';
+  }
+  return null;
 }
 
 export function dedupeDatasets(datasets: Dataset[]): Dataset[] {
@@ -251,6 +254,49 @@ export function prioritizeDatavalues(
   });
 }
 
+export function mapIndicatorRow(
+  row: TispFilterPaneRow,
+  subgroup: TispSubgroup | null,
+  values: TispDatavalueRow[],
+  sourceBaseUrl: string,
+): Dataset {
+  const indicator = cleanTitle(row.indicator_name);
+  const subgroupName = subgroup ? cleanTitle(subgroup.subgroupName) : '';
+  const sector = row.sector_name.trim();
+  const dataSummary = summarizeDatavalues(values);
+  const sourceUrl = new URL(`${sourceBaseUrl}/datavalue`);
+  sourceUrl.searchParams.set('tag', String(row.tag ?? 0));
+  sourceUrl.searchParams.set('timeperiodkey', String(row.timeperiodkey));
+  sourceUrl.searchParams.set('indicatorkey', String(row.indicatorkey));
+  if (subgroup) {
+    sourceUrl.searchParams.set('subgroupkey', String(subgroup.subgroupkey));
+  }
+
+  return {
+    id: `external-tisp-indicator-${row.indicatorkey}-${row.timeperiodkey}-${subgroup?.subgroupkey ?? 'all'}`,
+    title: subgroupName ? `${indicator} (${subgroupName})` : indicator,
+    description: dataSummary,
+    topicSlug: slug(sector) || 'uncategorized',
+    topicName: sector,
+    format: null,
+    frequency: toFrequency(row.timeperiod_name),
+    region: '',
+    keywords: [
+      sector,
+      row.subsector_name,
+      row.indicator_name,
+      subgroupName,
+      row.timeperiod_name,
+    ].filter((keyword) => keyword.trim().length > 0),
+    publisher: 'National Bureau of Statistics',
+    updatedAt: null,
+    recordCount: values.length,
+    license: '',
+    sourceUrl: sourceUrl.toString(),
+    dataSummary,
+  };
+}
+
 export function mapCensusRow(
   row: TispCensusRow,
   sourceBaseUrl: string,
@@ -258,29 +304,23 @@ export function mapCensusRow(
   const indicator = cleanTitle(row.indicator_name);
   const area = cleanTitle(row.area_name);
   const value = formatValue(row.data_value);
-  const topic = inferTopic(row.indicator_name);
 
   return {
     id: `external-tisp-census-${slug(`${indicator}-${row.area_code}-${row.time_name}`)}`,
     title: titledFact(indicator, area, row.time_name),
     description: censusDescription(value, area, row.time_name, row.area_level),
-    topicSlug: topic.slug,
-    topicName: topic.name,
-    format: 'JSON',
-    frequency: 'Annual',
-    region: row.area_level === 'LVL1' ? 'National' : area,
-    keywords: [
-      'TISP',
-      'census',
-      'population',
-      row.indicator_name,
-      row.area_name,
-      row.time_name,
-    ],
+    topicSlug: 'official-statistics',
+    topicName: 'Official statistics',
+    format: null,
+    frequency: toFrequency(row.time_name),
+    region: area,
+    keywords: [row.indicator_name, row.area_name, row.time_name].filter(
+      (keyword) => keyword.trim().length > 0,
+    ),
     publisher: 'National Bureau of Statistics',
-    updatedAt: '2026-07-02',
+    updatedAt: null,
     recordCount: 1,
-    license: 'Official NBS public data',
+    license: '',
     sourceUrl: `${sourceBaseUrl}/census/dmdata/`,
     dataSummary: `${factSentence(indicator, area, value, row.time_name)}.`,
   };

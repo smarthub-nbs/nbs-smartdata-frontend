@@ -133,13 +133,15 @@ describe('census-geo.util', () => {
     expect(parseFrame(null, null).grain).toBe('overview');
   });
 
-  it('rewrites ingest catalog copy into a public lead', () => {
+  it('shows the API description and leaves a blank description empty', () => {
     expect(
       publicIndicatorLead(
-        'Population size (2022)',
         'Population size from the NBS TISP census map (2022). Tanzania was 61,741,120. 4804 area records.',
       ),
-    ).toBe('Total usual residents, 2022 Population and Housing Census.');
+    ).toBe(
+      'Population size from the NBS TISP census map (2022). Tanzania was 61,741,120. 4804 area records.',
+    );
+    expect(publicIndicatorLead('  ')).toBe('');
     expect(displayMeasure('data_value', 'Population size (2022)')).toBe(
       'people',
     );

@@ -42,6 +42,7 @@ interface BackendDatasetVersion {
 interface BackendDataset {
   id: string;
   slug: string;
+  status?: string;
   category: BackendCategory | null;
   metadata?: BackendDatasetMetadata[];
   versions?: BackendDatasetVersion[];
@@ -129,8 +130,13 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
   private readonly api = inject(ApiService);
 
   list(): Observable<ExploreIndicator[]> {
-    return this.api.get<BackendDataset[]>('/v1/dataset/').pipe(
-      switchMap((datasets) => {
+    return this.api
+      .get<BackendDataset[]>('/v1/dataset/', { status: 'published' })
+      .pipe(
+        map((datasets) =>
+          datasets.filter((dataset) => dataset.status === 'published'),
+        ),
+        switchMap((datasets) => {
         const ids = datasets.map((dataset) => dataset.id);
         if (ids.length === 0) {
           return of([]);

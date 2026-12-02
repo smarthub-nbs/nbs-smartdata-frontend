@@ -17,15 +17,12 @@ import {
   TispDatavalueRow,
   TispFilterPaneRow,
   TispSubgroup,
-  cleanTitle,
   dedupeDatasets,
   extractYears,
   filterDatavaluesForQuery,
-  inferTopic,
   mapCensusRow as toCensusDataset,
+  mapIndicatorRow,
   prioritizeDatavalues,
-  summarizeDatavalues,
-  toFrequency,
   tokenize,
 } from '@app/features/search/services/tisp-dataset.mapper';
 
@@ -487,49 +484,6 @@ export class TispSearchService {
     subgroup: TispSubgroup | null,
     values: TispDatavalueRow[],
   ): Dataset {
-    const indicator = cleanTitle(row.indicator_name);
-    const subgroupName = subgroup ? cleanTitle(subgroup.subgroupName) : '';
-    const topic = inferTopic(
-      `${row.sector_name} ${row.subsector_name} ${row.indicator_name}`,
-    );
-    const sourceUrl = new URL(`${this.sourceBaseUrl}/datavalue`);
-    sourceUrl.searchParams.set('tag', String(row.tag ?? 0));
-    sourceUrl.searchParams.set('timeperiodkey', String(row.timeperiodkey));
-    sourceUrl.searchParams.set('indicatorkey', String(row.indicatorkey));
-    if (subgroup) {
-      sourceUrl.searchParams.set('subgroupkey', String(subgroup.subgroupkey));
-    }
-
-    const dataSummary = summarizeDatavalues(values);
-
-    return {
-      id: `external-tisp-indicator-${row.indicatorkey}-${row.timeperiodkey}-${subgroup?.subgroupkey ?? 'all'}`,
-      title: subgroupName ? `${indicator} (${subgroupName})` : indicator,
-      description: dataSummary
-        ? `${row.sector_name} / ${row.subsector_name}. ${dataSummary}`
-        : `${row.sector_name} / ${row.subsector_name}. Available from the TISP map and Sensa services APIs with ${row.timeperiod_name.toLowerCase()} time filters.`,
-      topicSlug: topic.slug,
-      topicName: topic.name,
-      format: 'JSON',
-      frequency: toFrequency(row.timeperiod_name),
-      region: row.tag === 2 ? 'Zanzibar' : 'National',
-      keywords: [
-        'TISP',
-        'Sensa',
-        'map',
-        'services',
-        row.sector_name,
-        row.subsector_name,
-        row.indicator_name,
-        subgroupName,
-        row.timeperiod_name,
-      ].filter(Boolean),
-      publisher: 'National Bureau of Statistics',
-      updatedAt: '2026-07-02',
-      recordCount: values.length,
-      license: 'Official NBS public data',
-      sourceUrl: sourceUrl.toString(),
-      dataSummary,
-    };
+    return mapIndicatorRow(row, subgroup, values, this.sourceBaseUrl);
   }
 }
