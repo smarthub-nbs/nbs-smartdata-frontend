@@ -9,12 +9,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
-import { ApiError } from '@app/core/models/api-error.model';
 import { UserProfile, UserRole } from '@app/core/models/user.model';
-import { ApiService } from '@app/core/services/api.service';
 import { CsrfService } from '@app/core/services/csrf.service';
 import { ToastService } from '@app/core/services/toast.service';
-import { fieldErrorsFromApi } from '@app/core/utils/api-field-errors.util';
+import { roleFromApi } from '@app/core/auth/auth-role';
+import { AuthCredentialsService } from '@app/core/services/auth-credentials.service';
 import { environment } from '@env/environment';
 
 export interface AuthError {
@@ -24,6 +23,7 @@ export interface AuthError {
 
 export interface SignOutOptions {
   reason?: 'idle';
+  returnUrl?: string;
 }
 
 interface ApiEnvelope<T> {
@@ -77,10 +77,10 @@ const LEGACY_REFRESH_TOKEN_KEY = 'nbs_refresh_token';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly csrf = inject(CsrfService);
+  private readonly credentials = inject(AuthCredentialsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly currentUser = signal<UserProfile | null>(this.readUser());
   private readonly accessToken = signal<string | null>(null);
@@ -91,11 +91,7 @@ export class AuthService {
   readonly isAuthenticated = computed(
     () => this.sessionActive() && this.currentUser() !== null,
   );
-  readonly isAdmin = computed(
-    () =>
-      this.currentUser()?.role === 'admin' ||
-      this.currentUser()?.role === 'publisher',
-  );
+  readonly isAdmin = computed(() => this.currentUser()?.role === 'admin');
 
   readonly canReviewDatasets = computed(
     () => this.currentUser()?.role === 'admin',
@@ -144,21 +140,22 @@ export class AuthService {
   }
 
   signInWithGoogle(accessToken: string): Observable<AuthError | null> {
-    return this.http
-      .post<ApiEnvelope<LoginResponse>>(
+    return this.withCsrf((headers) =>
+      this.http.post<ApiEnvelope<LoginResponse>>(
         `${environment.apiBaseUrl}/v1/auth/social/google/`,
         { access_token: accessToken },
-      )
-      .pipe(
-        tap((response) => this.saveTokens(response.data)),
-        switchMap(() => this.fetchCurrentUser()),
-        map(() => null),
-        catchError((error: unknown) =>
-          of({
-            message: this.resolveErrorMessage(error, 'Google sign-in failed.'),
-          }),
-        ),
-      );
+        { headers, withCredentials: true },
+      ),
+    ).pipe(
+      tap((response) => this.saveTokens(response.data)),
+      switchMap(() => this.fetchCurrentUser()),
+      map(() => null),
+      catchError((error: unknown) =>
+        of({
+          message: this.resolveErrorMessage(error, 'Google sign-in failed.'),
+        }),
+      ),
+    );
   }
 
   signInWithGitHub(payload: {
@@ -166,25 +163,26 @@ export class AuthService {
     redirectUri: string;
     codeVerifier: string;
   }): Observable<AuthError | null> {
-    return this.http
-      .post<ApiEnvelope<LoginResponse>>(
+    return this.withCsrf((headers) =>
+      this.http.post<ApiEnvelope<LoginResponse>>(
         `${environment.apiBaseUrl}/v1/auth/social/github/`,
         {
           code: payload.code,
           redirect_uri: payload.redirectUri,
           code_verifier: payload.codeVerifier,
         },
-      )
-      .pipe(
-        tap((response) => this.saveTokens(response.data)),
-        switchMap(() => this.fetchCurrentUser()),
-        map(() => null),
-        catchError((error: unknown) =>
-          of({
-            message: this.resolveErrorMessage(error, 'GitHub sign-in failed.'),
-          }),
-        ),
-      );
+        { headers, withCredentials: true },
+      ),
+    ).pipe(
+      tap((response) => this.saveTokens(response.data)),
+      switchMap(() => this.fetchCurrentUser()),
+      map(() => null),
+      catchError((error: unknown) =>
+        of({
+          message: this.resolveErrorMessage(error, 'GitHub sign-in failed.'),
+        }),
+      ),
+    );
   }
 
   register(request: RegisterRequest): Observable<AuthError | null> {
@@ -222,6 +220,11 @@ export class AuthService {
       void this.router.navigate(['/login'], {
         queryParams: { reason: 'idle' },
       });
+      return;
+    }
+    const returnUrl = options?.returnUrl;
+    if (returnUrl) {
+      void this.router.navigate(['/login'], { queryParams: { returnUrl } });
       return;
     }
     void this.router.navigate(['/login']);
@@ -265,7 +268,8 @@ export class AuthService {
       tap(() => this.sessionActive.set(true)),
       catchError((error: unknown) => {
         if (!this.isAuthFailure(error)) {
-          return of(this.currentUser());
+          this.clearProfileCache();
+          return of(null);
         }
         return this.refreshAccessToken().pipe(
           switchMap((token) => (token ? this.fetchCurrentUser() : of(null))),
@@ -278,147 +282,41 @@ export class AuthService {
   updateProfile(
     update: Partial<Pick<UserProfile, 'name' | 'email'>>,
   ): Observable<AuthError | null> {
-    if (!this.currentUser()) {
-      return of({ message: 'You are not signed in.' });
-    }
-
-    const payload: Record<string, string> = {};
-    if (update.name !== undefined) {
-      const { firstName, lastName } = this.splitName(update.name);
-      payload['first_name'] = firstName;
-      payload['last_name'] = lastName;
-    }
-    if (update.email !== undefined) {
-      payload['email'] = update.email.trim();
-    }
-
-    return this.api.patch<CurrentUserResponse>('/v1/auth/me/', payload).pipe(
-      tap((user) => this.saveUser(this.toUserProfile(user))),
-      map(() => null),
-      catchError((error: unknown) =>
-        of({
-          message: this.resolveApiErrorMessage(
-            error,
-            'Could not update profile.',
-          ),
-          fieldErrors: fieldErrorsFromApi(error, {
-            email: 'email',
-            first_name: 'name',
-            last_name: 'name',
-          }),
-        }),
-      ),
+    return this.credentials.updateProfile(
+      update,
+      this.currentUser() !== null,
+      (user) => this.saveUser(this.toUserProfile(user)),
     );
-  }
-
-  private splitName(fullName: string): {
-    firstName: string;
-    lastName: string;
-  } {
-    const parts = fullName.trim().split(/\s+/).filter(Boolean);
-    const firstName = parts.shift() ?? '';
-    return { firstName, lastName: parts.join(' ') };
   }
 
   changePassword(
     currentPassword: string,
     newPassword: string,
   ): Observable<AuthError | null> {
-    return this.api
-      .post<unknown>('/v1/auth/password/change/', {
-        current_password: currentPassword,
-        new_password: newPassword,
-      })
-      .pipe(
-        map(() => null),
-        catchError((error: unknown) =>
-          of({
-            message: this.resolveApiErrorMessage(
-              error,
-              'Could not change password.',
-            ),
-            fieldErrors: fieldErrorsFromApi(error, {
-              current_password: 'currentPassword',
-              new_password: 'newPassword',
-            }),
-          }),
-        ),
-      );
+    return this.credentials.changePassword(currentPassword, newPassword);
   }
 
   requestPasswordReset(email: string): Observable<AuthError | null> {
-    return this.api
-      .post<unknown>('/v1/auth/password/reset/request/', {
-        email: email.trim(),
-      })
-      .pipe(
-        map(() => null),
-        catchError((error: unknown) =>
-          of({
-            message: this.resolveApiErrorMessage(
-              error,
-              'Could not request password reset.',
-            ),
-          }),
-        ),
-      );
+    return this.credentials.requestPasswordReset(email);
   }
 
   confirmPasswordReset(
     token: string,
     newPassword: string,
   ): Observable<AuthError | null> {
-    return this.api
-      .post<unknown>('/v1/auth/password/reset/confirm/', {
-        token,
-        new_password: newPassword,
-      })
-      .pipe(
-        map(() => null),
-        catchError((error: unknown) =>
-          of({
-            message: this.resolveApiErrorMessage(
-              error,
-              'Could not reset password.',
-            ),
-          }),
-        ),
-      );
+    return this.credentials.confirmPasswordReset(token, newPassword);
   }
 
   requestEmailVerification(): Observable<AuthError | null> {
-    return this.api.post<unknown>('/v1/auth/email/verify/request/', {}).pipe(
-      map(() => null),
-      catchError((error: unknown) =>
-        of({
-          message: this.resolveApiErrorMessage(
-            error,
-            'Could not send verification email.',
-          ),
-        }),
-      ),
-    );
+    return this.credentials.requestEmailVerification();
   }
 
   confirmEmailVerification(token: string): Observable<AuthError | null> {
-    return this.api
-      .post<CurrentUserResponse>('/v1/auth/email/verify/confirm/', { token })
-      .pipe(
-        tap((user) => {
-          if (this.isAuthenticated()) {
-            this.saveUser(this.toUserProfile(user));
-          }
-        }),
-        map(() => null),
-        catchError((error: unknown) =>
-          of({
-            message: this.resolveApiErrorMessage(
-              error,
-              'Could not verify email.',
-            ),
-          }),
-        ),
-      );
+    return this.credentials.confirmEmailVerification(
+      token,
+      this.isAuthenticated(),
+      (user) => this.saveUser(this.toUserProfile(user)),
+    );
   }
 
   private fetchCurrentUser(): Observable<UserProfile> {
@@ -523,35 +421,15 @@ export class AuthService {
       id: user.id,
       name: resolvedName,
       email: user.email,
-      role: this.resolveRole(user),
+      role: roleFromApi(user),
       initials: this.buildInitials(resolvedName),
       isVerified: user.is_verified,
     };
   }
 
-  private resolveRole(user: CurrentUserResponse): UserRole {
-    if (
-      user.is_superuser ||
-      user.is_staff ||
-      user.roles.includes('admin') ||
-      user.roles.includes('super_admin')
-    ) {
-      return 'admin';
-    }
-    if (user.roles.includes('publisher') || user.roles.includes('editor')) {
-      return 'publisher';
-    }
-    if (user.roles.includes('developer')) {
-      return 'developer';
-    }
-    return 'member';
-  }
-
-  private resolveApiErrorMessage(error: unknown, fallback: string): string {
-    if (error instanceof ApiError) {
-      return error.message || fallback;
-    }
-    return this.resolveErrorMessage(error, fallback);
+  private clearProfileCache(): void {
+    this.currentUser.set(null);
+    localStorage.removeItem(USER_KEY);
   }
 
   private resolveErrorMessage(error: unknown, fallback: string): string {

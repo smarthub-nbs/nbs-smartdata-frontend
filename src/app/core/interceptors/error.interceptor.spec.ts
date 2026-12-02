@@ -87,10 +87,8 @@ describe('errorInterceptor', () => {
     const request = httpMock.expectOne('/api/v1/auth/refresh/');
     request.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
 
-    expect(auth.signOut).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
-      queryParams: { returnUrl: router.url },
-    });
+    expect(auth.signOut).toHaveBeenCalledWith({ returnUrl: router.url });
+    expect(router.navigate).not.toHaveBeenCalled();
     expect(auth.refreshAccessToken).not.toHaveBeenCalled();
   });
 
@@ -142,10 +140,8 @@ describe('errorInterceptor', () => {
     const first = httpMock.expectOne('/api/v1/dataset/');
     first.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
 
-    expect(auth.signOut).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
-      queryParams: { returnUrl: router.url },
-    });
+    expect(auth.signOut).toHaveBeenCalledWith({ returnUrl: router.url });
+    expect(router.navigate).not.toHaveBeenCalled();
     httpMock.expectNone('/api/v1/dataset/');
   });
 

@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@app/core/services/auth.service';
+import { safeReturnUrl } from '@app/core/auth/safe-return-url';
 import { ButtonComponent, TextInputComponent } from '@shared/ui';
 
 type RegisterField =
@@ -16,7 +17,6 @@ type RegisterField =
 
 @Component({
   selector: 'app-register-page',
-  standalone: true,
   imports: [
     ReactiveFormsModule,
     RouterLink,
@@ -35,8 +35,11 @@ export class RegisterPageComponent {
 
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal('');
+  protected readonly returnUrl = safeReturnUrl(
+    this.route.snapshot.queryParamMap.get('returnUrl') ?? '/account',
+  );
   protected readonly loginQueryParams = {
-    returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') ?? '/account',
+    returnUrl: this.returnUrl,
   };
 
   protected readonly form = this.fb.nonNullable.group({
@@ -73,9 +76,7 @@ export class RegisterPageComponent {
           return;
         }
 
-        const returnUrl =
-          this.route.snapshot.queryParamMap.get('returnUrl') ?? '/account';
-        void this.router.navigateByUrl(returnUrl);
+        void this.router.navigateByUrl(this.returnUrl);
       });
   }
 

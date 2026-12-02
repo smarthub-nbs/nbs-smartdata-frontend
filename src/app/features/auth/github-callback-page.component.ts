@@ -8,13 +8,13 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@app/core/services/auth.service';
+import { safeReturnUrl } from '@app/core/auth/safe-return-url';
 import { consumeGitHubCallback } from '@app/features/auth/utils/social-auth.util';
 import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
 import { AlertComponent, IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-github-callback-page',
-  standalone: true,
   imports: [RouterLink, AlertComponent, IconComponent, PageStateComponent],
   templateUrl: './github-callback-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +39,7 @@ export class GitHubCallbackPageComponent {
             this.errorMessage.set(err.message);
             return;
           }
-          void this.router.navigateByUrl(this.safeReturnUrl(payload.returnUrl));
+          void this.router.navigateByUrl(safeReturnUrl(payload.returnUrl));
         });
     } catch (error: unknown) {
       this.errorMessage.set(
@@ -48,12 +48,5 @@ export class GitHubCallbackPageComponent {
           : 'GitHub sign-in failed. Please try again.',
       );
     }
-  }
-
-  private safeReturnUrl(value: string): string {
-    if (!value.startsWith('/') || value.startsWith('//')) {
-      return '/';
-    }
-    return value;
   }
 }

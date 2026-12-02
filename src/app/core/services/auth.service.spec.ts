@@ -360,5 +360,42 @@ describe('AuthService', () => {
     expect(service.canReviewDatasets()).toBeTrue();
     expect(service.canManageOwnDatasets()).toBeTrue();
     expect(service.canManageApiKeys()).toBeTrue();
+    expect(service.isAdmin()).toBeTrue();
+  });
+
+  it('does not treat Django staff as a SmartData admin', () => {
+    let result: unknown;
+
+    service
+      .signInWithPassword('staff@example.com', 'secret')
+      .subscribe((value) => {
+        result = value;
+      });
+
+    flushCsrf(httpMock);
+
+    httpMock.expectOne(`${apiBase}/v1/auth/login/`).flush({
+      success: true,
+      message: 'ok',
+      data: { access: 'access-token' },
+    });
+
+    httpMock.expectOne(`${apiBase}/v1/auth/me/`).flush({
+      success: true,
+      message: 'ok',
+      data: {
+        ...currentUserResponse,
+        email: 'staff@example.com',
+        is_staff: true,
+        is_superuser: true,
+        roles: ['publisher'],
+      },
+    });
+
+    expect(result).toBeNull();
+    expect(service.isAdmin()).toBeFalse();
+    expect(service.hasRole('publisher')).toBeTrue();
+    expect(service.canManageOwnDatasets()).toBeTrue();
+    expect(service.canReviewDatasets()).toBeFalse();
   });
 });

@@ -7,7 +7,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { safeReturnUrl } from '@app/core/auth/safe-return-url';
 import { AuthService } from '@app/core/services/auth.service';
 import {
   beginGitHubSignIn,
@@ -24,7 +25,6 @@ import {
 
 @Component({
   selector: 'app-login-page',
-  standalone: true,
   imports: [
     ReactiveFormsModule,
     RouterLink,
@@ -54,7 +54,7 @@ export class LoginPageComponent {
   protected readonly idleSignOut = signal(
     this.route.snapshot.queryParamMap.get('reason') === 'idle',
   );
-  private readonly returnUrl = this.safeReturnUrl(
+  private readonly returnUrl = safeReturnUrl(
     this.route.snapshot.queryParamMap.get('returnUrl'),
   );
 
@@ -128,23 +128,6 @@ export class LoginPageComponent {
         error instanceof Error ? error.message : 'GitHub sign-in failed.',
       );
     }
-  }
-
-  /** Rejects external URLs and auth pages so sign-in never loops back here. */
-  private safeReturnUrl(value: string | null): string {
-    if (!value || !value.startsWith('/') || value.startsWith('//')) {
-      return '/';
-    }
-    const path = value.split('?')[0];
-    const authPaths = [
-      '/login',
-      '/register',
-      '/forgot-password',
-      '/reset-password',
-      '/verify-email',
-      '/auth/github/callback',
-    ];
-    return authPaths.includes(path) ? '/' : value;
   }
 
   protected fieldError(name: 'username' | 'password'): string {

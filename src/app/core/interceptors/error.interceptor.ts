@@ -6,8 +6,8 @@ import { catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from '@app/core/services/auth.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
   const auth = inject(AuthService);
+  const router = inject(Router);
 
   return next(req).pipe(
     catchError((error: unknown) => {
@@ -23,10 +23,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (isAuthEndpoint(req.url)) {
         if (session) {
-          auth.signOut();
-          void router.navigate(['/login'], {
-            queryParams: { returnUrl: router.url },
-          });
+          auth.signOut({ returnUrl: router.url });
         }
         return throwError(() => error);
       }
@@ -35,10 +32,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         switchMap((token) => {
           if (!token) {
             if (session) {
-              auth.signOut();
-              void router.navigate(['/login'], {
-                queryParams: { returnUrl: router.url },
-              });
+              auth.signOut({ returnUrl: router.url });
             }
             return throwError(() => error);
           }
