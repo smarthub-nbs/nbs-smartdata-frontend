@@ -192,6 +192,10 @@ export class DatasetFilePreviewComponent {
     this.query.update((query) => ({ ...query, page: query.page + 1 }));
   }
 
+  protected columnLabel(column: string): string {
+    return previewColumnLabel(column);
+  }
+
   protected formatCell(
     value: string | number | boolean | null | undefined,
   ): string {
@@ -272,9 +276,10 @@ export class DatasetFilePreviewComponent {
     );
   }
 
-  private geoQuery(
-    query: PreviewQuery,
-  ): { areaLevel?: string; parentCode?: string } {
+  private geoQuery(query: PreviewQuery): {
+    areaLevel?: string;
+    parentCode?: string;
+  } {
     if (query.view !== 'regions') {
       return {};
     }
@@ -328,6 +333,37 @@ export class DatasetFilePreviewComponent {
       ? error.message
       : 'Preview unavailable.';
   }
+}
+
+const COLUMN_LABELS: Record<string, string> = {
+  indicator_name: 'Indicator',
+  subgroup_name: 'Subgroup',
+  area_name: 'Area',
+  area_code: 'Area code',
+  area_level: 'Level',
+  parent_code: 'Parent code',
+  geo_parent_code: 'Parent area',
+  time_name: 'Year',
+  data_value: 'Value',
+  datavalue: 'Value',
+  source_name: 'Source',
+};
+
+export function previewColumnLabel(column: string): string {
+  const key = column.trim().toLowerCase();
+  const known = COLUMN_LABELS[key];
+  if (known) {
+    return known;
+  }
+  const generic = /^column_(\d+)$/.exec(key);
+  if (generic) {
+    return `Column ${generic[1]}`;
+  }
+  return key
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }
 
 function placesFromPreview(preview: DatasetFilePreview): GeoPlace[] {
