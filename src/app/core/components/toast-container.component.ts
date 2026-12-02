@@ -104,7 +104,7 @@ const TOAST_STYLES: Record<
         </div>
         <button
           type="button"
-          class="shrink-0 cursor-pointer rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+          class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-nbs-muted transition-colors hover:bg-nbs-surface hover:text-nbs-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
           [attr.aria-label]="dismissLabel(toast)"
           (click)="dismiss(toast.id)"
         >

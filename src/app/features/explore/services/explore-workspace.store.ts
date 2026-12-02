@@ -22,6 +22,7 @@ import {
   ExploreIndicator,
   RegionalValue,
 } from '@app/features/explore/models/explore.model';
+import { downloadTextFile } from '@app/features/explore/utils/chart-export.util';
 import { ExploreDataService } from '@app/features/explore/services/explore-data.service';
 import {
   AreaFilterValue,
@@ -391,6 +392,22 @@ export class ExploreWorkspaceStore {
 
   retryGrain(): void {
     this.grainRetry.update((count) => count + 1);
+  }
+
+  exportTableCsv(): void {
+    const indicator = this.selectedIndicator();
+    if (!indicator) {
+      return;
+    }
+    const header = `Place,${this.measureLabel()}`;
+    const lines = this.tablePlaces().map((row) => {
+      const name = `"${row.region.replaceAll('"', '""')}"`;
+      return `${name},${row.value}`;
+    });
+    downloadTextFile(
+      `${indicator.id}-${this.displayGrain()}.csv`,
+      [header, ...lines].join('\n'),
+    );
   }
 
   retryLoad(): void {

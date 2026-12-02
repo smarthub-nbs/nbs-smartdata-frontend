@@ -1,0 +1,73 @@
+@if (workspace.placesLoading() && workspace.overviewCards().length === 0) {
+  <div
+    class="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+    aria-busy="true"
+    aria-live="polite"
+  >
+    <span class="sr-only">Loading national figures</span>
+    <div
+      class="nbs-kpi h-36 animate-pulse bg-nbs-surface motion-reduce:animate-none"
+    ></div>
+    <div class="grid gap-3">
+      <div
+        class="nbs-kpi h-[4.25rem] animate-pulse bg-nbs-surface motion-reduce:animate-none"
+      ></div>
+      <div
+        class="nbs-kpi h-[4.25rem] animate-pulse bg-nbs-surface motion-reduce:animate-none"
+      ></div>
+    </div>
+  </div>
+} @else {
+  @if (workspace.nationalHero(); as hero) {
+    <div class="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <button
+        type="button"
+        class="nbs-kpi cursor-pointer text-left transition-colors duration-200 hover:border-nbs-primary/40 hover:bg-nbs-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+        (click)="workspace.drill({ key: hero.key, label: hero.label })"
+      >
+        <p class="text-xs font-medium uppercase tracking-wide text-nbs-muted">
+          {{ hero.label }}
+        </p>
+        <p class="mt-2 text-3xl font-semibold tabular-nums text-nbs-ink">
+          {{ workspace.formatCensus(hero.value) }}
+        </p>
+        <p class="mt-1 text-xs text-nbs-muted">
+          {{ workspace.measureLabel() }}
+        </p>
+        <p
+          class="mt-3 flex items-center gap-1 text-xs font-medium text-nbs-primary"
+        >
+          {{ workspace.overviewAction(hero.key) }}
+          <span aria-hidden="true">→</span>
+        </p>
+      </button>
+      <div class="grid gap-3">
+        @for (part of workspace.nationalParts(); track $index) {
+          <button
+            type="button"
+            class="nbs-kpi cursor-pointer py-4 text-left transition-colors duration-200 hover:border-nbs-primary/40 hover:bg-nbs-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+            (click)="workspace.drill({ key: part.key, label: part.label })"
+          >
+            <p
+              class="text-xs font-medium uppercase tracking-wide text-nbs-muted"
+            >
+              {{ part.label }}
+            </p>
+            <p class="mt-1 text-xl font-semibold tabular-nums text-nbs-ink">
+              {{ workspace.formatCensus(part.value) }}
+            </p>
+            <p
+              class="mt-2 flex items-center gap-1 text-xs font-medium text-nbs-primary"
+            >
+              {{ workspace.overviewAction(part.key) }}
+              <span aria-hidden="true">→</span>
+            </p>
+          </button>
+        }
+      </div>
+    </div>
+  }
+}
+<p class="text-xs text-nbs-muted">
+  Mainland and Island make up Tanzania; they are not extra people.
+</p>

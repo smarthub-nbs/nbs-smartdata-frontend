@@ -18,7 +18,7 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
           class="text-nbs-muted/60"
         />
       }
-      <p class="mt-3 text-sm font-medium text-slate-900">{{ title() }}</p>
+      <p class="mt-3 text-sm font-medium text-nbs-ink">{{ title() }}</p>
       @if (message()) {
         <p class="mt-1 max-w-sm text-sm text-nbs-muted">{{ message() }}</p>
       }

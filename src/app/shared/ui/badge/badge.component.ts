@@ -14,7 +14,7 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   warning: 'border-nbs-warning-border bg-nbs-warning-soft text-nbs-warning',
   danger: 'border-nbs-danger-border bg-nbs-danger-soft text-nbs-danger',
   info: 'border-nbs-info-border bg-nbs-info-soft text-nbs-info',
-  neutral: 'border-slate-200 bg-slate-100 text-slate-700',
+  neutral: 'border-nbs-border bg-nbs-surface text-nbs-ink',
   primary: 'border-nbs-primary/20 bg-nbs-primary-soft text-nbs-primary',
 };
 
@@ -23,7 +23,7 @@ const DOT_CLASSES: Record<BadgeVariant, string> = {
   warning: 'bg-nbs-warning',
   danger: 'bg-nbs-danger',
   info: 'bg-nbs-info',
-  neutral: 'bg-slate-500',
+  neutral: 'bg-nbs-muted',
   primary: 'bg-nbs-primary',
 };
 

@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
 import { ApiService } from '@app/core/services/api.service';
+import { AdminDatasetJobService } from '@app/features/admin/services/admin-dataset-job.service';
+import { AdminTaxonomyService } from '@app/features/admin/services/admin-taxonomy.service';
 import {
   AdminDatasetDraft,
   AdminDatasetFile,
@@ -38,39 +40,44 @@ import {
   resolveDatasetMetadata,
   resolveDatasetTitle,
 } from '@app/features/admin/utils/dataset-metadata.util';
+import {
+  toAdminMetadata,
+  toAdminRecord,
+  toFile,
+  toQueueParams,
+  toQueueResponse,
+  toTagLink,
+  toVersion,
+} from '@app/features/admin/services/admin-dataset-record.mapper';
 
 @Injectable({ providedIn: 'root' })
 export class AdminDatasetWorkflowService {
   private readonly api = inject(ApiService);
+  private readonly taxonomy = inject(AdminTaxonomyService);
+  private readonly jobs = inject(AdminDatasetJobService);
 
   listCategories(): Observable<BackendAdminCategory[]> {
-    return this.api.get<BackendAdminCategory[]>('/v1/dataset/categories/');
+    return this.taxonomy.listCategories();
   }
 
   listTags(): Observable<BackendAdminTag[]> {
-    return this.api.get<BackendAdminTag[]>('/v1/dataset/tags/');
+    return this.taxonomy.listTags();
   }
 
   listRegions(): Observable<BackendAdminRegion[]> {
-    return this.api.get<BackendAdminRegion[]>('/v1/dataset/regions/');
+    return this.taxonomy.listRegions();
   }
 
   createRegion(name: string): Observable<BackendAdminRegion> {
-    return this.api.post<BackendAdminRegion>('/v1/dataset/regions/', {
-      name: name.trim(),
-    });
+    return this.taxonomy.createRegion(name);
   }
 
   updateRegion(id: string, name: string): Observable<BackendAdminRegion> {
-    return this.api.patch<BackendAdminRegion>(`/v1/dataset/regions/${id}/`, {
-      name: name.trim(),
-    });
+    return this.taxonomy.updateRegion(id, name);
   }
 
   deleteRegion(id: string): Observable<void> {
-    return this.api
-      .delete(`/v1/dataset/regions/${id}/`)
-      .pipe(map(() => undefined));
+    return this.taxonomy.deleteRegion(id);
   }
 
   listAdminQueue(
@@ -79,9 +86,9 @@ export class AdminDatasetWorkflowService {
     return this.api
       .get<BackendAdminQueueResponse>(
         '/v1/dataset/admin-queue/',
-        this.toQueueParams(params),
+        toQueueParams(params),
       )
-      .pipe(map((response) => this.toQueueResponse(response)));
+      .pipe(map((response) => toQueueResponse(response)));
   }
 
   getAdminQueueSummary(): Observable<AdminDatasetQueueSummary> {
@@ -100,7 +107,7 @@ export class AdminDatasetWorkflowService {
           summaries.map((item) =>
             this.api
               .get<BackendAdminDataset>(`/v1/dataset/${item.id}/`)
-              .pipe(map((dataset) => this.toAdminRecord(dataset))),
+              .pipe(map((dataset) => toAdminRecord(dataset))),
           ),
         );
       }),
@@ -110,7 +117,7 @@ export class AdminDatasetWorkflowService {
   getDataset(id: string): Observable<AdminDatasetRecord> {
     return this.api
       .get<BackendAdminDataset>(`/v1/dataset/${id}/`)
-      .pipe(map((dataset) => this.toAdminRecord(dataset)));
+      .pipe(map((dataset) => toAdminRecord(dataset)));
   }
 
   updateDatasetCategory(
@@ -125,7 +132,7 @@ export class AdminDatasetWorkflowService {
   getMetadata(id: string): Observable<AdminDatasetMetadata> {
     return this.api
       .get<BackendAdminDataset>(`/v1/dataset/${id}/`)
-      .pipe(map((dataset) => this.toAdminMetadata(dataset)));
+      .pipe(map((dataset) => toAdminMetadata(dataset)));
   }
 
   saveMetadata(
@@ -185,7 +192,7 @@ export class AdminDatasetWorkflowService {
         map((tagLinks) =>
           tagLinks
             .filter((link) => matchesDatasetId(link.dataset, datasetId))
-            .map((link) => this.toTagLink(link)),
+            .map((link) => toTagLink(link)),
         ),
       );
   }
@@ -206,15 +213,15 @@ export class AdminDatasetWorkflowService {
       map(({ versions, files, tagLinks }) => ({
         versions: versions
           .filter((version) => matchesDatasetId(version.dataset, datasetId))
-          .map((version) => this.toVersion(version)),
+          .map((version) => toVersion(version)),
         files: files
           .filter((file) =>
             matchesDatasetId(file.dataset_version?.dataset, datasetId),
           )
-          .map((file) => this.toFile(file)),
+          .map((file) => toFile(file)),
         tagLinks: tagLinks
           .filter((link) => matchesDatasetId(link.dataset, datasetId))
-          .map((link) => this.toTagLink(link)),
+          .map((link) => toTagLink(link)),
       })),
     );
   }
@@ -238,40 +245,27 @@ export class AdminDatasetWorkflowService {
   }
 
   createCategory(name: string): Observable<BackendAdminCategory> {
-    return this.api.post<BackendAdminCategory>('/v1/dataset/categories/', {
-      name: name.trim(),
-    });
+    return this.taxonomy.createCategory(name);
   }
 
   updateCategory(id: string, name: string): Observable<BackendAdminCategory> {
-    return this.api.patch<BackendAdminCategory>(
-      `/v1/dataset/categories/${id}/`,
-      { name: name.trim() },
-    );
+    return this.taxonomy.updateCategory(id, name);
   }
 
   deleteCategory(id: string): Observable<void> {
-    return this.api
-      .delete(`/v1/dataset/categories/${id}/`)
-      .pipe(map(() => undefined));
+    return this.taxonomy.deleteCategory(id);
   }
 
   createTag(name: string): Observable<BackendAdminTag> {
-    return this.api.post<BackendAdminTag>('/v1/dataset/tags/', {
-      name: name.trim(),
-    });
+    return this.taxonomy.createTag(name);
   }
 
   updateTag(id: string, name: string): Observable<BackendAdminTag> {
-    return this.api.patch<BackendAdminTag>(`/v1/dataset/tags/${id}/`, {
-      name: name.trim(),
-    });
+    return this.taxonomy.updateTag(id, name);
   }
 
   deleteTag(id: string): Observable<void> {
-    return this.api
-      .delete(`/v1/dataset/tags/${id}/`)
-      .pipe(map(() => undefined));
+    return this.taxonomy.deleteTag(id);
   }
 
   createDraftWithMetadata(
@@ -433,103 +427,44 @@ export class AdminDatasetWorkflowService {
     datasetIds: string[],
     reason?: string,
   ): Observable<DatasetBulkActionJob> {
-    return this.api.post<DatasetBulkActionJob>(
-      '/v1/dataset/admin-queue/bulk-action/',
-      {
-        action,
-        dataset_ids: datasetIds,
-        reason: reason ?? '',
-      },
-    );
+    return this.jobs.runBulkAction(action, datasetIds, reason);
   }
 
   getBulkActionJob(jobId: string): Observable<DatasetBulkActionJobDetail> {
-    return this.api.get<DatasetBulkActionJobDetail>(
-      `/v1/dataset/admin-queue/bulk-action/jobs/${jobId}/`,
-    );
+    return this.jobs.getBulkActionJob(jobId);
   }
 
   listBulkActionJobs(
     page = 1,
     pageSize = 10,
   ): Observable<DatasetBulkActionJobListPayload> {
-    return this.api.get<DatasetBulkActionJobListPayload>(
-      '/v1/dataset/admin-queue/bulk-action/jobs/',
-      {
-        page: String(page),
-        page_size: String(pageSize),
-      },
-    );
+    return this.jobs.listBulkActionJobs(page, pageSize);
   }
 
   runBulkUpload(
     items: DatasetBulkUploadItemInput[],
     options?: { publishAfterUpload?: boolean; reason?: string },
   ): Observable<DatasetBulkUploadJob> {
-    const formData = new FormData();
-    formData.append(
-      'items',
-      JSON.stringify(
-        items.map((item) => ({
-          dataset_id: item.datasetId,
-          ...(item.datasetVersionId
-            ? { dataset_version_id: item.datasetVersionId }
-            : {}),
-          is_primary: item.isPrimary ?? true,
-        })),
-      ),
-    );
-    for (const item of items) {
-      formData.append('files', item.file, item.file.name);
-    }
-    formData.append(
-      'publish_after_upload',
-      String(options?.publishAfterUpload ?? false),
-    );
-    if (options?.reason) {
-      formData.append('reason', options.reason);
-    }
-    return this.api.postMultipart<DatasetBulkUploadJob>(
-      '/v1/dataset/admin-queue/bulk-upload/',
-      formData,
-    );
+    return this.jobs.runBulkUpload(items, options);
   }
 
   getBulkUploadJob(jobId: string): Observable<DatasetBulkUploadJob> {
-    return this.api.get<DatasetBulkUploadJob>(
-      `/v1/dataset/admin-queue/bulk-upload/jobs/${jobId}/`,
-    );
+    return this.jobs.getBulkUploadJob(jobId);
   }
 
   listBulkUploadJobs(
     page = 1,
     pageSize = 10,
   ): Observable<DatasetBulkUploadJobListPayload> {
-    return this.api.get<DatasetBulkUploadJobListPayload>(
-      '/v1/dataset/admin-queue/bulk-upload/jobs/',
-      {
-        page: String(page),
-        page_size: String(pageSize),
-      },
-    );
+    return this.jobs.listBulkUploadJobs(page, pageSize);
   }
 
   listStatusHistory(datasetId: string): Observable<BackendStatusHistory[]> {
-    return this.api.get<BackendStatusHistory[]>('/v1/dataset/status-history/', {
-      dataset: datasetId,
-    });
+    return this.jobs.listStatusHistory(datasetId);
   }
 
   listAuditLogs(datasetId: string): Observable<BackendAuditLog[]> {
-    return this.api
-      .get<BackendAuditLog[]>('/v1/dataset/audit-logs/', {
-        dataset: datasetId,
-      })
-      .pipe(
-        map((logs) =>
-          logs.filter((log) => matchesDatasetId(log.dataset, datasetId)),
-        ),
-      );
+    return this.jobs.listAuditLogs(datasetId);
   }
 
   private ensureTagLink(
@@ -577,132 +512,5 @@ export class AdminDatasetWorkflowService {
         );
       }),
     );
-  }
-
-  private toQueueParams(
-    params: AdminDatasetQueueParams,
-  ): Record<string, string> {
-    const query: Record<string, string> = {};
-    const search = params.q?.trim();
-
-    if (search) {
-      query['q'] = search;
-    }
-    if (params.status) {
-      query['status'] = params.status;
-    }
-    if (params.page) {
-      query['page'] = String(params.page);
-    }
-    if (params.pageSize) {
-      query['page_size'] = String(params.pageSize);
-    }
-
-    return query;
-  }
-
-  private toQueueResponse(
-    response: BackendAdminQueueResponse,
-  ): AdminDatasetQueueResponse {
-    return {
-      items: response.items.map((item) => ({
-        id: item.id,
-        slug: item.slug,
-        status: item.status,
-        visibility: item.visibility,
-        categorySlug: item.category_slug,
-        categoryName: item.category_name,
-        title: item.title ?? item.slug,
-        hasMetadata: item.has_metadata,
-        hasFile: item.has_file,
-        hasTag: item.has_tag,
-        primaryFileId: item.primary_file_id,
-      })),
-      pagination: {
-        page: response.pagination.page,
-        pageSize: response.pagination.page_size,
-        totalPages: response.pagination.total_pages,
-        totalItems: response.pagination.total_items,
-        hasNext: response.pagination.has_next,
-        hasPrevious: response.pagination.has_previous,
-        next: response.pagination.next,
-        previous: response.pagination.previous,
-      },
-    };
-  }
-
-  private toAdminRecord(dataset: BackendAdminDataset): AdminDatasetRecord {
-    const files =
-      dataset.versions?.flatMap((version) => version.files ?? []) ?? [];
-    const primary = files.find((file) => file.is_primary) ?? files[0] ?? null;
-
-    return {
-      id: dataset.id,
-      slug: dataset.slug,
-      status: dataset.status,
-      visibility: dataset.visibility,
-      categorySlug: dataset.category?.slug ?? null,
-      categoryName: dataset.category?.name ?? null,
-      title: resolveDatasetTitle(dataset.metadata, dataset.slug),
-      hasMetadata: (dataset.metadata?.length ?? 0) > 0,
-      hasFile: files.length > 0,
-      hasTag: (dataset.tags?.length ?? 0) > 0,
-      primaryFileId: primary?.id ?? null,
-    };
-  }
-
-  private toAdminMetadata(dataset: BackendAdminDataset): AdminDatasetMetadata {
-    const metadata = resolveDatasetMetadata(dataset.metadata);
-    return {
-      metadataId: metadata?.id ?? null,
-      title: metadata?.title ?? '',
-      description: metadata?.description ?? '',
-      license: metadata?.license ?? 'Open Government Licence - Tanzania',
-      frequency: this.toFrequencyValue(metadata?.frequency),
-      region: metadata?.region ?? 'National',
-      year: metadata?.year ?? null,
-      publisher: metadata?.publisher_name ?? 'NBS',
-    };
-  }
-
-  private toVersion(version: BackendDatasetVersion): AdminDatasetVersion {
-    return {
-      id: version.id,
-      versionNumber: version.version_number,
-      changelog: version.changelog,
-    };
-  }
-
-  private toFile(file: BackendDatasetFile): AdminDatasetFile {
-    return {
-      id: file.id,
-      filename: file.filename,
-      fileFormat: file.file_format,
-      fileSize: file.file_size,
-      isPrimary: file.is_primary,
-      validationStatus: file.validation_status,
-    };
-  }
-
-  private toTagLink(link: BackendDatasetTagLink): AdminDatasetTagLink {
-    return {
-      linkId: link.id,
-      tagId: link.tag.id,
-      tagName: link.tag.name,
-      tagSlug: link.tag.slug,
-    };
-  }
-
-  private toFrequencyValue(
-    frequency: string | undefined,
-  ): DatasetFrequencyValue {
-    switch ((frequency ?? '').toLowerCase()) {
-      case 'quarterly':
-        return 'quarterly';
-      case 'monthly':
-        return 'monthly';
-      default:
-        return 'annual';
-    }
   }
 }

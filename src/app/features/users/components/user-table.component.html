@@ -12,7 +12,7 @@
             (click)="toggleSort('email')"
           >
             User
-            <span class="text-xs text-slate-400" aria-hidden="true">{{
+            <span class="text-xs text-nbs-muted" aria-hidden="true">{{
               sortIndicator('email')
             }}</span>
           </button>
@@ -39,7 +39,7 @@
             (click)="toggleSort('last_login_at')"
           >
             Last login
-            <span class="text-xs text-slate-400" aria-hidden="true">{{
+            <span class="text-xs text-nbs-muted" aria-hidden="true">{{
               sortIndicator('last_login_at')
             }}</span>
           </button>
@@ -58,19 +58,19 @@
                 class="flex items-center gap-4 animate-pulse"
                 aria-hidden="true"
               >
-                <div class="size-8 shrink-0 rounded-full bg-slate-200"></div>
+                <div class="size-8 shrink-0 rounded-full bg-nbs-surface"></div>
                 <div class="flex-1 space-y-2">
-                  <div class="h-3.5 w-40 rounded bg-slate-200"></div>
-                  <div class="h-3 w-56 rounded bg-slate-200"></div>
+                  <div class="h-3.5 w-40 rounded bg-nbs-surface"></div>
+                  <div class="h-3 w-56 rounded bg-nbs-surface"></div>
                 </div>
                 <div
-                  class="hidden h-5 w-20 rounded-full bg-slate-200 sm:block"
+                  class="hidden h-5 w-20 rounded-full bg-nbs-surface sm:block"
                 ></div>
                 <div
-                  class="hidden h-5 w-28 rounded-full bg-slate-200 md:block"
+                  class="hidden h-5 w-28 rounded-full bg-nbs-surface md:block"
                 ></div>
                 <div
-                  class="hidden h-3.5 w-32 rounded bg-slate-200 lg:block"
+                  class="hidden h-3.5 w-32 rounded bg-nbs-surface lg:block"
                 ></div>
               </div>
             </td>
@@ -86,7 +86,7 @@
           <td colspan="5" class="px-6 py-16 text-center">
             <div class="mx-auto flex max-w-sm flex-col items-center">
               <span
-                class="flex size-12 items-center justify-center rounded-full bg-slate-100 text-nbs-muted"
+                class="flex size-12 items-center justify-center rounded-full bg-nbs-surface text-nbs-muted"
               >
                 @if (facade.hasActiveFilters()) {
                   <app-icon name="search" [size]="22" />
@@ -150,7 +150,7 @@
             </td>
             <td class="px-4 py-3">
               @if (user.groups.length === 0) {
-                <span class="text-xs text-slate-400">—</span>
+                <span class="text-xs text-nbs-muted">—</span>
               } @else {
                 <div class="flex max-w-xs flex-wrap gap-1">
                   @for (group of user.groups; track group) {
@@ -181,13 +181,13 @@
               @if (user.lastLoginAt) {
                 {{ user.lastLoginAt | date: 'medium' }}
               } @else {
-                <span class="text-slate-400">Never</span>
+                <span class="text-nbs-muted">Never</span>
               }
             </td>
             <td class="px-6 py-3 text-right">
               <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-md p-1 text-slate-400 transition-colors duration-200 hover:text-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 group-hover:text-nbs-primary"
+                class="inline-flex items-center justify-center rounded-md p-1 text-nbs-muted transition-colors duration-200 hover:text-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 group-hover:text-nbs-primary"
                 [class.text-nbs-primary]="isSelected(user)"
                 [attr.aria-label]="'Open ' + user.displayName + ' details'"
                 (click)="$event.stopPropagation(); selectRow(user)"

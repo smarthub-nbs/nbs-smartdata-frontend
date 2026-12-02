@@ -52,7 +52,7 @@ import { formControlClasses } from '@shared/ui/utils/form-control-styles';
         @if (isPassword()) {
           <button
             type="button"
-            class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none focus-visible:text-nbs-primary disabled:cursor-not-allowed disabled:opacity-60"
+            class="absolute inset-y-0 right-0 flex items-center px-3 text-nbs-muted transition-colors hover:text-nbs-ink focus:outline-none focus-visible:text-nbs-primary disabled:cursor-not-allowed disabled:opacity-60"
             [disabled]="fieldDisabled()"
             [attr.aria-label]="
               showPassword() ? 'Hide password' : 'Show password'
@@ -98,7 +98,7 @@ export class TextInputComponent implements ControlValueAccessor {
   protected readonly inputClasses = computed(() => {
     const padding = this.isPassword() ? 'pl-3 pr-10' : 'px-3';
     const readOnly =
-      'read-only:cursor-not-allowed read-only:bg-slate-50 read-only:text-slate-500 read-only:focus:ring-0';
+      'read-only:cursor-not-allowed read-only:bg-nbs-surface read-only:text-nbs-muted read-only:focus:ring-0';
     return `${formControlClasses({ error: !!this.error(), padding })} ${readOnly}`;
   });
 
