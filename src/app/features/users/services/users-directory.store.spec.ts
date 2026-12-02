@@ -19,6 +19,7 @@ const reviewer: ManagedUser = {
   isVerified: true,
   isStaff: false,
   isSuperuser: false,
+  accountOrigin: 'staff',
   groups: ['reviewer'],
   createdAt: '2026-01-01',
   lastLogin: null,

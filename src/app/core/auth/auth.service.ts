@@ -17,7 +17,11 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { UserProfile, UserRole } from '@app/core/models/user.model';
+import {
+  AccountOrigin,
+  UserProfile,
+  UserRole,
+} from '@app/core/models/user.model';
 import { CsrfService } from '@app/core/auth/csrf.service';
 import { ToastService } from '@app/core/services/toast.service';
 import { roleFromApi } from '@app/core/auth/auth-role';
@@ -75,6 +79,7 @@ interface CurrentUserResponse {
   is_verified: boolean;
   is_staff: boolean;
   is_superuser: boolean;
+  account_origin?: AccountOrigin;
   roles: string[];
 }
 
@@ -418,6 +423,7 @@ export class AuthService {
         name: parsed.name ?? '',
         email: parsed.email ?? '',
         role: parsed.role ?? 'member',
+        accountOrigin: parsed.accountOrigin ?? 'staff',
         initials: parsed.initials ?? 'NU',
         isVerified: parsed.isVerified ?? false,
       };
@@ -436,6 +442,10 @@ export class AuthService {
       name: resolvedName,
       email: user.email,
       role: roleFromApi(user),
+      accountOrigin:
+        user.account_origin === 'public' || user.account_origin === 'social'
+          ? user.account_origin
+          : 'staff',
       initials: this.buildInitials(resolvedName),
       isVerified: user.is_verified,
     };

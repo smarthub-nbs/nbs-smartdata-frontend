@@ -184,6 +184,18 @@ export class UserDetailPanelComponent {
     );
   }
 
+  protected memberOnlyAccount(): boolean {
+    const origin = this.store.selectedUser()?.accountOrigin;
+    return origin === 'public' || origin === 'social';
+  }
+
+  protected groupLocked(name: string): boolean {
+    return (
+      this.isBaselineGroup(name) ||
+      (this.memberOnlyAccount() && name !== BASELINE_USER_GROUP)
+    );
+  }
+
   protected togglePermissions(): void {
     this.showPermissions.update((open) => !open);
   }

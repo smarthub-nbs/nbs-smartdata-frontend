@@ -14,6 +14,7 @@ const profile: UserProfile = {
   name: 'Asha Mushi',
   email: 'asha@nbs.go.tz',
   role: 'member',
+  accountOrigin: 'staff',
   initials: 'AM',
   isVerified: true,
 };

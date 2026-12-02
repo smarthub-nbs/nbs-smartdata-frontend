@@ -166,6 +166,10 @@ export class UserManagementService {
       isVerified: item.is_verified,
       isStaff: item.is_staff,
       isSuperuser: item.is_superuser,
+      accountOrigin:
+        item.account_origin === 'public' || item.account_origin === 'social'
+          ? item.account_origin
+          : 'staff',
       groups: [...item.groups],
       createdAt: item.created_at,
       lastLogin: item.last_login,

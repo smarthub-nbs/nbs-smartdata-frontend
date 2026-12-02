@@ -21,4 +21,21 @@ describe('roleFromApi', () => {
     expect(roleFromApi({ ...flags, roles: ['editor'] })).toBe('publisher');
     expect(roleFromApi({ ...flags, roles: ['developer'] })).toBe('developer');
   });
+
+  it('keeps a public or social account as a member', () => {
+    expect(
+      roleFromApi({
+        ...flags,
+        roles: ['editor', 'admin'],
+        account_origin: 'public',
+      }),
+    ).toBe('member');
+    expect(
+      roleFromApi({
+        ...flags,
+        roles: ['editor'],
+        account_origin: 'social',
+      }),
+    ).toBe('member');
+  });
 });

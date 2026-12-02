@@ -89,7 +89,7 @@
               [class.border-nbs-border]="!isGroupSelected(group.name)"
               [class.text-nbs-secondary]="!isGroupSelected(group.name)"
               [class.hover:border-nbs-primary]="
-                !isGroupSelected(group.name) && !isBaselineGroup(group.name)
+                !isGroupSelected(group.name) && !groupLocked(group.name)
               "
             >
               <input
@@ -98,7 +98,7 @@
                 [checked]="
                   isGroupSelected(group.name) || isBaselineGroup(group.name)
                 "
-                [disabled]="isBaselineGroup(group.name)"
+                [disabled]="groupLocked(group.name)"
                 (change)="toggleGroup(group.name, $any($event.target).checked)"
               />
               <span class="flex-1">{{ formatGroupLabel(group.name) }}</span>
@@ -112,7 +112,13 @@
             </label>
           }
         </div>
-        @if (isBaselineGroup('user')) {
+        @if (memberOnlyAccount()) {
+          <p class="mt-2 text-xs text-nbs-muted">
+            This account was opened by public registration or Google or GitHub.
+            It stays a member. Create an NBS account to assign a publishing
+            role.
+          </p>
+        } @else if (isBaselineGroup('user')) {
           <p class="mt-2 text-xs text-nbs-muted">
             The {{ formatGroupLabel('user') }} role is always assigned and
             cannot be removed.

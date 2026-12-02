@@ -20,6 +20,7 @@ const activeUser: ManagedUser = {
   isVerified: true,
   isStaff: false,
   isSuperuser: false,
+  accountOrigin: 'staff',
   groups: ['user'],
   createdAt: '2025-01-01T00:00:00Z',
   lastLogin: null,
