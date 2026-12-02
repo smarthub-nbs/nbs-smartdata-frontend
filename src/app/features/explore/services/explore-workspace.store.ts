@@ -26,6 +26,10 @@ import { downloadTextFile } from '@app/shared/charts/chart-export.util';
 import { ExploreDataService } from '@app/features/explore/services/explore-data.service';
 import { groupExploreIndicators } from '@app/features/explore/utils/explore-indicator-groups.util';
 import {
+  exploreQueryParams,
+  exploreRouteAction,
+} from '@app/features/explore/utils/explore-route.util';
+import {
   exploreCsvFile,
   exploreDisplayGrain,
   exploreTablePlaces,
@@ -56,7 +60,6 @@ import {
   publicIndicatorLead,
   regionsForMacro,
   selectedRegionKey,
-  serializeFrame,
   sortOverviewCards,
 } from '@app/shared/geo/census-geo.util';
 
@@ -422,31 +425,29 @@ export class ExploreWorkspaceStore {
 
   private applySearchParams(params: ParamMap, fromCatalog: boolean): void {
     const requested = params.get('indicator');
-    const known = requested
-      ? this.exploreData.getIndicator(requested)
-      : undefined;
     const catalog = this.exploreData.catalogLoadState();
-
-    if (known) {
-      this.applyIndicator(known.id, false);
-    } else if (fromCatalog && catalog.status === 'success') {
-      const byTopic = requested
-        ? catalog.data.find((item) => item.topicSlug === requested)
-        : undefined;
-      const fallback = byTopic?.id ?? this.exploreData.getDefaultIndicatorId();
-      if (!fallback) {
-        return;
-      }
-      this.applyIndicator(fallback, false);
-      this.frame.set(OVERVIEW_FRAME);
-      this.writeExploreParams('replace');
-      return;
-    } else if (!this.exploreData.getIndicator(this.selectedId())) {
+    const action = exploreRouteAction({
+      requestedId: requested,
+      known: requested
+        ? this.exploreData.getIndicator(requested)
+        : undefined,
+      fromCatalog,
+      catalogReady: catalog.status === 'success',
+      catalog: catalog.status === 'success' ? catalog.data : [],
+      defaultId: this.exploreData.getDefaultIndicatorId(),
+      current: this.exploreData.getIndicator(this.selectedId()),
+    });
+    if (!action) {
       return;
     }
 
-    const indicator = this.exploreData.getIndicator(this.selectedId());
-    if (indicator?.kind !== 'census-geo') {
+    this.applyIndicator(action.indicatorId, false);
+    if (action.replaceOverview) {
+      this.frame.set(OVERVIEW_FRAME);
+      this.writeExploreParams('replace');
+      return;
+    }
+    if (!action.readFrame) {
       return;
     }
 
@@ -457,18 +458,14 @@ export class ExploreWorkspaceStore {
   }
 
   private writeExploreParams(history: 'push' | 'replace'): void {
-    const indicator = this.selectedIndicator();
-    const census = indicator?.kind === 'census-geo';
-    const serialized = census
-      ? serializeFrame(this.frame())
-      : { area: null, place: null };
+    const query = exploreQueryParams(
+      this.selectedId(),
+      this.selectedIndicator()?.kind === 'census-geo',
+      this.frame(),
+    );
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {
-        indicator: this.selectedId() || null,
-        area: census ? serialized.area : null,
-        place: census ? serialized.place : null,
-      },
+      queryParams: query,
       queryParamsHandling: 'merge',
       replaceUrl: history === 'replace',
     });
