@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import { DatasetEnrichmentService } from '@app/features/datasets/services/dataset-enrichment.service';
 
@@ -258,8 +258,8 @@ describe('DatasetEnrichmentService', () => {
     expect(offset).toBe(50);
   });
 
-  it('builds a national snapshot for census files', () => {
-    api.get.and.callFake(((url: string) => {
+  it('builds a national snapshot from the whole file, not the preview page', () => {
+    api.get.and.callFake(((url: string, params?: Record<string, string>) => {
       if (url.includes('/data/')) {
         return of({
           file_id: 'file-tisp',
@@ -286,8 +286,12 @@ describe('DatasetEnrichmentService', () => {
           offset: 0,
           limit: 1,
           returned_rows: 1,
-          total_rows: 3,
+          total_rows: 150,
         });
+      }
+
+      if (params?.['metric'] === 'count') {
+        return of(distinctChart(params['x_field']));
       }
 
       return of({
@@ -319,15 +323,22 @@ describe('DatasetEnrichmentService', () => {
     let kind = '';
     let figureKeys: string[] = [];
     let indicator = '';
+    let periods: string[] = [];
     service.getPreviewSnapshot('file-tisp').subscribe((snapshot) => {
       kind = snapshot.kind;
       figureKeys = snapshot.figures.map((figure) => figure.key);
       indicator = snapshot.citationFacts?.indicator ?? '';
+      periods = snapshot.citationFacts?.periods ?? [];
     });
 
     expect(kind).toBe('census');
     expect(figureKeys).toEqual(['TZ', 'TZMAIN']);
     expect(indicator).toBe('Population size');
+    expect(periods).toEqual(['2012', '2022']);
+    expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/file-tisp/data/', {
+      offset: '0',
+      limit: '1',
+    });
     expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/file-tisp/chart/', {
       chart_type: 'bar',
       limit: '12',
@@ -339,4 +350,87 @@ describe('DatasetEnrichmentService', () => {
       area_level: 'LVL1,LVL2',
     });
   });
+
+  it('does not cite a file that mixes indicators', () => {
+    api.get.and.callFake(((url: string, params?: Record<string, string>) => {
+      if (url.includes('/data/')) {
+        return of(censusPreview());
+      }
+      if (params?.['x_field'] === 'indicator_name') {
+        return of({
+          point_count: 2,
+          series: [
+            {
+              points: [{ label: 'Population size' }, { label: 'Households' }],
+            },
+          ],
+        });
+      }
+      return of(distinctChart(params?.['x_field'] ?? ''));
+    }) as ApiService['get']);
+
+    let kind = '';
+    service.getPreviewSnapshot('file-tisp').subscribe((snapshot) => {
+      kind = snapshot.kind;
+      expect(snapshot.citationFacts).toBeNull();
+    });
+
+    expect(kind).toBe('series');
+  });
+
+  it('does not cite a file when distinct values are missing or the file is empty', () => {
+    api.get.and.callFake(((url: string) => {
+      if (url.includes('/data/')) {
+        return of({
+          columns: ['area_name', 'area_level', 'data_value'],
+          rows: [],
+          offset: 0,
+          limit: 1,
+          returned_rows: 0,
+          total_rows: 0,
+        });
+      }
+      return throwError(() => new Error('No structured rows are available.'));
+    }) as ApiService['get']);
+
+    let kind = '';
+    service.getPreviewSnapshot('file-empty').subscribe((snapshot) => {
+      kind = snapshot.kind;
+      expect(snapshot.citationFacts).toBeNull();
+      expect(snapshot.figures).toEqual([]);
+    });
+
+    expect(kind).toBe('series');
+  });
 });
+
+function censusPreview() {
+  return {
+    columns: [
+      'indicator_name',
+      'area_name',
+      'area_code',
+      'area_level',
+      'time_name',
+      'data_value',
+    ],
+    rows: [],
+    offset: 0,
+    limit: 1,
+    returned_rows: 0,
+    total_rows: 150,
+  };
+}
+
+function distinctChart(field: string) {
+  const labels =
+    field === 'time_name'
+      ? ['2012', '2022']
+      : field === 'area_name'
+        ? ['Tanzania']
+        : ['Population size'];
+  return {
+    point_count: labels.length,
+    series: [{ points: labels.map((label) => ({ label })) }],
+  };
+}

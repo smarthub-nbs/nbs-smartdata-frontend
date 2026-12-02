@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import {
   Observable,
   catchError,
+  finalize,
   map,
   of,
   shareReplay,
@@ -64,11 +65,6 @@ interface RegisterRequest {
 interface RegisterResponse {
   access: string;
   refresh?: string;
-}
-
-interface CsrfResponse {
-  csrf_token: string;
-  header_name: string;
 }
 
 interface CurrentUserResponse {
@@ -203,9 +199,12 @@ export class AuthService {
         { headers, withCredentials: true },
       ),
     )
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.csrf.clearToken()),
+      )
       .subscribe({ error: () => undefined });
-    this.clearSession();
+    this.clearLocalSession();
     this.toast.dismissAll();
     if (options?.reason === 'idle') {
       void this.router.navigate(['/login'], {
@@ -361,10 +360,14 @@ export class AuthService {
   }
 
   private clearSession(): void {
+    this.clearLocalSession();
+    this.csrf.clearToken();
+  }
+
+  private clearLocalSession(): void {
     this.currentUser.set(null);
     this.accessToken.set(null);
     this.sessionActive.set(false);
-    this.csrf.clearToken();
     localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
     localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -391,18 +394,9 @@ export class AuthService {
   private withCsrf<T>(
     request: (headers: Record<string, string>) => Observable<T>,
   ): Observable<T> {
-    return this.http
-      .get<ApiEnvelope<CsrfResponse>>(
-        `${environment.apiBaseUrl}/v1/auth/csrf/`,
-        { withCredentials: true },
-      )
-      .pipe(
-        switchMap((response) =>
-          request({
-            [response.data.header_name]: response.data.csrf_token,
-          }),
-        ),
-      );
+    return this.csrf
+      .ensureToken()
+      .pipe(switchMap((header) => request({ [header.name]: header.value })));
   }
 
   private saveUser(user: UserProfile): void {

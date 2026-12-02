@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, of, switchMap } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import {
   DatasetChartPoint,
@@ -9,7 +9,7 @@ import {
   DatasetPreviewSnapshot,
   DatasetUpdateRecord,
 } from '@app/features/datasets/models/dataset.model';
-import { censusCitationFacts } from '@app/features/search/utils/series-citation.util';
+import { loadSeriesCitationFacts } from '@app/shared/citation/load-series-citation-facts';
 import {
   OVERVIEW_FRAME,
   displayAreaName,
@@ -150,9 +150,11 @@ export class DatasetEnrichmentService {
   }
 
   getPreviewSnapshot(fileId: string): Observable<DatasetPreviewSnapshot> {
-    return this.getFilePreview(fileId, { limit: 100 }).pipe(
-      switchMap((preview) => {
-        const facts = censusCitationFacts(preview.columns, preview.rows);
+    return forkJoin({
+      preview: this.getFilePreview(fileId, { limit: 1 }),
+      facts: loadSeriesCitationFacts(this.api, fileId),
+    }).pipe(
+      switchMap(({ preview, facts }) => {
         if (!hasCensusGeography(preview.columns) || !facts) {
           return of({
             kind: 'series' as const,

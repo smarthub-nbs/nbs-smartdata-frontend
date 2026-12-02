@@ -1,7 +1,8 @@
 import {
   censusCitationFacts,
+  citationFactsFromDistinct,
   seriesCitation,
-} from '@app/features/search/utils/series-citation.util';
+} from '@app/shared/citation/series-citation.util';
 
 describe('series citation', () => {
   const columns = ['indicator_name', 'area_name', 'time_name', 'data_value'];
@@ -44,6 +45,67 @@ describe('series citation', () => {
           data_value: 2,
         },
       ]),
+    ).toBeNull();
+  });
+
+  it('keeps periods that a 100-row page would miss and rejects a truncated field', () => {
+    expect(
+      citationFactsFromDistinct({
+        indicators: { labels: ['Population size'], pointCount: 1 },
+        periods: { labels: ['2012', '2022'], pointCount: 2 },
+        areas: { labels: ['Tanzania'], pointCount: 1 },
+      }),
+    ).toEqual({
+      indicator: 'Population size',
+      periods: ['2012', '2022'],
+    });
+
+    expect(
+      citationFactsFromDistinct({
+        indicators: { labels: ['Population size'], pointCount: 200 },
+        periods: { labels: ['2022'], pointCount: 1 },
+        areas: { labels: ['Tanzania'], pointCount: 1 },
+      }),
+    ).toBeNull();
+
+    expect(
+      citationFactsFromDistinct({
+        indicators: { labels: ['Population size'], pointCount: 1 },
+        periods: { labels: ['2012', '2022'], pointCount: 2 },
+        areas: { labels: ['Arusha'], pointCount: 200 },
+      }),
+    ).toEqual({
+      indicator: 'Population size',
+      periods: ['2012', '2022'],
+    });
+  });
+
+  it('returns nothing for mixed indicators, a missing field, or an empty file', () => {
+    expect(
+      citationFactsFromDistinct({
+        indicators: {
+          labels: ['Population size', 'Households'],
+          pointCount: 2,
+        },
+        periods: { labels: ['2022'], pointCount: 1 },
+        areas: { labels: ['Tanzania'], pointCount: 1 },
+      }),
+    ).toBeNull();
+
+    expect(
+      citationFactsFromDistinct({
+        indicators: null,
+        periods: { labels: ['2022'], pointCount: 1 },
+        areas: { labels: ['Tanzania'], pointCount: 1 },
+      }),
+    ).toBeNull();
+
+    expect(
+      citationFactsFromDistinct({
+        indicators: { labels: ['(blank)'], pointCount: 1 },
+        periods: { labels: [], pointCount: 0 },
+        areas: { labels: [], pointCount: 0 },
+      }),
     ).toBeNull();
   });
 

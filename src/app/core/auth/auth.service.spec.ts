@@ -474,4 +474,41 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBeFalse();
     expect(localStorage.getItem('nbs_user')).toBeNull();
   });
+
+  it('fetches the csrf token once and again only after sign-out', () => {
+    const signedIn = {
+      success: true,
+      message: 'ok',
+      data: { access: 'access-token' },
+    };
+    const profile = {
+      success: true,
+      message: 'ok',
+      data: currentUserResponse,
+    };
+
+    service.signInWithPassword('admin@example.com', 'secret').subscribe();
+    flushCsrf(httpMock);
+    httpMock.expectOne(`${apiBase}/v1/auth/login/`).flush(signedIn);
+    httpMock.expectOne(`${apiBase}/v1/auth/me/`).flush(profile);
+
+    service.signInWithPassword('admin@example.com', 'secret').subscribe();
+    httpMock.expectNone(`${apiBase}/v1/auth/csrf/`);
+    httpMock.expectOne(`${apiBase}/v1/auth/login/`).flush(signedIn);
+    httpMock.expectOne(`${apiBase}/v1/auth/me/`).flush(profile);
+
+    service.signOut();
+    const logout = httpMock.expectOne(`${apiBase}/v1/auth/logout/`);
+    expect(logout.request.headers.get('X-CSRFToken')).toBe('csrf-token');
+    logout.flush({ success: true, message: 'ok' });
+
+    service.refreshAccessToken().subscribe();
+    flushCsrf(httpMock);
+    httpMock.expectOne(`${apiBase}/v1/auth/refresh/`).flush({
+      success: true,
+      message: 'ok',
+      data: { access: 'after-logout' },
+    });
+    expect(service.getAccessToken()).toBe('after-logout');
+  });
 });

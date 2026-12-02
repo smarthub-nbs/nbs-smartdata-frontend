@@ -59,12 +59,14 @@ export class DatasetCatalogStore {
   private readonly queryReload$ = new Subject<string>();
   private readonly catalogLoad$ = new Subject<DatasetFilters>();
   private readonly facetLoad$ = new Subject<void>();
+  private readonly facetState = signal<AsyncState<null>>(idleState());
   private catalogInitStarted = false;
 
   readonly topics = this.topicsState.asReadonly();
   readonly tags = this.tagsState.asReadonly();
   readonly activeFilters = this.filters.asReadonly();
   readonly catalogLoadState = this.catalogState.asReadonly();
+  readonly facetLoadState = this.facetState.asReadonly();
   readonly filteredDatasets = computed(() => this.datasets());
 
   readonly regions = computed(() => [
@@ -167,29 +169,50 @@ export class DatasetCatalogStore {
 
     this.facetLoad$
       .pipe(
+        tap(() => this.facetState.set(loadingState())),
         switchMap(() =>
           forkJoin({
-            datasets: this.adapter.list(),
-            topics: this.adapter.listTopics(),
+            datasets: this.settle(
+              this.adapter.list(),
+              'Failed to load datasets.',
+            ),
+            topics: this.settle(
+              this.adapter.listTopics(),
+              'Failed to load topics.',
+            ),
             tags: environment.useMockApi
-              ? of([] as DatasetTagOption[])
-              : this.api
-                  .get<DatasetTagOption[]>('/v1/dataset/tags/')
-                  .pipe(catchError(() => of([] as DatasetTagOption[]))),
+              ? of(settled<DatasetTagOption[]>([]))
+              : this.settle(
+                  this.api.get<DatasetTagOption[]>('/v1/dataset/tags/'),
+                  'Failed to load tags.',
+                ),
           }),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(({ datasets, topics, tags }) => {
-        this.facetDatasets.update((existing) =>
-          mergeCatalogDatasets(existing, datasets),
-        );
-        this.topicsState.set(
-          buildPublishedTopics(topics, this.facetDatasets()),
-        );
-        this.tagsState.set(
-          tags.length > 0 ? tags : tagsFromDatasets(this.facetDatasets()),
-        );
+        if (datasets.value) {
+          this.facetDatasets.update((existing) =>
+            mergeCatalogDatasets(existing, datasets.value ?? []),
+          );
+        }
+        if (topics.value) {
+          this.topicsState.set(
+            buildPublishedTopics(topics.value, this.facetDatasets()),
+          );
+        }
+        if (tags.value) {
+          const resolved = tags.value;
+          this.tagsState.set(
+            resolved.length > 0
+              ? resolved
+              : tagsFromDatasets(this.facetDatasets()),
+          );
+        }
+        const message = [datasets.error, topics.error, tags.error]
+          .filter((item): item is string => item !== null)
+          .join(' ');
+        this.facetState.set(message ? errorState(message) : successState(null));
       });
   }
 
@@ -325,6 +348,18 @@ export class DatasetCatalogStore {
     this.facetLoad$.next();
   }
 
+  private settle<T>(
+    source: Observable<T>,
+    fallback: string,
+  ): Observable<Settled<T>> {
+    return source.pipe(
+      map((value) => settled(value)),
+      catchError((error: unknown) =>
+        of({ value: null, error: resolveErrorMessage(error, fallback) }),
+      ),
+    );
+  }
+
   private loadCatalog(): void {
     this.catalogLoad$.next({ ...this.filters() });
   }
@@ -417,4 +452,13 @@ function resolveErrorMessage(error: unknown, fallback: string): string {
     return error.message;
   }
   return fallback;
+}
+
+interface Settled<T> {
+  value: T | null;
+  error: string | null;
+}
+
+function settled<T>(value: T): Settled<T> {
+  return { value, error: null };
 }

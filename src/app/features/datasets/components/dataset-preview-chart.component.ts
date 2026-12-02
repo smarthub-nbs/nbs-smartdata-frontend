@@ -30,7 +30,7 @@ import {
   chartTooltipOptions,
 } from '@app/shared/charts/chart-colors.util';
 import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
-import { seriesCitation } from '@app/features/search/utils/series-citation.util';
+import { seriesCitation } from '@app/shared/citation/series-citation.util';
 import { ButtonComponent } from '@shared/ui';
 
 interface PendingChart {

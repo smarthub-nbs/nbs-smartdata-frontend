@@ -26,7 +26,7 @@ import { ExploreDataService } from '@app/features/explore/services/explore-data.
 import {
   SeriesCitation,
   seriesCitation,
-} from '@app/features/search/utils/series-citation.util';
+} from '@app/shared/citation/series-citation.util';
 import { groupExploreIndicators } from '@app/features/explore/utils/explore-indicator-groups.util';
 import {
   exploreQueryParams,

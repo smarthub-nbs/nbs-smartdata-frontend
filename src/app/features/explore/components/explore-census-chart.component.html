@@ -3,7 +3,10 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="nbs-section-title">{{ workspace.grainLabel() }}</h2>
-        @if (workspace.citationFor(workspace.selectedAreaLabel()); as citation) {
+        @if (
+          workspace.citationFor(workspace.selectedAreaLabel());
+          as citation
+        ) {
           <p class="mt-1 text-xs text-nbs-muted">
             {{ citation.line }}
             <a

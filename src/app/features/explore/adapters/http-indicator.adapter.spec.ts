@@ -236,7 +236,7 @@ describe('HttpIndicatorAdapter', () => {
 
     expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/file-1/data/', {
       offset: '0',
-      limit: '5',
+      limit: '100',
     });
     expect(indicator?.kind).toBe('census-geo');
     expect(indicator?.yField).toBe('data_value');
@@ -319,5 +319,93 @@ describe('HttpIndicatorAdapter', () => {
     });
 
     expect(count).toBe(0);
+  });
+
+  it('cites every period on the file when metadata has no unit', () => {
+    api.get.and.callFake(((url: string, params?: Record<string, string>) => {
+      if (url === '/v1/dataset/') {
+        return of([
+          {
+            id: 'dataset-1',
+            slug: 'population-size',
+            status: 'published',
+            category: { id: 'cat-1', name: 'Census', slug: 'census' },
+          },
+        ]);
+      }
+      if (url === '/v1/dataset/dataset-1/') {
+        return of({
+          id: 'dataset-1',
+          slug: 'population-size',
+          category: { id: 'cat-1', name: 'Census', slug: 'census' },
+          metadata: [
+            {
+              id: 'meta-1',
+              title: 'Population size',
+              description: 'Census population',
+            },
+          ],
+          versions: [
+            {
+              version_number: 1,
+              files: [
+                {
+                  id: 'file-1',
+                  filename: 'population.json',
+                  file_format: 'json',
+                  is_primary: true,
+                  is_safe: true,
+                },
+              ],
+            },
+          ],
+        });
+      }
+      if (url.includes('/data/')) {
+        return of({
+          columns: [
+            'indicator_name',
+            'area_name',
+            'area_level',
+            'time_name',
+            'data_value',
+          ],
+          rows: [
+            {
+              indicator_name: 'Population size',
+              area_name: 'Tanzania',
+              time_name: '2022',
+              data_value: 1,
+            },
+          ],
+          total_rows: 150,
+        });
+      }
+      if (params?.['metric'] === 'count') {
+        const field = params['x_field'];
+        const labels =
+          field === 'time_name'
+            ? ['2012', '2022']
+            : field === 'area_name'
+              ? ['Tanzania', 'Dodoma']
+              : ['Population size'];
+        return of({
+          point_count: labels.length,
+          series: [{ points: labels.map((label) => ({ label })) }],
+        });
+      }
+      return of({ series: [{ points: [] }] });
+    }) as ApiService['get']);
+
+    let indicator: ExploreIndicator | undefined;
+    adapter.list().subscribe((indicators) => {
+      indicator = indicators[0];
+    });
+
+    expect(indicator?.citationFacts).toEqual({
+      indicator: 'Population size',
+      periods: ['2012', '2022'],
+    });
+    expect(indicator?.measureUnit).toBe('');
   });
 });

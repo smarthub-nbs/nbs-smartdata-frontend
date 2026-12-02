@@ -7,7 +7,7 @@ import {
   RegionalValue,
   TimeSeriesPoint,
 } from '@app/features/explore/models/explore.model';
-import { censusCitationFacts } from '@app/features/search/utils/series-citation.util';
+import { loadSeriesCitationFacts } from '@app/shared/citation/load-series-citation-facts';
 import {
   GeoChartQuery,
   hasCensusGeography,
@@ -232,25 +232,29 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
           if (hasCensusGeography(columns)) {
             const yField = yFieldName(columns);
             const metadata = this.resolveMetadata(dataset.metadata);
-            const facts = censusCitationFacts(columns, rows);
-            return of({
-              id: dataset.id,
-              name: this.resolveTitle(metadata, dataset.slug),
-              unit: yField,
-              description:
-                metadata?.description?.trim() ||
-                'Official census geography for this indicator.',
-              topicSlug: dataset.category?.slug ?? 'uncategorized',
-              kind: 'census-geo' as const,
-              fileId,
-              yField,
-              overview: [],
-              timeSeries: [],
-              regional: [],
-              citationFacts: facts ?? undefined,
-              measureUnit: metadata?.unit?.trim() || '',
-              revision: metadata?.revision?.trim() || '',
-            } satisfies ExploreIndicator);
+            return loadSeriesCitationFacts(this.api, fileId).pipe(
+              map(
+                (facts) =>
+                  ({
+                    id: dataset.id,
+                    name: this.resolveTitle(metadata, dataset.slug),
+                    unit: yField,
+                    description:
+                      metadata?.description?.trim() ||
+                      'Official census geography for this indicator.',
+                    topicSlug: dataset.category?.slug ?? 'uncategorized',
+                    kind: 'census-geo' as const,
+                    fileId,
+                    yField,
+                    overview: [],
+                    timeSeries: [],
+                    regional: [],
+                    citationFacts: facts ?? undefined,
+                    measureUnit: metadata?.unit?.trim() || '',
+                    revision: metadata?.revision?.trim() || '',
+                  }) satisfies ExploreIndicator,
+              ),
+            );
           }
 
           const fields = this.pickFields(columns, rows);

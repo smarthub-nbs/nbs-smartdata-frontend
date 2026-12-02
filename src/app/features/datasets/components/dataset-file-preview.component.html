@@ -22,10 +22,10 @@
             [value]="view()"
             (change)="onViewChange($event)"
           >
+            <option value="all" [selected]="view() === 'all'">All rows</option>
             <option value="regions" [selected]="view() === 'regions'">
               Regions only
             </option>
-            <option value="all" [selected]="view() === 'all'">All rows</option>
           </select>
         </label>
         @if (view() === 'regions') {

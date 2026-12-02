@@ -7,7 +7,9 @@ import { DatasetAdapter } from '@app/features/datasets/adapters/dataset-adapter.
 import {
   BackendCategory,
   BackendDataset,
+  BackendDatasetFile,
   BackendDatasetMetadata,
+  BackendDatasetVersion,
 } from '@app/features/datasets/models/dataset-api.model';
 import {
   Dataset,
@@ -102,7 +104,7 @@ export class HttpDatasetAdapter implements DatasetAdapter {
     return {
       id: dataset.id,
       metadataId: metadata?.id ?? null,
-      primaryFileId: this.resolvePrimaryFileId(dataset),
+      primaryFileId: this.primaryFile(dataset)?.id ?? null,
       status: this.resolveStatus(dataset.status),
       ownerId: dataset.publisher_user_id ?? null,
       year,
@@ -110,7 +112,7 @@ export class HttpDatasetAdapter implements DatasetAdapter {
       description: metadata?.description?.trim() || '',
       topicSlug: topic?.slug ?? 'uncategorized',
       topicName: topic?.name ?? 'Uncategorized',
-      format: this.resolveFormat(dataset),
+      format: this.resolveFormat(this.primaryFile(dataset)),
       frequency: this.resolveFrequency(metadata?.frequency),
       region: metadata?.region?.trim() || '',
       keywords: this.resolveKeywords(dataset, topic?.slug),
@@ -167,40 +169,46 @@ export class HttpDatasetAdapter implements DatasetAdapter {
     );
   }
 
-  private resolvePrimaryFileId(dataset: BackendDataset): string | null {
-    const latestVersion = [...(dataset.versions ?? [])].sort(
-      (a, b) => Number(b.version_number) - Number(a.version_number),
-    )[0];
-    if (!latestVersion?.files?.length) {
-      return null;
+  private latestVersion(dataset: BackendDataset): BackendDatasetVersion | null {
+    const versions = dataset.versions ?? [];
+    let best: BackendDatasetVersion | null = null;
+    let bestRank = Number.NEGATIVE_INFINITY;
+    let foundRank = false;
+
+    for (const version of versions) {
+      const rank = finiteVersion(version.version_number);
+      if (rank === null) {
+        continue;
+      }
+      foundRank = true;
+      if (rank >= bestRank) {
+        best = version;
+        bestRank = rank;
+      }
     }
 
-    const primary =
-      latestVersion.files.find((file) => file.is_primary) ??
-      latestVersion.files[0];
-    return primary?.id ?? null;
+    if (foundRank) {
+      return best;
+    }
+    return versions.at(-1) ?? null;
   }
 
-  private resolveFormat(dataset: BackendDataset): DatasetFormat | null {
-    const fileFormat = dataset.versions
-      ?.flatMap((version) => version.files ?? [])
-      .map((file) => file.file_format.toUpperCase())
-      .find((format) =>
-        [
-          'CSV',
-          'TSV',
-          'TXT',
-          'XLS',
-          'XLSX',
-          'JSON',
-          'XML',
-          'SDMX',
-          'PDF',
-          'ZIP',
-        ].includes(format),
-      ) as DatasetFormat | undefined;
+  private primaryFile(dataset: BackendDataset): BackendDatasetFile | null {
+    const files = this.latestVersion(dataset)?.files ?? [];
+    if (files.length === 0) {
+      return null;
+    }
+    return files.find((file) => file.is_primary) ?? files[0];
+  }
 
-    return fileFormat ?? null;
+  private resolveFormat(
+    file: { file_format: string } | null,
+  ): DatasetFormat | null {
+    const fileFormat = file?.file_format.toUpperCase();
+    if (!fileFormat || !isDatasetFormat(fileFormat)) {
+      return null;
+    }
+    return fileFormat;
   }
 
   private resolveFrequency(
@@ -218,4 +226,34 @@ export class HttpDatasetAdapter implements DatasetAdapter {
         return null;
     }
   }
+}
+
+const DATASET_FORMATS = new Set<DatasetFormat>([
+  'CSV',
+  'TSV',
+  'TXT',
+  'XLS',
+  'XLSX',
+  'JSON',
+  'XML',
+  'SDMX',
+  'PDF',
+  'ZIP',
+]);
+
+function isDatasetFormat(value: string): value is DatasetFormat {
+  return DATASET_FORMATS.has(value as DatasetFormat);
+}
+
+function finiteVersion(
+  value: number | string | null | undefined,
+): number | null {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
 }

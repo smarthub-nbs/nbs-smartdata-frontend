@@ -58,7 +58,7 @@ type PreviewLoadState =
 
 const DEFAULT_QUERY: PreviewQuery = {
   page: 1,
-  view: 'regions',
+  view: 'all',
   regionKey: '',
 };
 
@@ -227,7 +227,7 @@ export class DatasetFilePreviewComponent {
           offset,
           ...geo,
         });
-        if (this.regionOptions().length > 0) {
+        if (query.view !== 'regions' || this.regionOptions().length > 0) {
           return table$;
         }
         if (geo.areaLevel === 'LVL3' && !geo.parentCode && offset === 0) {
