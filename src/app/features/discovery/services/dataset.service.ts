@@ -172,9 +172,7 @@ export class DatasetService {
           buildPublishedTopics(topics, this.facetDatasets()),
         );
         this.tagsState.set(
-          tags.length > 0
-            ? tags
-            : this.tagsFromDatasets(this.facetDatasets()),
+          tags.length > 0 ? tags : this.tagsFromDatasets(this.facetDatasets()),
         );
       });
   }
@@ -358,9 +356,7 @@ export class DatasetService {
     const byId = new Map(existing.map((dataset) => [dataset.id, dataset]));
     return incoming.map((dataset) => {
       const previous = byId.get(dataset.id);
-      return previous
-        ? this.mergeDatasetRecord(previous, dataset)
-        : dataset;
+      return previous ? this.mergeDatasetRecord(previous, dataset) : dataset;
     });
   }
 
@@ -371,9 +367,7 @@ export class DatasetService {
         return [...items, dataset];
       }
       return items.map((item) =>
-        item.id === dataset.id
-          ? this.mergeDatasetRecord(item, dataset)
-          : item,
+        item.id === dataset.id ? this.mergeDatasetRecord(item, dataset) : item,
       );
     };
 

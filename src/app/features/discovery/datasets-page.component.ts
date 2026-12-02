@@ -22,7 +22,6 @@ type CatalogView = 'cards' | 'table';
 
 @Component({
   selector: 'app-datasets-page',
-  standalone: true,
   imports: [
     ButtonComponent,
     DatasetFilterBarComponent,

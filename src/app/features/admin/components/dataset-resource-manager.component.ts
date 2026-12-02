@@ -29,7 +29,6 @@ const EMPTY_RESOURCES: AdminDatasetResources = {
 
 @Component({
   selector: 'app-dataset-resource-manager',
-  standalone: true,
   imports: [FormsModule, ButtonComponent, IconComponent, UpperCasePipe],
   templateUrl: './dataset-resource-manager.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -13,7 +13,6 @@ export type SearchBarVariant = 'hero' | 'default' | 'compact';
 
 @Component({
   selector: 'app-search-bar',
-  standalone: true,
   imports: [ButtonComponent, IconComponent],
   template: `
     <form [class]="formClasses()" (submit)="onSubmit($event)">

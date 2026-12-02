@@ -3,7 +3,6 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-empty-state',
-  standalone: true,
   imports: [IconComponent],
   template: `
     <div

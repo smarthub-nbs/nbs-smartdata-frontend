@@ -4,7 +4,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-account-saved-panel',
-  standalone: true,
   imports: [ButtonComponent],
   host: { class: 'block min-w-0' },
   templateUrl: './account-saved-panel.component.html',

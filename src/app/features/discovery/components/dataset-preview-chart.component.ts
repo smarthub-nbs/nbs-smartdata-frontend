@@ -39,7 +39,6 @@ interface PendingChart {
 
 @Component({
   selector: 'app-dataset-preview-chart',
-  standalone: true,
   imports: [ButtonComponent],
   templateUrl: './dataset-preview-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,9 +59,7 @@ export class DatasetPreviewChartComponent {
   protected readonly isCensus = computed(
     () => this.snapshot()?.kind === 'census',
   );
-  protected readonly figures = computed(
-    () => this.snapshot()?.figures ?? [],
-  );
+  protected readonly figures = computed(() => this.snapshot()?.figures ?? []);
   protected readonly nationalFigure = computed(
     () =>
       this.figures().find((figure) => figure.key === NATIONAL_AREA_CODE) ??
@@ -70,7 +67,9 @@ export class DatasetPreviewChartComponent {
       null,
   );
   protected readonly partFigures = computed(() =>
-    this.figures().filter((figure) => figure.key !== this.nationalFigure()?.key),
+    this.figures().filter(
+      (figure) => figure.key !== this.nationalFigure()?.key,
+    ),
   );
   protected readonly snapshotLabel = computed(
     () => this.snapshot()?.label || 'Official figures',

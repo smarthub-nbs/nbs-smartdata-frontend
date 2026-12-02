@@ -17,7 +17,6 @@ import { EmptyStateComponent, IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-dataset-queue-list',
-  standalone: true,
   imports: [EmptyStateComponent, IconComponent],
   templateUrl: './dataset-queue-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

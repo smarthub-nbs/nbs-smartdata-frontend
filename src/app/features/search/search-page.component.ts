@@ -22,7 +22,6 @@ import { ButtonComponent, SearchBarComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-search-page',
-  standalone: true,
   imports: [
     FormsModule,
     ButtonComponent,

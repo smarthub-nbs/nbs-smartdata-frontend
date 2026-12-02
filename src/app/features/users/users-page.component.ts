@@ -24,7 +24,6 @@ import { PageStateComponent } from '@app/shared/components/page-state/page-state
 
 @Component({
   selector: 'app-users-page',
-  standalone: true,
   imports: [
     DecimalPipe,
     ButtonComponent,

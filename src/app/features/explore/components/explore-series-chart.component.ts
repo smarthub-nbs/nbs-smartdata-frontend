@@ -12,7 +12,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-explore-series-chart',
-  standalone: true,
   imports: [
     ButtonComponent,
     IndicatorChartComponent,

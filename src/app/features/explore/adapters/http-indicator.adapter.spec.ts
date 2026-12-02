@@ -13,10 +13,7 @@ describe('HttpIndicatorAdapter', () => {
     api.get.and.returnValue(of([]));
 
     TestBed.configureTestingModule({
-      providers: [
-        HttpIndicatorAdapter,
-        { provide: ApiService, useValue: api },
-      ],
+      providers: [HttpIndicatorAdapter, { provide: ApiService, useValue: api }],
     });
 
     adapter = TestBed.inject(HttpIndicatorAdapter);
@@ -179,12 +176,7 @@ describe('HttpIndicatorAdapter', () => {
 
       if (url.includes('/data/')) {
         return of({
-          columns: [
-            'area_name',
-            'area_code',
-            'area_level',
-            'data_value',
-          ],
+          columns: ['area_name', 'area_code', 'area_level', 'data_value'],
           rows: [
             {
               area_name: 'Tanzania',

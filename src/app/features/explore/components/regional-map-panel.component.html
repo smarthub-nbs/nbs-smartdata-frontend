@@ -5,21 +5,30 @@
     release).
   </p>
 
-  <ul class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2" aria-label="Regional intensity by region">
+  <ul
+    class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2"
+    aria-label="Regional intensity by region"
+  >
     @for (cell of cells(); track cell.region) {
-    <li class="border-t border-nbs-border pt-3">
-      <div class="flex items-baseline justify-between gap-3">
-        <span class="text-sm font-semibold text-nbs-ink">
-          {{ cell.region }}
-        </span>
-        <span class="text-sm font-medium text-nbs-secondary">
-          {{ cell.label }}
-        </span>
-      </div>
-      <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-nbs-primary-soft" aria-hidden="true">
-        <span class="block h-full rounded-full bg-nbs-primary" [style.width]="cell.intensityPercent"></span>
-      </div>
-    </li>
+      <li class="border-t border-nbs-border pt-3">
+        <div class="flex items-baseline justify-between gap-3">
+          <span class="text-sm font-semibold text-nbs-ink">
+            {{ cell.region }}
+          </span>
+          <span class="text-sm font-medium text-nbs-secondary">
+            {{ cell.label }}
+          </span>
+        </div>
+        <div
+          class="mt-2 h-1.5 overflow-hidden rounded-full bg-nbs-primary-soft"
+          aria-hidden="true"
+        >
+          <span
+            class="block h-full rounded-full bg-nbs-primary"
+            [style.width]="cell.intensityPercent"
+          ></span>
+        </div>
+      </li>
     }
   </ul>
 </section>

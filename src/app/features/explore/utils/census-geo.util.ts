@@ -1,10 +1,6 @@
 export type GeoMacro = 'all' | 'mainland' | 'island';
 export type GeoGrain =
-  | 'overview'
-  | 'region'
-  | 'council'
-  | 'division'
-  | 'locality';
+  'overview' | 'region' | 'council' | 'division' | 'locality';
 export type ValueField = 'data_value' | 'datavalue';
 
 export const MAINLAND_PARENT_CODE = 'TZMAIN';
@@ -122,7 +118,10 @@ export function childGrainForAreaCode(areaCode: string): GeoGrain {
   return 'locality';
 }
 
-export function geoChartQuery(frame: GeoFrame, yField: ValueField): GeoChartQuery {
+export function geoChartQuery(
+  frame: GeoFrame,
+  yField: ValueField,
+): GeoChartQuery {
   const base: Pick<GeoChartQuery, 'xField' | 'yField' | 'metric' | 'keyField'> =
     {
       xField: 'area_name',
@@ -268,10 +267,7 @@ export function frameForMacro(macro: GeoMacro): GeoFrame {
   if (macro === 'island') {
     return {
       grain: 'region',
-      path: [
-        tanzania,
-        { key: ISLAND_PARENT_CODE, label: 'Island (Zanzibar)' },
-      ],
+      path: [tanzania, { key: ISLAND_PARENT_CODE, label: 'Island (Zanzibar)' }],
       macro,
     };
   }
@@ -367,7 +363,8 @@ export function sortOverviewCards<T extends { key: string }>(points: T[]): T[] {
     const leftIndex = order.indexOf(left.key);
     const rightIndex = order.indexOf(right.key);
     return (
-      (leftIndex === -1 ? 99 : leftIndex) - (rightIndex === -1 ? 99 : rightIndex)
+      (leftIndex === -1 ? 99 : leftIndex) -
+      (rightIndex === -1 ? 99 : rightIndex)
     );
   });
 }
@@ -472,14 +469,20 @@ export function displayMeasure(unit: string, name: string): string {
   return unit;
 }
 
-export function breadcrumbLabels(frame: GeoFrame): { label: string; frame: GeoFrame | null }[] {
+export function breadcrumbLabels(
+  frame: GeoFrame,
+): { label: string; frame: GeoFrame | null }[] {
   if (frame.grain === 'overview') {
     return [{ label: 'National', frame: null }];
   }
   const crumbs: { label: string; frame: GeoFrame | null }[] = [
     { label: 'National', frame: OVERVIEW_FRAME },
   ];
-  if (frame.macro === 'all' && frame.grain === 'region' && frame.path.length === 1) {
+  if (
+    frame.macro === 'all' &&
+    frame.grain === 'region' &&
+    frame.path.length === 1
+  ) {
     crumbs.push({ label: 'All regions', frame: null });
     return crumbs;
   }

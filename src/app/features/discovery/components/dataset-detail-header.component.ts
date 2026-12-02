@@ -11,7 +11,6 @@ import { ButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-dataset-detail-header',
-  standalone: true,
   imports: [RouterLink, ButtonComponent, IconComponent],
   templateUrl: './dataset-detail-header.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

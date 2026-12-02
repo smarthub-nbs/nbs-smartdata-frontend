@@ -6,7 +6,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-dataset-detail-fallback',
-  standalone: true,
   imports: [RouterLink, PageStateComponent, ButtonComponent],
   templateUrl: './dataset-detail-fallback.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

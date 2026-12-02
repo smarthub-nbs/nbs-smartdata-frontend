@@ -16,7 +16,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-topic-page',
-  standalone: true,
   imports: [
     RouterLink,
     ButtonComponent,

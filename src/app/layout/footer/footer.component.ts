@@ -13,7 +13,6 @@ interface FooterLinkGroup {
 
 @Component({
   selector: 'app-footer',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './footer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

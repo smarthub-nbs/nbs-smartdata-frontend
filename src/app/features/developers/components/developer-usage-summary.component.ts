@@ -21,7 +21,6 @@ interface UsageRow {
 
 @Component({
   selector: 'app-developer-usage-summary',
-  standalone: true,
   imports: [DecimalPipe],
   templateUrl: './developer-usage-summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

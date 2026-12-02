@@ -170,7 +170,8 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
           map((indicators) =>
             indicators
               .filter(
-                (indicator): indicator is ExploreIndicator => indicator !== null,
+                (indicator): indicator is ExploreIndicator =>
+                  indicator !== null,
               )
               .sort(compareExploreIndicators),
           ),

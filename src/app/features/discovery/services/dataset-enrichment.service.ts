@@ -68,7 +68,6 @@ interface FileChartOptions {
   keyField?: string;
 }
 
-
 const LINE_X_CANDIDATES = [
   'time_name',
   'month',
@@ -154,10 +153,7 @@ export class DatasetEnrichmentService {
       params['parent_code'] = query.parentCode;
     }
     return this.api
-      .get<BackendFileDataResponse>(
-        `/v1/dataset/files/${fileId}/data/`,
-        params,
-      )
+      .get<BackendFileDataResponse>(`/v1/dataset/files/${fileId}/data/`, params)
       .pipe(map((response) => this.toFilePreview(response)));
   }
 

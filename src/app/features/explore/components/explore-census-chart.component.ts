@@ -11,7 +11,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-explore-census-chart',
-  standalone: true,
   imports: [ButtonComponent, RegionalComparisonChartComponent],
   templateUrl: './explore-census-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

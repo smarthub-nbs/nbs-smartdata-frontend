@@ -14,7 +14,6 @@ import { ButtonComponent, TextInputComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-account-security',
-  standalone: true,
   imports: [FormsModule, ButtonComponent, TextInputComponent],
   templateUrl: './account-security.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

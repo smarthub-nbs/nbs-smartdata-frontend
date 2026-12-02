@@ -36,7 +36,6 @@ export interface CreateDraftPayload {
 
 @Component({
   selector: 'app-dataset-create-draft',
-  standalone: true,
   imports: [
     ReactiveFormsModule,
     ButtonComponent,

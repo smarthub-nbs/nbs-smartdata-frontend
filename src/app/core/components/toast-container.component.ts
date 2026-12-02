@@ -46,7 +46,6 @@ const TOAST_STYLES: Record<
 
 @Component({
   selector: 'app-toast-container',
-  standalone: true,
   imports: [NgTemplateOutlet, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

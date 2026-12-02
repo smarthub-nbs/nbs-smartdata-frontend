@@ -92,7 +92,6 @@ export function hasDuplicateName(
     return false;
   }
   return items.some(
-    (item) =>
-      item.id !== exceptId && item.name.trim().toLowerCase() === needle,
+    (item) => item.id !== exceptId && item.name.trim().toLowerCase() === needle,
   );
 }

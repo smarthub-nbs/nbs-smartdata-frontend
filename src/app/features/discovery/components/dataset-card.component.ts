@@ -11,7 +11,6 @@ import { IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-dataset-card',
-  standalone: true,
   imports: [RouterLink, DatePipe, IconComponent],
   templateUrl: './dataset-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

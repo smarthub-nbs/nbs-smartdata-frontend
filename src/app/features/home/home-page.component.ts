@@ -32,7 +32,6 @@ interface CatalogStats {
 
 @Component({
   selector: 'app-home-page',
-  standalone: true,
   imports: [DatePipe, DecimalPipe, SearchBarComponent, IconComponent],
   templateUrl: './home-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

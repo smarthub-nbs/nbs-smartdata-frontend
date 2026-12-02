@@ -10,7 +10,6 @@ import {
 
 @Component({
   selector: 'app-account-settings-panel',
-  standalone: true,
   imports: [
     FormsModule,
     ButtonComponent,

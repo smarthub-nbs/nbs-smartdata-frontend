@@ -12,7 +12,6 @@ import { TextInputComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-user-create-form',
-  standalone: true,
   imports: [FormsModule, TextInputComponent],
   templateUrl: './user-create-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

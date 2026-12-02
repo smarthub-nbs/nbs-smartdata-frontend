@@ -15,7 +15,6 @@ import { NbsSwapEnterDirective } from '@shared/ui';
 
 @Component({
   selector: 'app-site-layout',
-  standalone: true,
   imports: [
     RouterOutlet,
     HeaderComponent,

@@ -20,7 +20,6 @@ import { ButtonComponent, CopyButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-api-key-manager',
-  standalone: true,
   imports: [
     FormsModule,
     ButtonComponent,

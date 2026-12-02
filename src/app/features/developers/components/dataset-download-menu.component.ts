@@ -23,7 +23,6 @@ import { IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-dataset-download-menu',
-  standalone: true,
   imports: [IconComponent],
   templateUrl: './dataset-download-menu.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

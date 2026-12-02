@@ -32,7 +32,6 @@ interface VisualizationPoint {
 
 @Component({
   selector: 'app-search-data-visualization',
-  standalone: true,
   imports: [DecimalPipe],
   templateUrl: './search-data-visualization.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

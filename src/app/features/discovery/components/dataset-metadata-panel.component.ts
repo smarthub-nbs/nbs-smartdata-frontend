@@ -7,7 +7,6 @@ import {
 
 @Component({
   selector: 'app-dataset-metadata-panel',
-  standalone: true,
   imports: [DatePipe, DecimalPipe],
   templateUrl: './dataset-metadata-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

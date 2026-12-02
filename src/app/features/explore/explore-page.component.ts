@@ -16,7 +16,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-explore-page',
-  standalone: true,
   imports: [
     ButtonComponent,
     PageStateComponent,

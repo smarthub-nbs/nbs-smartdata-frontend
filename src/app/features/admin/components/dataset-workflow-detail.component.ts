@@ -51,7 +51,6 @@ import { BadgeVariant } from '@shared/ui/models/badge-variant.model';
 
 @Component({
   selector: 'app-dataset-workflow-detail',
-  standalone: true,
   imports: [
     FormsModule,
     RouterLink,

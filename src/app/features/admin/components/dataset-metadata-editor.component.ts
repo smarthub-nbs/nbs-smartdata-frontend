@@ -36,7 +36,6 @@ import {
 
 @Component({
   selector: 'app-dataset-metadata-editor',
-  standalone: true,
   imports: [
     ReactiveFormsModule,
     ButtonComponent,

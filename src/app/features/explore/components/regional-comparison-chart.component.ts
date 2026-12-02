@@ -11,8 +11,16 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { Chart, ChartConfiguration, Chart as ChartInstance, Plugin } from 'chart.js';
-import { RegionalValue, ExploreChartType } from '@app/features/explore/models/explore.model';
+import {
+  Chart,
+  ChartConfiguration,
+  Chart as ChartInstance,
+  Plugin,
+} from 'chart.js';
+import {
+  RegionalValue,
+  ExploreChartType,
+} from '@app/features/explore/models/explore.model';
 import { ensureChartJsRegistered } from '@app/features/explore/utils/chart-js.util';
 import {
   CHART_COLORS,

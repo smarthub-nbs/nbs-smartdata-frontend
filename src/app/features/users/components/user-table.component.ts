@@ -13,7 +13,6 @@ import { BadgeComponent, IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-user-table',
-  standalone: true,
   imports: [DatePipe, BadgeComponent, IconComponent, UserAvatarComponent],
   templateUrl: './user-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

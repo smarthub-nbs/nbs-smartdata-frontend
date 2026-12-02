@@ -11,7 +11,6 @@ import { AuthService } from '@app/core/services/auth.service';
 
 @Component({
   selector: 'app-verify-email-page',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './verify-email-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

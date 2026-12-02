@@ -12,7 +12,6 @@ import { IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-recommended-datasets',
-  standalone: true,
   imports: [RouterLink, IconComponent],
   templateUrl: './recommended-datasets.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

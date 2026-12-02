@@ -21,7 +21,6 @@ import { ButtonComponent, CopyButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-api-try-it-console',
-  standalone: true,
   imports: [FormsModule, ButtonComponent, CopyButtonComponent],
   templateUrl: './api-try-it-console.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

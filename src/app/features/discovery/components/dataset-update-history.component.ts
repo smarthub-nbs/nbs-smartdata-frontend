@@ -4,7 +4,6 @@ import { DatasetUpdateRecord } from '@app/features/discovery/models/dataset.mode
 
 @Component({
   selector: 'app-dataset-update-history',
-  standalone: true,
   imports: [DatePipe],
   templateUrl: './dataset-update-history.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

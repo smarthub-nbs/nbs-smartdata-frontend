@@ -23,7 +23,6 @@ import { DatasetDetailFacadeService } from '@app/features/discovery/services/dat
 
 @Component({
   selector: 'app-dataset-detail-page',
-  standalone: true,
   providers: [DatasetDetailFacadeService],
   imports: [
     DatasetDetailHeaderComponent,

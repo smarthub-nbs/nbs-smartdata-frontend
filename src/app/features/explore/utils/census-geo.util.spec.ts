@@ -26,9 +26,7 @@ describe('census-geo.util', () => {
     expect(geoChartQuery(OVERVIEW_FRAME, 'data_value').areaLevel).toBe(
       'LVL1,LVL2',
     );
-    expect(
-      geoChartQuery(frameForMacro('mainland'), 'data_value'),
-    ).toEqual(
+    expect(geoChartQuery(frameForMacro('mainland'), 'data_value')).toEqual(
       jasmine.objectContaining({
         areaLevel: 'LVL3',
         parentCode: 'TZMAIN',
@@ -90,10 +88,7 @@ describe('census-geo.util', () => {
     );
 
     const queries = censusPlaceQueries(divisions, 'data_value');
-    expect(queries.map((item) => item.grain)).toEqual([
-      'division',
-      'locality',
-    ]);
+    expect(queries.map((item) => item.grain)).toEqual(['division', 'locality']);
   });
 
   it('maps drilled cards and table rows onto Area and Region filters', () => {

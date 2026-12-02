@@ -4,7 +4,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-not-found-page',
-  standalone: true,
   imports: [ButtonComponent],
   templateUrl: './not-found-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -23,7 +23,6 @@ import {
 
 @Component({
   selector: 'app-user-detail-panel',
-  standalone: true,
   imports: [
     DatePipe,
     FormsModule,

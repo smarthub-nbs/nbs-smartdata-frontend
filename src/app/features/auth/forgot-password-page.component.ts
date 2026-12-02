@@ -13,7 +13,6 @@ import { ButtonComponent, TextInputComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-forgot-password-page',
-  standalone: true,
   imports: [
     ReactiveFormsModule,
     RouterLink,

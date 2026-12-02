@@ -12,7 +12,6 @@ import {
 
 @Component({
   selector: 'app-user-filters',
-  standalone: true,
   imports: [FormsModule, ButtonComponent, IconComponent, SelectInputComponent],
   templateUrl: './user-filters.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -54,7 +54,6 @@ const STATUS_FILTERS: readonly StatusFilterItem[] = [
 
 @Component({
   selector: 'app-dataset-workflow-panel',
-  standalone: true,
   imports: [
     DatePipe,
     DecimalPipe,

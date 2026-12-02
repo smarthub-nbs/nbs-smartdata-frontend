@@ -4,7 +4,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-explore-figures-table',
-  standalone: true,
   imports: [ButtonComponent],
   templateUrl: './explore-figures-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

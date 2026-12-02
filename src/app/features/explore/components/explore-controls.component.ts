@@ -10,7 +10,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-explore-controls',
-  standalone: true,
   imports: [ButtonComponent, ExploreGeoFilterComponent],
   templateUrl: './explore-controls.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

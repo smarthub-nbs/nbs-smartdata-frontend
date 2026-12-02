@@ -8,7 +8,6 @@ import { ButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-account-page',
-  standalone: true,
   imports: [
     ButtonComponent,
     IconComponent,

@@ -265,12 +265,7 @@ describe('DatasetEnrichmentService', () => {
           file_id: 'file-tisp',
           filename: 'population-size-2022.json',
           file_format: 'json',
-          columns: [
-            'area_name',
-            'area_code',
-            'area_level',
-            'data_value',
-          ],
+          columns: ['area_name', 'area_code', 'area_level', 'data_value'],
           rows: [
             {
               area_name: 'Tanzania',

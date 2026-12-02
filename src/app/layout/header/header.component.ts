@@ -22,7 +22,6 @@ import { filter, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-header',
-  standalone: true,
   imports: [
     FormsModule,
     RouterLink,

@@ -1,243 +1,382 @@
 <div class="pt-2">
-  <button type="button"
+  <button
+    type="button"
     class="flex w-full items-center justify-between gap-2 text-left transition-colors hover:text-nbs-primary"
-    [attr.aria-expanded]="expanded()" (click)="toggle()">
+    [attr.aria-expanded]="expanded()"
+    (click)="toggle()"
+  >
     <span class="flex items-start gap-2.5">
       <app-icon name="layers" [size]="16" class="mt-0.5 text-nbs-muted" />
       <span>
-        <span class="block text-sm font-semibold text-nbs-ink">Manage resources</span>
+        <span class="block text-sm font-semibold text-nbs-ink"
+          >Manage resources</span
+        >
         <span class="mt-0.5 block text-xs text-nbs-muted">
           Files, tags, versions, and dataset deletion.
         </span>
       </span>
     </span>
-    <app-icon name="chevron-down" [size]="16" class="text-nbs-muted transition-transform motion-safe:duration-200"
-      [class.rotate-180]="expanded()" />
+    <app-icon
+      name="chevron-down"
+      [size]="16"
+      class="text-nbs-muted transition-transform motion-safe:duration-200"
+      [class.rotate-180]="expanded()"
+    />
   </button>
 
   @if (expanded()) {
-  <div class="mt-4 space-y-5">
-    @if (error()) {
-    <p class="text-sm text-nbs-danger" role="alert">{{ error() }}</p>
-    }
-
-    @if (loading()) {
-    <p class="text-sm text-nbs-muted" aria-live="polite">
-      Loading resources…
-    </p>
-    } @else {
-    <section class="space-y-2">
-      <h5 class="text-xs font-semibold uppercase tracking-wide text-nbs-muted">
-        Files ({{ resources().files.length }})
-      </h5>
-      @if (resources().files.length === 0) {
-      <p class="text-xs text-nbs-muted">No files uploaded.</p>
-      } @else {
-      <ul class="divide-y divide-nbs-border rounded-md border border-nbs-border">
-        @for (file of resources().files; track file.id) {
-        <li class="flex items-center justify-between gap-3 px-3 py-2">
-          <div class="min-w-0">
-            <p class="truncate text-sm text-nbs-ink">
-              {{ file.filename }}
-              @if (file.isPrimary) {
-              <span class="ml-1 rounded-full bg-nbs-info-soft px-1.5 py-0.5 text-[10px] font-medium text-nbs-info">
-                Primary
-              </span>
-              }
-            </p>
-            <p class="text-xs text-nbs-muted">
-              {{ file.fileFormat | uppercase }} ·
-              {{ formatSize(file.fileSize) }}
-              @if (file.validationStatus) {
-              · {{ file.validationStatus }}
-              }
-            </p>
-          </div>
-          @if (confirmingFileId() === file.id) {
-          <div class="flex items-center gap-1">
-            <span class="text-xs text-nbs-secondary">Delete file?</span>
-            <app-button variant="danger" size="sm" [loading]="actionId() === file.id"
-              (clicked)="confirmDeleteFile(file.id)">
-              Confirm
-            </app-button>
-            <app-button variant="ghost" size="sm" (clicked)="cancelDeleteFile()">
-              Cancel
-            </app-button>
-          </div>
-          } @else {
-          <div class="flex items-center gap-1">
-            @if (!file.isPrimary) {
-            <app-button variant="outline" size="sm" [loading]="isSettingPrimary(file.id)"
-              (clicked)="setPrimaryFile(file.id)">
-              Make primary
-            </app-button>
-            }
-            <app-button variant="outline" size="sm" [loading]="isValidating(file.id)" (clicked)="validateFile(file.id)">
-              Validate
-            </app-button>
-            <app-button variant="outline" size="sm" (clicked)="requestDeleteFile(file.id)">
-              <span class="flex items-center gap-1.5">
-                <app-icon name="trash" [size]="14" />
-                Delete
-              </span>
-            </app-button>
-          </div>
-          }
-        </li>
-        }
-      </ul>
+    <div class="mt-4 space-y-5">
+      @if (error()) {
+        <p class="text-sm text-nbs-danger" role="alert">{{ error() }}</p>
       }
-    </section>
 
-    <section class="space-y-2">
-      <h5 class="text-xs font-semibold uppercase tracking-wide text-nbs-muted">
-        Tags ({{ resources().tagLinks.length }})
-      </h5>
-      @if (resources().tagLinks.length === 0) {
-      <p class="text-xs text-nbs-muted">No tags linked.</p>
+      @if (loading()) {
+        <p class="text-sm text-nbs-muted" aria-live="polite">
+          Loading resources…
+        </p>
       } @else {
-      <ul class="flex flex-wrap gap-2">
-        @for (link of resources().tagLinks; track link.linkId) {
-        <li
-          class="inline-flex items-center gap-1.5 rounded-full border border-nbs-border bg-white py-0.5 pl-3 pr-1 text-xs text-nbs-secondary">
-          @if (confirmingTagLinkId() === link.linkId) {
-          <span>Unlink “{{ link.tagName }}”?</span>
-          <button type="button"
-            class="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
-            [disabled]="actionId() === link.linkId" (click)="confirmUnlinkTag(link)">
-            Confirm
-          </button>
-          <button type="button"
-            class="rounded-full px-2 py-0.5 text-[10px] font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft"
-            (click)="cancelUnlinkTag()">
-            Cancel
-          </button>
+        <section class="space-y-2">
+          <h5
+            class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
+          >
+            Files ({{ resources().files.length }})
+          </h5>
+          @if (resources().files.length === 0) {
+            <p class="text-xs text-nbs-muted">No files uploaded.</p>
           } @else {
-          {{ link.tagName }}
-          <button type="button"
-            class="-my-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-secondary disabled:opacity-50"
-            aria-label="Unlink tag" (click)="requestUnlinkTag(link.linkId)">
-            <app-icon name="x" [size]="16" />
-          </button>
+            <ul
+              class="divide-y divide-nbs-border rounded-md border border-nbs-border"
+            >
+              @for (file of resources().files; track file.id) {
+                <li class="flex items-center justify-between gap-3 px-3 py-2">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm text-nbs-ink">
+                      {{ file.filename }}
+                      @if (file.isPrimary) {
+                        <span
+                          class="ml-1 rounded-full bg-nbs-info-soft px-1.5 py-0.5 text-[10px] font-medium text-nbs-info"
+                        >
+                          Primary
+                        </span>
+                      }
+                    </p>
+                    <p class="text-xs text-nbs-muted">
+                      {{ file.fileFormat | uppercase }} ·
+                      {{ formatSize(file.fileSize) }}
+                      @if (file.validationStatus) {
+                        · {{ file.validationStatus }}
+                      }
+                    </p>
+                  </div>
+                  @if (confirmingFileId() === file.id) {
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs text-nbs-secondary"
+                        >Delete file?</span
+                      >
+                      <app-button
+                        variant="danger"
+                        size="sm"
+                        [loading]="actionId() === file.id"
+                        (clicked)="confirmDeleteFile(file.id)"
+                      >
+                        Confirm
+                      </app-button>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (clicked)="cancelDeleteFile()"
+                      >
+                        Cancel
+                      </app-button>
+                    </div>
+                  } @else {
+                    <div class="flex items-center gap-1">
+                      @if (!file.isPrimary) {
+                        <app-button
+                          variant="outline"
+                          size="sm"
+                          [loading]="isSettingPrimary(file.id)"
+                          (clicked)="setPrimaryFile(file.id)"
+                        >
+                          Make primary
+                        </app-button>
+                      }
+                      <app-button
+                        variant="outline"
+                        size="sm"
+                        [loading]="isValidating(file.id)"
+                        (clicked)="validateFile(file.id)"
+                      >
+                        Validate
+                      </app-button>
+                      <app-button
+                        variant="outline"
+                        size="sm"
+                        (clicked)="requestDeleteFile(file.id)"
+                      >
+                        <span class="flex items-center gap-1.5">
+                          <app-icon name="trash" [size]="14" />
+                          Delete
+                        </span>
+                      </app-button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
           }
-        </li>
-        }
-      </ul>
-      }
-    </section>
+        </section>
 
-    <section class="space-y-2">
-      <h5 class="text-xs font-semibold uppercase tracking-wide text-nbs-muted">
-        Versions ({{ resources().versions.length }})
-      </h5>
-      @if (resources().versions.length === 0) {
-      <p class="text-xs text-nbs-muted">No versions recorded.</p>
-      } @else {
-      <ul class="space-y-2">
-        @for (version of resources().versions; track version.id) {
-        <li class="rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-secondary">
-          @if (editingVersionId() === version.id) {
-          <div class="flex flex-wrap items-end gap-2">
+        <section class="space-y-2">
+          <h5
+            class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
+          >
+            Tags ({{ resources().tagLinks.length }})
+          </h5>
+          @if (resources().tagLinks.length === 0) {
+            <p class="text-xs text-nbs-muted">No tags linked.</p>
+          } @else {
+            <ul class="flex flex-wrap gap-2">
+              @for (link of resources().tagLinks; track link.linkId) {
+                <li
+                  class="inline-flex items-center gap-1.5 rounded-full border border-nbs-border bg-white py-0.5 pl-3 pr-1 text-xs text-nbs-secondary"
+                >
+                  @if (confirmingTagLinkId() === link.linkId) {
+                    <span>Unlink “{{ link.tagName }}”?</span>
+                    <button
+                      type="button"
+                      class="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+                      [disabled]="actionId() === link.linkId"
+                      (click)="confirmUnlinkTag(link)"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      class="rounded-full px-2 py-0.5 text-[10px] font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft"
+                      (click)="cancelUnlinkTag()"
+                    >
+                      Cancel
+                    </button>
+                  } @else {
+                    {{ link.tagName }}
+                    <button
+                      type="button"
+                      class="-my-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-secondary disabled:opacity-50"
+                      aria-label="Unlink tag"
+                      (click)="requestUnlinkTag(link.linkId)"
+                    >
+                      <app-icon name="x" [size]="16" />
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section class="space-y-2">
+          <h5
+            class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
+          >
+            Versions ({{ resources().versions.length }})
+          </h5>
+          @if (resources().versions.length === 0) {
+            <p class="text-xs text-nbs-muted">No versions recorded.</p>
+          } @else {
+            <ul class="space-y-2">
+              @for (version of resources().versions; track version.id) {
+                <li
+                  class="rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-secondary"
+                >
+                  @if (editingVersionId() === version.id) {
+                    <div class="flex flex-wrap items-end gap-2">
+                      <label class="min-w-[7rem] flex-1">
+                        <span
+                          class="mb-1 block text-[11px] font-medium text-nbs-muted"
+                          >Version</span
+                        >
+                        <input
+                          type="text"
+                          class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
+                          [ngModel]="editVersionNumber()"
+                          (ngModelChange)="editVersionNumber.set($event)"
+                          [name]="'editVersion-' + version.id"
+                        />
+                      </label>
+                      <label class="min-w-[10rem] flex-[2]">
+                        <span
+                          class="mb-1 block text-[11px] font-medium text-nbs-muted"
+                          >Changelog</span
+                        >
+                        <input
+                          type="text"
+                          class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
+                          [ngModel]="editVersionChangelog()"
+                          (ngModelChange)="editVersionChangelog.set($event)"
+                          [name]="'editChangelog-' + version.id"
+                        />
+                      </label>
+                      <app-button
+                        variant="primary"
+                        size="sm"
+                        [loading]="actionId() === 'edit-version-' + version.id"
+                        [disabled]="editVersionNumber().trim().length === 0"
+                        (clicked)="saveVersion(version.id)"
+                      >
+                        Save
+                      </app-button>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (clicked)="cancelEditVersion()"
+                      >
+                        Cancel
+                      </app-button>
+                    </div>
+                  } @else if (confirmingVersionId() === version.id) {
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs text-nbs-secondary"
+                        >Delete v{{ version.versionNumber }}?</span
+                      >
+                      <app-button
+                        variant="danger"
+                        size="sm"
+                        [loading]="
+                          actionId() === 'delete-version-' + version.id
+                        "
+                        (clicked)="confirmDeleteVersion(version.id)"
+                      >
+                        Confirm
+                      </app-button>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (clicked)="cancelDeleteVersion()"
+                      >
+                        Cancel
+                      </app-button>
+                    </div>
+                  } @else {
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <span class="font-medium text-nbs-ink"
+                          >v{{ version.versionNumber }}</span
+                        >
+                        @if (version.changelog) {
+                          <span class="text-nbs-muted">
+                            — {{ version.changelog }}</span
+                          >
+                        }
+                      </div>
+                      <div class="flex shrink-0 items-center gap-1">
+                        <app-button
+                          variant="outline"
+                          size="sm"
+                          (clicked)="startEditVersion(version)"
+                        >
+                          Edit
+                        </app-button>
+                        <app-button
+                          variant="outline"
+                          size="sm"
+                          (clicked)="requestDeleteVersion(version.id)"
+                        >
+                          Delete
+                        </app-button>
+                      </div>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          <form
+            class="flex flex-wrap items-end gap-2"
+            (submit)="$event.preventDefault(); createVersion()"
+          >
             <label class="min-w-[7rem] flex-1">
-              <span class="mb-1 block text-[11px] font-medium text-nbs-muted">Version</span>
-              <input type="text" class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
-                [ngModel]="editVersionNumber()" (ngModelChange)="editVersionNumber.set($event)"
-                [name]="'editVersion-' + version.id" />
+              <span class="mb-1 block text-[11px] font-medium text-nbs-muted"
+                >Version</span
+              >
+              <input
+                type="text"
+                class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
+                [ngModel]="newVersionNumber()"
+                (ngModelChange)="newVersionNumber.set($event)"
+                name="versionNumber"
+                placeholder="1.1"
+              />
             </label>
             <label class="min-w-[10rem] flex-[2]">
-              <span class="mb-1 block text-[11px] font-medium text-nbs-muted">Changelog</span>
-              <input type="text" class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
-                [ngModel]="editVersionChangelog()" (ngModelChange)="editVersionChangelog.set($event)"
-                [name]="'editChangelog-' + version.id" />
+              <span class="mb-1 block text-[11px] font-medium text-nbs-muted"
+                >Changelog</span
+              >
+              <input
+                type="text"
+                class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
+                [ngModel]="newVersionChangelog()"
+                (ngModelChange)="newVersionChangelog.set($event)"
+                name="changelog"
+                placeholder="What changed?"
+              />
             </label>
-            <app-button variant="primary" size="sm" [loading]="actionId() === 'edit-version-' + version.id"
-              [disabled]="editVersionNumber().trim().length === 0" (clicked)="saveVersion(version.id)">
-              Save
+            <app-button
+              type="submit"
+              variant="outline"
+              size="sm"
+              [loading]="actionId() === 'create-version'"
+              [disabled]="newVersionNumber().trim().length === 0"
+            >
+              Add version
             </app-button>
-            <app-button variant="ghost" size="sm" (clicked)="cancelEditVersion()">
-              Cancel
-            </app-button>
-          </div>
-          } @else if (confirmingVersionId() === version.id) {
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs text-nbs-secondary">Delete v{{ version.versionNumber }}?</span>
-            <app-button variant="danger" size="sm" [loading]="actionId() === 'delete-version-' + version.id"
-              (clicked)="confirmDeleteVersion(version.id)">
-              Confirm
-            </app-button>
-            <app-button variant="ghost" size="sm" (clicked)="cancelDeleteVersion()">
-              Cancel
-            </app-button>
-          </div>
-          } @else {
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <span class="font-medium text-nbs-ink">v{{ version.versionNumber }}</span>
-              @if (version.changelog) {
-              <span class="text-nbs-muted"> — {{ version.changelog }}</span>
-              }
-            </div>
-            <div class="flex shrink-0 items-center gap-1">
-              <app-button variant="outline" size="sm" (clicked)="startEditVersion(version)">
-                Edit
-              </app-button>
-              <app-button variant="outline" size="sm" (clicked)="requestDeleteVersion(version.id)">
-                Delete
-              </app-button>
-            </div>
-          </div>
-          }
-        </li>
-        }
-      </ul>
-      }
-      <form class="flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); createVersion()">
-        <label class="min-w-[7rem] flex-1">
-          <span class="mb-1 block text-[11px] font-medium text-nbs-muted">Version</span>
-          <input type="text" class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
-            [ngModel]="newVersionNumber()" (ngModelChange)="newVersionNumber.set($event)" name="versionNumber"
-            placeholder="1.1" />
-        </label>
-        <label class="min-w-[10rem] flex-[2]">
-          <span class="mb-1 block text-[11px] font-medium text-nbs-muted">Changelog</span>
-          <input type="text" class="h-9 w-full rounded-md border border-nbs-border px-2 text-sm"
-            [ngModel]="newVersionChangelog()" (ngModelChange)="newVersionChangelog.set($event)" name="changelog"
-            placeholder="What changed?" />
-        </label>
-        <app-button type="submit" variant="outline" size="sm" [loading]="actionId() === 'create-version'"
-          [disabled]="newVersionNumber().trim().length === 0">
-          Add version
-        </app-button>
-      </form>
-    </section>
+          </form>
+        </section>
 
-    <section class="rounded-md border border-nbs-danger-border bg-nbs-danger-soft p-3">
-      <h5 class="text-xs font-semibold uppercase tracking-wide text-nbs-danger">
-        Danger zone
-      </h5>
-      <p class="mt-1 text-xs text-nbs-danger">
-        Soft-deletes this dataset. You can restore it from the toast action
-        right after deletion.
-      </p>
-      @if (confirmingDelete()) {
-      <div class="mt-3 flex flex-wrap gap-2">
-        <app-button variant="danger" size="sm" (clicked)="confirmDeleteDataset()">
-          Yes, delete dataset
-        </app-button>
-        <app-button variant="outline" size="sm" (clicked)="cancelDeleteDataset()">
-          Cancel
-        </app-button>
-      </div>
-      } @else {
-      <app-button class="mt-3 inline-block" variant="danger" size="sm" (clicked)="requestDeleteDataset()">
-        <span class="flex items-center gap-1.5">
-          <app-icon name="trash" [size]="14" />
-          Delete dataset
-        </span>
-      </app-button>
+        <section
+          class="rounded-md border border-nbs-danger-border bg-nbs-danger-soft p-3"
+        >
+          <h5
+            class="text-xs font-semibold uppercase tracking-wide text-nbs-danger"
+          >
+            Danger zone
+          </h5>
+          <p class="mt-1 text-xs text-nbs-danger">
+            Soft-deletes this dataset. You can restore it from the toast action
+            right after deletion.
+          </p>
+          @if (confirmingDelete()) {
+            <div class="mt-3 flex flex-wrap gap-2">
+              <app-button
+                variant="danger"
+                size="sm"
+                (clicked)="confirmDeleteDataset()"
+              >
+                Yes, delete dataset
+              </app-button>
+              <app-button
+                variant="outline"
+                size="sm"
+                (clicked)="cancelDeleteDataset()"
+              >
+                Cancel
+              </app-button>
+            </div>
+          } @else {
+            <app-button
+              class="mt-3 inline-block"
+              variant="danger"
+              size="sm"
+              (clicked)="requestDeleteDataset()"
+            >
+              <span class="flex items-center gap-1.5">
+                <app-icon name="trash" [size]="14" />
+                Delete dataset
+              </span>
+            </app-button>
+          }
+        </section>
       }
-    </section>
-    }
-  </div>
+    </div>
   }
 </div>

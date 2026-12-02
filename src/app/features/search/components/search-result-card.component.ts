@@ -10,7 +10,6 @@ import { IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-search-result-card',
-  standalone: true,
   imports: [RouterLink, IconComponent],
   templateUrl: './search-result-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

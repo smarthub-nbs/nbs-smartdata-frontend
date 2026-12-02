@@ -17,7 +17,6 @@ import { CopyButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-developers-page',
-  standalone: true,
   imports: [
     ApiDocsPanelComponent,
     ApiKeyManagerComponent,

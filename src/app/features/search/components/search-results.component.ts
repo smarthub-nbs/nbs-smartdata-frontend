@@ -14,7 +14,6 @@ import { ButtonComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-search-results',
-  standalone: true,
   imports: [
     RouterLink,
     ButtonComponent,

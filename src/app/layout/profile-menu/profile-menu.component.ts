@@ -15,7 +15,6 @@ import { filter, fromEvent } from 'rxjs';
 
 @Component({
   selector: 'app-profile-menu',
-  standalone: true,
   imports: [RouterLink, IconComponent],
   templateUrl: './profile-menu.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

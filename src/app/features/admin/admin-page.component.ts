@@ -74,7 +74,6 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
 
 @Component({
   selector: 'app-admin-page',
-  standalone: true,
   imports: [
     DatePipe,
     DecimalPipe,

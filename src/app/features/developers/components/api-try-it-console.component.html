@@ -1,9 +1,18 @@
 <section class="rounded-lg border border-nbs-border bg-white p-5 shadow-sm">
   <div class="flex items-center gap-2">
-    <svg class="size-5 text-nbs-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round"
-        d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" />
+    <svg
+      class="size-5 text-nbs-primary"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"
+      />
     </svg>
     <h2 class="text-base font-semibold text-nbs-ink">Try it</h2>
   </div>
@@ -18,156 +27,218 @@
       </legend>
       <label class="block">
         <span class="sr-only">Filter endpoints</span>
-        <input type="search"
+        <input
+          type="search"
           class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
-          placeholder="Filter endpoints…" [value]="endpointFilter()" (input)="onEndpointFilterInput($event)" />
+          placeholder="Filter endpoints…"
+          [value]="endpointFilter()"
+          (input)="onEndpointFilterInput($event)"
+        />
       </label>
 
       @if (filteredGroups().length === 0) {
-      <p class="mt-2 text-xs text-nbs-muted">
-        No endpoints match your filter.
-      </p>
+        <p class="mt-2 text-xs text-nbs-muted">
+          No endpoints match your filter.
+        </p>
       } @else {
-      <div class="mt-2 max-h-48 overflow-y-auto rounded-md bg-nbs-surface/50">
-        @for (group of filteredGroups(); track group.id) {
-        <div class="border-b border-nbs-border last:border-b-0">
-          <p
-            class="sticky top-0 bg-nbs-surface px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-nbs-muted">
-            {{ group.label }}
-          </p>
-          <ul>
-            @for (endpoint of group.endpoints; track endpoint.path) {
-            <li>
-              <button type="button" [class]="endpointRowClasses(endpoint.path)"
-                [attr.aria-pressed]="selectedPath() === endpoint.path" (click)="selectEndpoint(endpoint.path)">
-                <span [class]="methodBadgeClasses(endpoint.method)">{{
-                  endpoint.method
-                  }}</span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate font-mono text-xs text-nbs-secondary" [title]="endpoint.path">
-                    {{ endpoint.path }}
-                  </span>
-                  <span class="block truncate text-xs" [class.text-nbs-muted]="
+        <div class="mt-2 max-h-48 overflow-y-auto rounded-md bg-nbs-surface/50">
+          @for (group of filteredGroups(); track group.id) {
+            <div class="border-b border-nbs-border last:border-b-0">
+              <p
+                class="sticky top-0 bg-nbs-surface px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-nbs-muted"
+              >
+                {{ group.label }}
+              </p>
+              <ul>
+                @for (endpoint of group.endpoints; track endpoint.path) {
+                  <li>
+                    <button
+                      type="button"
+                      [class]="endpointRowClasses(endpoint.path)"
+                      [attr.aria-pressed]="selectedPath() === endpoint.path"
+                      (click)="selectEndpoint(endpoint.path)"
+                    >
+                      <span [class]="methodBadgeClasses(endpoint.method)">{{
+                        endpoint.method
+                      }}</span>
+                      <span class="min-w-0 flex-1">
+                        <span
+                          class="block truncate font-mono text-xs text-nbs-secondary"
+                          [title]="endpoint.path"
+                        >
+                          {{ endpoint.path }}
+                        </span>
+                        <span
+                          class="block truncate text-xs"
+                          [class.text-nbs-muted]="
                             selectedPath() === endpoint.path
-                          " [class.text-nbs-muted]="
+                          "
+                          [class.text-nbs-muted]="
                             selectedPath() !== endpoint.path
-                          " [title]="endpoint.summary">
-                    {{ endpoint.summary }}
-                  </span>
-                </span>
-              </button>
-            </li>
-            }
-          </ul>
+                          "
+                          [title]="endpoint.summary"
+                        >
+                          {{ endpoint.summary }}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
         </div>
-        }
-      </div>
       }
 
       @if (selectedEndpoint(); as endpoint) {
-      <div class="mt-2 rounded-md bg-nbs-surface p-3">
-        <p class="font-mono text-xs text-nbs-secondary">
-          <span [class]="methodBadgeClasses(endpoint.method)">{{
-            endpoint.method
+        <div class="mt-2 rounded-md bg-nbs-surface p-3">
+          <p class="font-mono text-xs text-nbs-secondary">
+            <span [class]="methodBadgeClasses(endpoint.method)">{{
+              endpoint.method
             }}</span>
-          {{ endpoint.path }}
-        </p>
-        <p class="mt-1 text-xs text-nbs-muted">{{ endpoint.summary }}</p>
-        <p class="mt-2 break-all font-mono text-xs text-nbs-muted">
-          {{ requestUrl() }}
-        </p>
-      </div>
+            {{ endpoint.path }}
+          </p>
+          <p class="mt-1 text-xs text-nbs-muted">{{ endpoint.summary }}</p>
+          <p class="mt-2 break-all font-mono text-xs text-nbs-muted">
+            {{ requestUrl() }}
+          </p>
+        </div>
       }
     </fieldset>
 
     @if (needsFileId()) {
-    <label class="block">
-      <span class="mb-1 block text-xs font-medium text-nbs-muted">File ID</span>
-      <input type="text"
-        class="h-10 w-full rounded-md border border-nbs-border px-3 font-mono text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
-        [placeholder]="fileIdHint() || 'Paste a published file UUID'" [ngModel]="fileId()"
-        (ngModelChange)="fileId.set($event)" name="fileId" />
-      <p class="mt-1 text-xs text-nbs-muted">
-        Find this on a dataset detail page after publishing a file.
-      </p>
-    </label>
+      <label class="block">
+        <span class="mb-1 block text-xs font-medium text-nbs-muted"
+          >File ID</span
+        >
+        <input
+          type="text"
+          class="h-10 w-full rounded-md border border-nbs-border px-3 font-mono text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          [placeholder]="fileIdHint() || 'Paste a published file UUID'"
+          [ngModel]="fileId()"
+          (ngModelChange)="fileId.set($event)"
+          name="fileId"
+        />
+        <p class="mt-1 text-xs text-nbs-muted">
+          Find this on a dataset detail page after publishing a file.
+        </p>
+      </label>
     }
 
     <label class="block">
       <span class="mb-1 block text-xs font-medium text-nbs-muted">API key</span>
       <div class="flex items-center gap-2">
-        <input [type]="apiKeyVisible() ? 'text' : 'password'"
+        <input
+          [type]="apiKeyVisible() ? 'text' : 'password'"
           class="h-10 min-w-0 flex-1 rounded-md border border-nbs-border px-3 font-mono text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
-          placeholder="nbs_..." [ngModel]="apiKey()" (ngModelChange)="apiKey.set($event)" name="apiKey"
-          autocomplete="off" />
-        <button type="button"
+          placeholder="nbs_..."
+          [ngModel]="apiKey()"
+          (ngModelChange)="apiKey.set($event)"
+          name="apiKey"
+          autocomplete="off"
+        />
+        <button
+          type="button"
           class="h-10 shrink-0 cursor-pointer rounded-md border border-nbs-border px-3 text-xs font-medium text-nbs-muted transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
-          [attr.aria-pressed]="apiKeyVisible()" (click)="toggleApiKeyVisibility()">
+          [attr.aria-pressed]="apiKeyVisible()"
+          (click)="toggleApiKeyVisibility()"
+        >
           {{ apiKeyVisible() ? 'Hide' : 'Show' }}
         </button>
       </div>
       @if (!canSend()) {
-      <p class="mt-1.5 text-xs text-nbs-muted">
-        Paste a key, or
-        <button type="button"
-          class="cursor-pointer font-medium text-nbs-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
-          (click)="scrollToKeys()">
-          create one above</button>.
-      </p>
+        <p class="mt-1.5 text-xs text-nbs-muted">
+          Paste a key, or
+          <button
+            type="button"
+            class="cursor-pointer font-medium text-nbs-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
+            (click)="scrollToKeys()"
+          >
+            create one above</button
+          >.
+        </p>
       }
     </label>
 
-    <app-button type="submit" variant="primary" size="sm" [loading]="loading()" [disabled]="!canSend()">
+    <app-button
+      type="submit"
+      variant="primary"
+      size="sm"
+      [loading]="loading()"
+      [disabled]="!canSend()"
+    >
       Send request
     </app-button>
   </form>
 
   <div aria-live="polite" aria-atomic="true">
     @if (errorMessage()) {
-    <div class="mt-4 rounded-md border border-nbs-danger-border bg-nbs-danger-soft p-3 text-sm text-nbs-danger"
-      role="alert">
-      {{ errorMessage() }}
-    </div>
+      <div
+        class="mt-4 rounded-md border border-nbs-danger-border bg-nbs-danger-soft p-3 text-sm text-nbs-danger"
+        role="alert"
+      >
+        {{ errorMessage() }}
+      </div>
     }
 
     @if (result(); as res) {
-    <div class="mt-4 space-y-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <span [class]="statusClasses(res.status)">
-          {{ res.status }} {{ res.statusText }}
-        </span>
-        <span class="text-xs text-nbs-muted">{{ res.durationMs }} ms</span>
-      </div>
+      <div class="mt-4 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span [class]="statusClasses(res.status)">
+            {{ res.status }} {{ res.statusText }}
+          </span>
+          <span class="text-xs text-nbs-muted">{{ res.durationMs }} ms</span>
+        </div>
 
-      <div class="rounded-md border border-nbs-border">
-        <button type="button"
-          class="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium text-nbs-secondary hover:bg-nbs-surface"
-          (click)="toggleHeaders()" [attr.aria-expanded]="headersExpanded()">
-          <span>Response headers ({{ headerEntries(res).length }})</span>
-          <svg class="size-4 text-nbs-muted transition-transform" [class.rotate-180]="headersExpanded()"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-        @if (headersExpanded()) {
-        <div class="border-t border-nbs-border bg-slate-900 px-3 py-2">
-          @for (header of headerEntries(res); track header[0]) {
-          <p class="font-mono text-xs text-slate-100">
-            {{ header[0] }}: {{ header[1] }}
-          </p>
+        <div class="rounded-md border border-nbs-border">
+          <button
+            type="button"
+            class="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium text-nbs-secondary hover:bg-nbs-surface"
+            (click)="toggleHeaders()"
+            [attr.aria-expanded]="headersExpanded()"
+          >
+            <span>Response headers ({{ headerEntries(res).length }})</span>
+            <svg
+              class="size-4 text-nbs-muted transition-transform"
+              [class.rotate-180]="headersExpanded()"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+          @if (headersExpanded()) {
+            <div class="border-t border-nbs-border bg-slate-900 px-3 py-2">
+              @for (header of headerEntries(res); track header[0]) {
+                <p class="font-mono text-xs text-slate-100">
+                  {{ header[0] }}: {{ header[1] }}
+                </p>
+              }
+            </div>
           }
         </div>
-        }
-      </div>
 
-      <div>
-        <div class="mb-1 flex items-center justify-between gap-2">
-          <p class="text-xs font-medium text-nbs-muted">Response body</p>
-          <app-copy-button [value]="res.body" label="Copy response body" tone="inverse" />
+        <div>
+          <div class="mb-1 flex items-center justify-between gap-2">
+            <p class="text-xs font-medium text-nbs-muted">Response body</p>
+            <app-copy-button
+              [value]="res.body"
+              label="Copy response body"
+              tone="inverse"
+            />
+          </div>
+          <pre
+            class="max-h-96 overflow-auto rounded-md bg-slate-900 p-3 text-xs text-emerald-200"
+            >{{ res.body }}</pre>
         </div>
-        <pre class="max-h-96 overflow-auto rounded-md bg-slate-900 p-3 text-xs text-emerald-200">{{ res.body }}</pre>
       </div>
-    </div>
     }
   </div>
 </section>

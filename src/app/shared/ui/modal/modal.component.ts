@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,6 +9,7 @@ import {
   input,
   output,
   viewChild,
+  DOCUMENT,
 } from '@angular/core';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';

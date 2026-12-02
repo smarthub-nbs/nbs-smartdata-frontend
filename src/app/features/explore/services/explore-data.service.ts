@@ -55,9 +55,9 @@ export class ExploreDataService {
       return `${value.toFixed(1)}%`;
     }
     if (unit === 'data_value' || unit === 'datavalue' || unit === 'count') {
-      return new Intl.NumberFormat('en-TZ', { maximumFractionDigits: 0 }).format(
-        value,
-      );
+      return new Intl.NumberFormat('en-TZ', {
+        maximumFractionDigits: 0,
+      }).format(value);
     }
     return `${value.toFixed(1)}${unit ? ` ${unit}` : ''}`;
   }

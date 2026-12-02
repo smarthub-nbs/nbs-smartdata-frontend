@@ -13,7 +13,6 @@ import { ButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-dataset-filter-bar',
-  standalone: true,
   imports: [FormsModule, ButtonComponent, IconComponent],
   templateUrl: './dataset-filter-bar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

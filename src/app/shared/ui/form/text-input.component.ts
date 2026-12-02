@@ -17,7 +17,6 @@ import { formControlClasses } from '@shared/ui/utils/form-control-styles';
 
 @Component({
   selector: 'app-text-input',
-  standalone: true,
   imports: [FormsModule, FormFieldComponent, IconComponent],
   providers: [
     {

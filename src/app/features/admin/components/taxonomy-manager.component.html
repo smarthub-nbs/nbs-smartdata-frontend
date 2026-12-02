@@ -1,137 +1,242 @@
 <section class="nbs-surface-elevated">
   @if (!embedded()) {
-  <button type="button"
-    class="flex w-full items-center justify-between gap-3 text-left transition-colors hover:text-nbs-primary"
-    [attr.aria-expanded]="expanded()" (click)="toggle()">
-    <div class="flex items-start gap-2.5">
-      <app-icon name="tag" [size]="18" class="mt-0.5 text-nbs-accent" />
+    <button
+      type="button"
+      class="flex w-full items-center justify-between gap-3 text-left transition-colors hover:text-nbs-primary"
+      [attr.aria-expanded]="expanded()"
+      (click)="toggle()"
+    >
+      <div class="flex items-start gap-2.5">
+        <app-icon name="tag" [size]="18" class="mt-0.5 text-nbs-accent" />
+        <div>
+          <h2 class="text-sm font-semibold text-nbs-ink">Topics & tags</h2>
+          <p class="mt-1 text-xs text-nbs-muted">
+            Names people use to find datasets.
+          </p>
+        </div>
+      </div>
+      <app-icon
+        name="chevron-down"
+        [size]="18"
+        class="shrink-0 text-nbs-muted transition-transform motion-safe:duration-200"
+        [class.rotate-180]="expanded()"
+      />
+    </button>
+  } @else {
+    <div class="flex items-start gap-3">
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-nbs-primary/10 text-nbs-primary"
+      >
+        <app-icon name="tag" [size]="17" />
+      </span>
       <div>
-        <h2 class="text-sm font-semibold text-nbs-ink">Topics & tags</h2>
-        <p class="mt-1 text-xs text-nbs-muted">
-          Names people use to find datasets.
+        <h2 class="text-base font-semibold text-nbs-ink">
+          Topics, tags & places
+        </h2>
+        <p class="mt-0.5 text-sm text-nbs-muted">
+          Keep these names short and familiar. They appear in catalog filters.
         </p>
       </div>
     </div>
-    <app-icon name="chevron-down" [size]="18"
-      class="shrink-0 text-nbs-muted transition-transform motion-safe:duration-200" [class.rotate-180]="expanded()" />
-  </button>
-  } @else {
-  <div class="flex items-start gap-3">
-    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-nbs-primary/10 text-nbs-primary">
-      <app-icon name="tag" [size]="17" />
-    </span>
-    <div>
-      <h2 class="text-base font-semibold text-nbs-ink">Topics, tags & places</h2>
-      <p class="mt-0.5 text-sm text-nbs-muted">
-        Keep these names short and familiar. They appear in catalog filters.
-      </p>
-    </div>
-  </div>
   }
 
   @if (embedded() || expanded()) {
-  <div [class]="embedded() ? 'mt-6 space-y-5' : 'mt-5 space-y-5 border-t border-nbs-border pt-5'">
-    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Label type">
-      @for (kind of kinds; track kind) {
-      <button type="button" role="tab" [attr.aria-selected]="activeKind() === kind"
-        [attr.aria-controls]="'taxonomy-panel-' + kind" [id]="'taxonomy-tab-' + kind" [class]="tabClasses(kind)"
-        (click)="setKind(kind)">
-        {{ kindCopy(kind).tab }}
-        <span class="tabular-nums text-xs font-normal opacity-70">{{ itemCount(kind) }}</span>
-      </button>
-      }
-    </div>
-
-    @if (error()) {
-    <p class="text-sm text-nbs-danger" role="alert">{{ error() }}</p>
-    }
-
-    @if (loading()) {
-    <div class="space-y-3" aria-live="polite">
-      <p class="sr-only">Loading labels…</p>
-      @for (placeholder of [0, 1, 2, 3, 4]; track placeholder) {
-      <div class="h-12 animate-pulse rounded-lg bg-nbs-surface"></div>
-      }
-    </div>
-    } @else {
-    <div [id]="'taxonomy-panel-' + activeKind()" role="tabpanel" [attr.aria-labelledby]="'taxonomy-tab-' + activeKind()"
-      class="space-y-4">
-      <p class="text-sm text-nbs-muted">{{ copy().hint }}</p>
-
-      <form class="flex flex-col gap-3 sm:flex-row sm:items-end" (ngSubmit)="addItem()">
-        <label class="min-w-0 flex-1">
-          <span class="mb-1 block text-xs font-medium text-nbs-muted">{{ copy().addLabel }}</span>
-          <input type="text" name="newTaxonomyName" [class]="inputClass" [placeholder]="copy().placeholder"
-            [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
-        </label>
-        <app-button type="submit" variant="primary" size="sm" [loading]="actionId() === 'new-item'"
-          [disabled]="newName().trim().length === 0">
-          {{ copy().addLabel }}
-        </app-button>
-      </form>
-
-      <label class="relative block max-w-md">
-        <span class="sr-only">{{ copy().searchLabel }}</span>
-        <app-icon name="search" [size]="16"
-          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-nbs-muted" />
-        <input type="search" name="taxonomyQuery" [class]="searchClass" [placeholder]="copy().searchLabel"
-          [ngModel]="query()" (ngModelChange)="query.set($event)" />
-      </label>
-
-      @if (visibleItems().length === 0) {
-      <app-empty-state [compact]="true" [title]="query().trim() ? copy().emptySearchTitle : copy().emptyTitle"
-        [message]="query().trim() ? 'Try a different name.' : 'Add one using the field above.'" />
-      } @else {
-      <ul class="max-h-[28rem] overflow-y-auto rounded-xl border border-nbs-border bg-white">
-        @for (item of visibleItems(); track item.id) {
-        <li class="flex items-center justify-between gap-3 border-b border-nbs-border px-3 py-3 last:border-b-0">
-          @if (isEditing(item.id)) {
-          <label class="min-w-0 flex-1">
-            <span class="sr-only">Rename {{ copy().title }}</span>
-            <input type="text" [class]="inputClass" [ngModel]="editing()?.name"
-              (ngModelChange)="updateEditName($event)" (keydown.enter)="saveEdit(); $event.preventDefault()" />
-          </label>
-          <div class="flex shrink-0 items-center gap-1">
-            <app-button variant="primary" size="sm" [loading]="actionId() === item.id" (clicked)="saveEdit()">
-              Save
-            </app-button>
-            <app-button variant="ghost" size="sm" (clicked)="cancelEdit()">Cancel</app-button>
-          </div>
-          } @else if (confirmingId() === item.id) {
-          <p class="min-w-0 flex-1 text-sm text-nbs-secondary">
-            Remove <span class="font-medium text-nbs-ink">{{ item.name }}</span>?
-            Datasets using it keep their files; they just lose this label.
-          </p>
-          <div class="flex shrink-0 items-center gap-1">
-            <app-button variant="danger" size="sm" [loading]="actionId() === item.id"
-              (clicked)="confirmDelete(item.id)">
-              Remove
-            </app-button>
-            <app-button variant="ghost" size="sm" (clicked)="cancelDelete()">Keep</app-button>
-          </div>
-          } @else {
-          <p class="min-w-0 flex-1 truncate text-sm font-medium text-nbs-ink">
-            {{ item.name }}
-          </p>
-          <div class="flex shrink-0 items-center gap-1">
-            <button type="button"
-              class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
-              (click)="startEdit(item)">
-              Rename
-            </button>
-            <button type="button"
-              class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-nbs-muted transition-colors hover:bg-nbs-danger-soft hover:text-nbs-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-danger/30"
-              (click)="requestDelete(item.id)">
-              Remove
-            </button>
-          </div>
-          }
-        </li>
+    <div
+      [class]="
+        embedded()
+          ? 'mt-6 space-y-5'
+          : 'mt-5 space-y-5 border-t border-nbs-border pt-5'
+      "
+    >
+      <div
+        class="flex flex-wrap items-center gap-2"
+        role="tablist"
+        aria-label="Label type"
+      >
+        @for (kind of kinds; track kind) {
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="activeKind() === kind"
+            [attr.aria-controls]="'taxonomy-panel-' + kind"
+            [id]="'taxonomy-tab-' + kind"
+            [class]="tabClasses(kind)"
+            (click)="setKind(kind)"
+          >
+            {{ kindCopy(kind).tab }}
+            <span class="tabular-nums text-xs font-normal opacity-70">{{
+              itemCount(kind)
+            }}</span>
+          </button>
         }
-      </ul>
+      </div>
+
+      @if (error()) {
+        <p class="text-sm text-nbs-danger" role="alert">{{ error() }}</p>
+      }
+
+      @if (loading()) {
+        <div class="space-y-3" aria-live="polite">
+          <p class="sr-only">Loading labels…</p>
+          @for (placeholder of [0, 1, 2, 3, 4]; track placeholder) {
+            <div class="h-12 animate-pulse rounded-lg bg-nbs-surface"></div>
+          }
+        </div>
+      } @else {
+        <div
+          [id]="'taxonomy-panel-' + activeKind()"
+          role="tabpanel"
+          [attr.aria-labelledby]="'taxonomy-tab-' + activeKind()"
+          class="space-y-4"
+        >
+          <p class="text-sm text-nbs-muted">{{ copy().hint }}</p>
+
+          <form
+            class="flex flex-col gap-3 sm:flex-row sm:items-end"
+            (ngSubmit)="addItem()"
+          >
+            <label class="min-w-0 flex-1">
+              <span class="mb-1 block text-xs font-medium text-nbs-muted">{{
+                copy().addLabel
+              }}</span>
+              <input
+                type="text"
+                name="newTaxonomyName"
+                [class]="inputClass"
+                [placeholder]="copy().placeholder"
+                [ngModel]="newName()"
+                (ngModelChange)="newName.set($event)"
+              />
+            </label>
+            <app-button
+              type="submit"
+              variant="primary"
+              size="sm"
+              [loading]="actionId() === 'new-item'"
+              [disabled]="newName().trim().length === 0"
+            >
+              {{ copy().addLabel }}
+            </app-button>
+          </form>
+
+          <label class="relative block max-w-md">
+            <span class="sr-only">{{ copy().searchLabel }}</span>
+            <app-icon
+              name="search"
+              [size]="16"
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-nbs-muted"
+            />
+            <input
+              type="search"
+              name="taxonomyQuery"
+              [class]="searchClass"
+              [placeholder]="copy().searchLabel"
+              [ngModel]="query()"
+              (ngModelChange)="query.set($event)"
+            />
+          </label>
+
+          @if (visibleItems().length === 0) {
+            <app-empty-state
+              [compact]="true"
+              [title]="
+                query().trim() ? copy().emptySearchTitle : copy().emptyTitle
+              "
+              [message]="
+                query().trim()
+                  ? 'Try a different name.'
+                  : 'Add one using the field above.'
+              "
+            />
+          } @else {
+            <ul
+              class="max-h-[28rem] overflow-y-auto rounded-xl border border-nbs-border bg-white"
+            >
+              @for (item of visibleItems(); track item.id) {
+                <li
+                  class="flex items-center justify-between gap-3 border-b border-nbs-border px-3 py-3 last:border-b-0"
+                >
+                  @if (isEditing(item.id)) {
+                    <label class="min-w-0 flex-1">
+                      <span class="sr-only">Rename {{ copy().title }}</span>
+                      <input
+                        type="text"
+                        [class]="inputClass"
+                        [ngModel]="editing()?.name"
+                        (ngModelChange)="updateEditName($event)"
+                        (keydown.enter)="saveEdit(); $event.preventDefault()"
+                      />
+                    </label>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <app-button
+                        variant="primary"
+                        size="sm"
+                        [loading]="actionId() === item.id"
+                        (clicked)="saveEdit()"
+                      >
+                        Save
+                      </app-button>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (clicked)="cancelEdit()"
+                        >Cancel</app-button
+                      >
+                    </div>
+                  } @else if (confirmingId() === item.id) {
+                    <p class="min-w-0 flex-1 text-sm text-nbs-secondary">
+                      Remove
+                      <span class="font-medium text-nbs-ink">{{
+                        item.name
+                      }}</span
+                      >? Datasets using it keep their files; they just lose this
+                      label.
+                    </p>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <app-button
+                        variant="danger"
+                        size="sm"
+                        [loading]="actionId() === item.id"
+                        (clicked)="confirmDelete(item.id)"
+                      >
+                        Remove
+                      </app-button>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (clicked)="cancelDelete()"
+                        >Keep</app-button
+                      >
+                    </div>
+                  } @else {
+                    <p
+                      class="min-w-0 flex-1 truncate text-sm font-medium text-nbs-ink"
+                    >
+                      {{ item.name }}
+                    </p>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+                        (click)="startEdit(item)"
+                      >
+                        Rename
+                      </button>
+                      <button
+                        type="button"
+                        class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-nbs-muted transition-colors hover:bg-nbs-danger-soft hover:text-nbs-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-danger/30"
+                        (click)="requestDelete(item.id)"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
       }
     </div>
-    }
-  </div>
   }
 </section>
