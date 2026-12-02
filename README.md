@@ -2,10 +2,24 @@
 
 Angular 17 SPA for browsing, searching, and exploring official Tanzania statistics.
 
+## What it covers
+
+| Route | Feature |
+| ----- | ------- |
+| `/datasets`, `/datasets/:id`, `/topics/:slug` | Catalog, dataset detail, and topic pages |
+| `/search` | Smart search over the hub catalog and TISP census data. Matching census hits open the hub dataset. |
+| `/explore` | Indicator charts with census geography filters |
+| `/developers` | API usage for developers |
+| `/admin` | Publishing workspace, topics & tags & places, and platform activity |
+| `/users` | User administration |
+| `/account` | Signed-in account |
+| `/login`, `/register`, `/auth/github/callback` | Email auth plus Google and GitHub sign-in |
+
 ## Prerequisites
 
 - Node.js 22.13+
 - npm 10+
+- Local API on `http://127.0.0.1:8000` for `npm start`
 
 ## Setup
 
@@ -19,15 +33,17 @@ npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:4200/`. API requests proxy to `http://127.0.0.1:8000` via [`proxy.conf.json`](proxy.conf.json).
+Open `http://127.0.0.1:4200/`. [`proxy.conf.json`](proxy.conf.json) forwards `/api` to `http://127.0.0.1:8000` and `/tisp-api` to the NBS TISP census API.
+
+Google and GitHub login stay off until `googleClientId` and `githubClientId` are set in [`src/environments/environment.development.ts`](src/environments/environment.development.ts). The GitHub callback is `http://127.0.0.1:4200/auth/github/callback`.
 
 ### Environments
 
-| File                                          | Use                                   |
-| --------------------------------------------- | ------------------------------------- |
-| `src/environments/environment.ts`             | Production build                      |
-| `src/environments/environment.development.ts` | `ng serve` (mock explore API on)      |
-| `src/environments/environment.e2e.ts`         | Playwright (mock discovery + explore) |
+| File                                          | Use                                              |
+| --------------------------------------------- | ------------------------------------------------ |
+| `src/environments/environment.ts`             | Production build (live API, mocks off)           |
+| `src/environments/environment.development.ts` | `ng serve` (live API via proxy, mocks off)       |
+| `src/environments/environment.e2e.ts`         | Playwright (mock discovery and explore)          |
 
 ## Scripts
 
@@ -38,9 +54,11 @@ Open `http://127.0.0.1:4200/`. API requests proxy to `http://127.0.0.1:8000` via
 | `npm run lint`               | ESLint                     |
 | `npm run format:check`       | Prettier check             |
 | `npm run check:architecture` | Feature boundary rules     |
+| `npm test`                   | Unit tests (watch)         |
 | `npm run test:ci`            | Unit tests (headless)      |
 | `npm run e2e`                | Playwright smoke tests     |
 | `npm run e2e:chrome`         | E2E using installed Chrome |
+| `npm run e2e:ui`             | Playwright UI mode         |
 
 ## Testing
 
@@ -63,7 +81,7 @@ GitHub Actions workflow [`.github/workflows/frontend-ci.yml`](.github/workflows/
 ```
 src/app/
   core/       auth, guards, interceptors, ApiService
-  features/   domain pages (discovery, explore, admin, …)
+  features/   home, auth, discovery, search, explore, admin, users, account, developers
   layout/     shell, header, footer
   shared/     UI kit, page-state, utilities
 ```
