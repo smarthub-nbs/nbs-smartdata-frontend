@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Dataset, DatasetService } from '@app/features/datasets';
 import { AiAnswerService } from '@app/features/search/services/ai-answer.service';
 import { SmartSearchService } from '@app/features/search/services/smart-search.service';
@@ -103,8 +103,12 @@ describe('SmartSearchService', () => {
   let aiAnswerService: jasmine.SpyObj<AiAnswerService>;
 
   beforeEach(() => {
-    datasetService = jasmine.createSpyObj('DatasetService', ['searchCatalog']);
+    datasetService = jasmine.createSpyObj('DatasetService', [
+      'searchCatalog',
+      'listDatasets',
+    ]);
     datasetService.searchCatalog.and.returnValue(of([gdpDataset]));
+    datasetService.listDatasets.and.returnValue([]);
     tispSearchService = jasmine.createSpyObj('IndicatorSearchService', [
       'search',
     ]);
@@ -328,6 +332,66 @@ describe('SmartSearchService', () => {
         );
         done();
       });
+  });
+
+  it('requests the catalog once for a multi-word query', (done) => {
+    datasetService.listDatasets.and.returnValue([gdpDataset]);
+
+    service.smartSearch('population Tanzania 2022').subscribe(() => {
+      expect(datasetService.searchCatalog).toHaveBeenCalledTimes(1);
+      expect(datasetService.searchCatalog).toHaveBeenCalledWith(
+        'population tanzania 2022',
+      );
+      done();
+    });
+  });
+
+  it('keeps a loaded catalog row that matches a token when the phrase query misses it', (done) => {
+    datasetService.listDatasets.and.returnValue([gdpDataset]);
+    datasetService.searchCatalog.and.returnValue(of([]));
+
+    service.smartSearch('gdp growth').subscribe((response) => {
+      expect(datasetService.searchCatalog).toHaveBeenCalledTimes(1);
+      expect(response.results[0]?.dataset.id).toBe('gdp-national-accounts');
+      done();
+    });
+  });
+
+  it('ranks a single catalog response with the existing score order', (done) => {
+    datasetService.searchCatalog.and.returnValue(
+      of([censusDataset, gdpDataset]),
+    );
+
+    service.smartSearch('gdp growth').subscribe((response) => {
+      expect(response.results.map((result) => result.dataset.id)).toEqual([
+        'gdp-national-accounts',
+      ]);
+      done();
+    });
+  });
+
+  it('does not request the catalog for an empty query', (done) => {
+    service.smartSearch('   ').subscribe((response) => {
+      expect(datasetService.searchCatalog).not.toHaveBeenCalled();
+      expect(response.results).toEqual([]);
+      expect(response.query).toBe('');
+      done();
+    });
+  });
+
+  it('keeps searching when the catalog request fails', (done) => {
+    datasetService.searchCatalog.and.returnValue(
+      throwError(() => new Error('catalog down')),
+    );
+    tispSearchService.search.and.returnValue(of([tispPopulationDataset]));
+
+    service.smartSearch('population Tanzania 2022').subscribe({
+      next: (response) => {
+        expect(response.results[0]?.dataset.id).toBe(tispPopulationDataset.id);
+        done();
+      },
+      error: () => done.fail('catalog failure should not fail the search'),
+    });
   });
 
   it('links TISP census hits to the matching hub dataset', (done) => {

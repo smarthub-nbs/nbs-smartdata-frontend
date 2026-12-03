@@ -39,15 +39,17 @@ export class SmartSearchService {
     const retrievalQuery = normalizeRetrievalQuery(trimmed);
     const parsed = parseSearchQuery(retrievalQuery);
 
-    const catalogSearches = this.catalogQueries(parsed, retrievalQuery).map(
-      (term) =>
-        this.datasetService.searchCatalog(term).pipe(catchError(() => of([]))),
-    );
+    const catalog$ = retrievalQuery
+      ? this.datasetService.searchCatalog(retrievalQuery).pipe(
+          map((datasets) =>
+            dedupeById([...this.cachedTokenMatches(parsed), ...datasets]),
+          ),
+          catchError(() => of(this.cachedTokenMatches(parsed))),
+        )
+      : of<Dataset[]>([]);
 
     return forkJoin({
-      catalog: forkJoin(catalogSearches).pipe(
-        map((groups) => dedupeById(groups.flat())),
-      ),
+      catalog: catalog$,
       tisp: this.tispSearch.search(retrievalQuery),
     }).pipe(
       map(({ catalog, tisp }) => {
@@ -69,17 +71,27 @@ export class SmartSearchService {
     );
   }
 
-  private catalogQueries(
-    parsed: ParsedQuery,
-    retrievalQuery: string,
-  ): string[] {
-    const terms = new Set<string>([retrievalQuery]);
-    for (const token of parsed.tokens) {
-      for (const form of searchTokenForms(token)) {
-        terms.add(form);
-      }
+  /** Rows already loaded that match a token, so a phrase query does not drop them. */
+  private cachedTokenMatches(parsed: ParsedQuery): Dataset[] {
+    const forms = parsed.tokens.flatMap((token) =>
+      token.length >= 3 ? searchTokenForms(token) : [],
+    );
+    if (forms.length === 0) {
+      return [];
     }
-    return [...terms];
+
+    return this.datasetService.listDatasets().filter((dataset) => {
+      const haystack = [
+        dataset.title,
+        dataset.description,
+        dataset.topicName,
+        dataset.region,
+        ...dataset.keywords,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return forms.some((form) => haystack.includes(form));
+    });
   }
 
   getRecommendations(datasetId: string, limit = 3): Dataset[] {

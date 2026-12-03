@@ -8,7 +8,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { Observable, catchError, finalize, of, switchMap } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
 import { SEARCH_EXAMPLE_QUERIES } from '@app/features/search/data/search-examples';
 import { AiSearchingAnimationComponent } from '@app/features/search/components/ai-searching-animation.component';
@@ -51,24 +51,30 @@ export class SearchPageComponent {
   protected readonly showVisualization = signal(false);
 
   protected readonly topResultId = signal<string | null>(null);
+  private searchSerial = 0;
 
   constructor() {
     this.datasetService.ensureCatalogLoaded();
 
     this.route.queryParamMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((params) => {
-        const q = params.get('q') ?? '';
-        this.query = q;
-        if (q.trim()) {
-          this.executeSmartSearch(q);
-        } else {
-          this.response.set(null);
-          this.hasSearched.set(false);
-          this.topResultId.set(null);
-          this.searchError.set(null);
-          this.showVisualization.set(false);
+      .pipe(
+        switchMap((params) => {
+          const q = params.get('q') ?? '';
+          this.query = q;
+          if (!q.trim()) {
+            this.clearSearch();
+            return of(null);
+          }
+          return this.runSmartSearch(q);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((result) => {
+        if (!result) {
+          return;
         }
+        this.response.set(result);
+        this.topResultId.set(result.results[0]?.dataset.id ?? null);
       });
   }
 
@@ -88,29 +94,40 @@ export class SearchPageComponent {
     this.runSearch();
   }
 
-  private executeSmartSearch(query: string): void {
+  private clearSearch(): void {
+    this.searchSerial += 1;
+    this.loading.set(false);
+    this.response.set(null);
+    this.hasSearched.set(false);
+    this.topResultId.set(null);
+    this.searchError.set(null);
+    this.showVisualization.set(false);
+  }
+
+  private runSmartSearch(
+    query: string,
+  ): Observable<SmartSearchResponse | null> {
+    const serial = ++this.searchSerial;
     this.loading.set(true);
     this.hasSearched.set(true);
     this.searchError.set(null);
     this.showVisualization.set(false);
 
-    this.smartSearch
-      .smartSearch(query)
-      .pipe(
-        finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (result) => {
-          this.response.set(result);
-          this.topResultId.set(result.results[0]?.dataset.id ?? null);
-        },
-        error: (error: unknown) => {
+    return this.smartSearch.smartSearch(query).pipe(
+      catchError((error: unknown) => {
+        if (serial === this.searchSerial) {
           this.response.set(null);
           this.topResultId.set(null);
           this.searchError.set(this.resolveSearchError(error));
-        },
-      });
+        }
+        return of(null);
+      }),
+      finalize(() => {
+        if (serial === this.searchSerial) {
+          this.loading.set(false);
+        }
+      }),
+    );
   }
 
   private resolveSearchError(error: unknown): string {
