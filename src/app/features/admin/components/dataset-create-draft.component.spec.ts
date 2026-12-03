@@ -74,15 +74,38 @@ describe('DatasetCreateDraftComponent file validation', () => {
   }
 
   it('does not submit an unsupported file', () => {
-    chooseFile(fileInput(), uploadFile('notes.exe', ''));
+    const input = fileInput();
+    chooseFile(input, uploadFile('notes.exe', ''));
     fixture.detectChanges();
 
     harness.submit();
 
     expect(emitted).toEqual([]);
+    expect(input.value).toBe('');
     expect(fixture.nativeElement.textContent).toContain(
       'Unsupported file type',
     );
+  });
+
+  it('accepts the same invalid file again after the input is cleared', () => {
+    const input = fileInput();
+    const invalid = uploadFile('notes.exe', '');
+    chooseFile(input, invalid);
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Unsupported file type',
+    );
+
+    chooseFile(input, invalid);
+    fixture.detectChanges();
+
+    expect(input.value).toBe('');
+    expect(fixture.nativeElement.textContent).toContain(
+      'Unsupported file type',
+    );
+    harness.submit();
+    expect(emitted).toEqual([]);
   });
 
   it('does not submit a file over the size limit', () => {

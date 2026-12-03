@@ -274,7 +274,7 @@ export class DatasetWorkflowPanelComponent {
   protected statCountClasses(filter: StatusFilter): string {
     const base = 'tabular-nums';
     return this.store.statusFilter() === filter
-      ? `${base} text-white/75`
+      ? `${base} text-white`
       : `${base} text-nbs-muted`;
   }
 }

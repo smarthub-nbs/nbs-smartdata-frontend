@@ -61,6 +61,7 @@
             <div class="md:col-span-2">
               <app-form-field
                 label="Description"
+                htmlFor="metadata-description"
                 [required]="true"
                 [error]="controlError('description')"
               >
@@ -68,7 +69,6 @@
                   id="metadata-description"
                   formControlName="description"
                   rows="4"
-                  aria-label="Description"
                   class="w-full rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-ink focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
                 ></textarea>
               </app-form-field>

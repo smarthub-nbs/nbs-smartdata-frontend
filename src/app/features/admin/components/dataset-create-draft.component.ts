@@ -149,6 +149,7 @@ export class DatasetCreateDraftComponent {
 
     const message = validateDatasetUpload(selected);
     if (message) {
+      input.value = '';
       this.file.set(null);
       this.fileError.set(message);
       return;

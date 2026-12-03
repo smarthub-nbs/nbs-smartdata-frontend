@@ -153,11 +153,15 @@
           [error]="controlError('license')"
         />
         <div class="md:col-span-2">
-          <app-form-field label="Description" [required]="true">
+          <app-form-field
+            label="Description"
+            htmlFor="draft-description"
+            [required]="true"
+          >
             <textarea
+              id="draft-description"
               formControlName="description"
               rows="3"
-              aria-label="Description"
               class="w-full rounded-md border border-nbs-border px-3 py-2 text-sm text-nbs-ink focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
             ></textarea>
           </app-form-field>
