@@ -70,6 +70,9 @@ describe('DatasetDownloadMenuComponent', () => {
       clickItem(label);
 
       expect(downloadPrimaryFile).toHaveBeenCalledOnceWith(current);
+      expect(fixture.nativeElement.textContent).toContain(
+        `Download started (${format}).`,
+      );
     });
   }
 

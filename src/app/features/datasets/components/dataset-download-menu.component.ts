@@ -151,7 +151,7 @@ export class DatasetDownloadMenuComponent {
 
     this.runDownload(
       this.downloadService.downloadPrimaryFile(this.dataset()),
-      `Download started (${format.toUpperCase()}).`,
+      `Download started (${this.dataset().format}).`,
     );
   }
 

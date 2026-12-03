@@ -53,15 +53,26 @@ export class DatasetDownloadService {
     format: Dataset['format'],
     mimeType: string,
   ): string {
-    if (mimeType.includes('spreadsheet') || mimeType.includes('excel')) {
+    if (format) {
+      return format.toLowerCase();
+    }
+    return this.extensionForMime(mimeType);
+  }
+
+  private extensionForMime(mimeType: string): string {
+    const mime = mimeType.toLowerCase();
+    if (mime === 'application/vnd.ms-excel') {
+      return 'xls';
+    }
+    if (mime.includes('spreadsheetml.sheet')) {
       return 'xlsx';
     }
-    if (mimeType.includes('csv')) {
+    if (mime.includes('csv')) {
       return 'csv';
     }
-    if (mimeType.includes('json')) {
+    if (mime.includes('json')) {
       return 'json';
     }
-    return format?.toLowerCase() ?? 'bin';
+    return 'bin';
   }
 }
