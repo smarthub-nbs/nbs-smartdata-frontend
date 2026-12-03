@@ -15,6 +15,7 @@ import {
   forkJoin,
   map,
   of,
+  shareReplay,
   switchMap,
   tap,
 } from 'rxjs';
@@ -57,8 +58,8 @@ export class DatasetCatalogStore {
   private readonly catalogState = signal<AsyncState<Dataset[]>>(idleState());
   private readonly catalogStale = signal(false);
   private readonly queryReload$ = new Subject<string>();
-  private readonly catalogLoad$ = new Subject<DatasetFilters>();
-  private readonly facetLoad$ = new Subject<void>();
+  private readonly catalogLoad$ = new Subject<CatalogLoadRequest>();
+  private readonly facetLoad$ = new Subject<Observable<Dataset[]> | null>();
   private readonly facetState = signal<AsyncState<null>>(idleState());
   private catalogInitStarted = false;
 
@@ -140,13 +141,13 @@ export class DatasetCatalogStore {
 
     this.catalogLoad$
       .pipe(
-        switchMap((filters) => {
+        switchMap((request) => {
           this.catalogState.set(loadingState());
-          return this.adapter.list(filters).pipe(
-            map((datasets) => ({ filters, datasets })),
+          const source = request.shared ?? this.adapter.list(request.filters);
+          return source.pipe(
+            map((datasets) => ({ datasets })),
             catchError((error: unknown) =>
               of({
-                filters,
                 error: resolveErrorMessage(error, 'Failed to load datasets.'),
               }),
             ),
@@ -170,10 +171,10 @@ export class DatasetCatalogStore {
     this.facetLoad$
       .pipe(
         tap(() => this.facetState.set(loadingState())),
-        switchMap(() =>
+        switchMap((shared) =>
           forkJoin({
             datasets: this.settle(
-              this.adapter.list(),
+              shared ?? this.adapter.list(),
               'Failed to load datasets.',
             ),
             topics: this.settle(
@@ -221,6 +222,10 @@ export class DatasetCatalogStore {
       return;
     }
     this.catalogInitStarted = true;
+    if (isUnfiltered(this.filters())) {
+      this.loadUnfilteredCatalog();
+      return;
+    }
     this.loadFacetCache();
     this.loadCatalog();
   }
@@ -310,6 +315,10 @@ export class DatasetCatalogStore {
   }
 
   refreshCatalog(): void {
+    if (isUnfiltered(this.filters())) {
+      this.loadUnfilteredCatalog();
+      return;
+    }
     this.loadFacetCache();
     this.loadCatalog();
   }
@@ -344,8 +353,14 @@ export class DatasetCatalogStore {
     this.facetDatasets.update(apply);
   }
 
+  private loadUnfilteredCatalog(): void {
+    const shared = this.adapter.list().pipe(shareReplay(1));
+    this.catalogLoad$.next({ filters: { ...this.filters() }, shared });
+    this.facetLoad$.next(shared);
+  }
+
   private loadFacetCache(): void {
-    this.facetLoad$.next();
+    this.facetLoad$.next(null);
   }
 
   private settle<T>(
@@ -361,7 +376,7 @@ export class DatasetCatalogStore {
   }
 
   private loadCatalog(): void {
-    this.catalogLoad$.next({ ...this.filters() });
+    this.catalogLoad$.next({ filters: { ...this.filters() } });
   }
 
   private removeFromCatalog(id: string): void {
@@ -452,6 +467,17 @@ function resolveErrorMessage(error: unknown, fallback: string): string {
     return error.message;
   }
   return fallback;
+}
+
+interface CatalogLoadRequest {
+  filters: DatasetFilters;
+  shared?: Observable<Dataset[]>;
+}
+
+function isUnfiltered(filters: DatasetFilters): boolean {
+  return (Object.keys(EMPTY_DATASET_FILTERS) as (keyof DatasetFilters)[]).every(
+    (key) => filters[key] === EMPTY_DATASET_FILTERS[key],
+  );
 }
 
 interface Settled<T> {
