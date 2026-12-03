@@ -54,5 +54,13 @@ test.describe('Datasets smoke', () => {
         'census.csv · 2.0 KB · Open Government Licence — Tanzania',
       ),
     ).toBeVisible();
+    await expect(
+      page.getByText(
+        'This demonstration catalogue has no published file to download.',
+      ),
+    ).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'CSV' })).toHaveCount(0);
+    await expect(page.getByRole('menuitem', { name: 'Excel' })).toHaveCount(0);
+    await expect(page.getByRole('menuitem', { name: 'SDMX' })).toHaveCount(0);
   });
 });

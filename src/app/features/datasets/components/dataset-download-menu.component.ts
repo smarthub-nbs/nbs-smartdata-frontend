@@ -16,7 +16,6 @@ import { DatasetDownloadService } from '@app/features/datasets/services/dataset-
 import { formatFileSize } from '@app/features/datasets/utils/file-size.util';
 import {
   DatasetExportFormat,
-  DatasetExportService,
   EXPORT_FORMAT_OPTIONS,
 } from '@app/features/developers';
 import { environment } from '@env/environment';
@@ -31,7 +30,6 @@ import { IconComponent } from '@shared/ui';
   host: { class: 'relative inline-block' },
 })
 export class DatasetDownloadMenuComponent {
-  private readonly exportService = inject(DatasetExportService);
   private readonly downloadService = inject(DatasetDownloadService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -47,10 +45,16 @@ export class DatasetDownloadMenuComponent {
 
   protected readonly visibleFormats = computed(() => {
     if (environment.useMockApi) {
-      return this.formats;
+      return [];
     }
     return this.formats.filter((format) => this.isFormatAvailable(format.id));
   });
+
+  protected readonly downloadUnavailableMessage = computed(() =>
+    environment.useMockApi
+      ? 'This demonstration catalogue has no published file to download.'
+      : 'No downloadable file is attached to this dataset yet.',
+  );
 
   protected readonly fileFacts = computed(() => {
     const dataset = this.dataset();
@@ -110,7 +114,7 @@ export class DatasetDownloadMenuComponent {
 
   protected isFormatAvailable(format: DatasetExportFormat): boolean {
     if (environment.useMockApi) {
-      return true;
+      return false;
     }
     return (
       format === this.primaryExportFormat() &&
@@ -119,10 +123,6 @@ export class DatasetDownloadMenuComponent {
   }
 
   protected formatDescription(format: DatasetExportFormat): string {
-    const option = EXPORT_FORMAT_OPTIONS.find((item) => item.id === format);
-    if (environment.useMockApi) {
-      return option?.description ?? '';
-    }
     if (this.isFormatAvailable(format)) {
       return 'Download the published dataset file';
     }
@@ -145,15 +145,15 @@ export class DatasetDownloadMenuComponent {
   }
 
   protected download(format: DatasetExportFormat): void {
-    const request$ = environment.useMockApi
-      ? this.exportService.export(this.dataset(), format)
-      : this.downloadService.downloadPrimaryFile(this.dataset());
-    const success =
-      environment.useMockApi && format === 'pdf'
-        ? 'Print dialog opened for PDF report.'
-        : `Download started (${format.toUpperCase()}).`;
+    if (environment.useMockApi || !this.isFormatAvailable(format)) {
+      this.errorMessage.set(this.downloadUnavailableMessage());
+      return;
+    }
 
-    this.runDownload(request$, success);
+    this.runDownload(
+      this.downloadService.downloadPrimaryFile(this.dataset()),
+      `Download started (${format.toUpperCase()}).`,
+    );
   }
 
   private runDownload(

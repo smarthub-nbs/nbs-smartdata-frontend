@@ -10,26 +10,26 @@ export const EXPORT_FORMAT_OPTIONS: ExportFormatOption[] = [
   {
     id: 'csv',
     label: 'CSV',
-    description: 'Comma-separated values for spreadsheets',
+    description: 'Download the published CSV file',
   },
   {
     id: 'xlsx',
     label: 'Excel',
-    description: 'Opens in Microsoft Excel or LibreOffice',
+    description: 'Download the published spreadsheet file',
   },
   {
     id: 'json',
     label: 'JSON',
-    description: 'Machine-readable metadata and sample records',
+    description: 'Download the published JSON file',
   },
   {
     id: 'sdmx',
     label: 'SDMX',
-    description: 'Statistical Data and Metadata eXchange (XML)',
+    description: 'Download the published SDMX or XML file',
   },
   {
     id: 'pdf',
     label: 'PDF report',
-    description: 'Printable summary report',
+    description: 'Download the published PDF file',
   },
 ];
