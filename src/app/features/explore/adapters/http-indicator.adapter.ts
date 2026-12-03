@@ -13,6 +13,7 @@ import {
   hasCensusGeography,
   yFieldName,
 } from '@app/shared/geo/census-geo.util';
+import { eligiblePrimaryFile } from '@app/shared/utils/eligible-primary-file';
 import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 
 interface BackendCategory {
@@ -435,12 +436,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
       return null;
     }
 
-    const safeFiles = latestVersion.files.filter(
-      (file) => file.is_safe !== false,
-    );
-    const pool = safeFiles.length > 0 ? safeFiles : latestVersion.files;
-    const primary = pool.find((file) => file.is_primary) ?? pool[0];
-    return primary?.id ?? null;
+    return eligiblePrimaryFile(latestVersion.files)?.id ?? null;
   }
 
   private resolveMetadata(

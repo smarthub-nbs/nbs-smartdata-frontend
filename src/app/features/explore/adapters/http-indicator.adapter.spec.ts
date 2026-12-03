@@ -494,4 +494,112 @@ describe('HttpIndicatorAdapter', () => {
       jasmine.anything(),
     );
   });
+
+  it('does not preview a file marked unsafe', () => {
+    api.get.and.callFake(((url: string) => {
+      if (url === '/v1/dataset/') {
+        return of([
+          {
+            id: 'dataset-1',
+            slug: 'unsafe-only',
+            status: 'published',
+            category: null,
+          },
+        ]);
+      }
+      if (url === '/v1/dataset/dataset-1/') {
+        return of({
+          id: 'dataset-1',
+          slug: 'unsafe-only',
+          category: null,
+          metadata: [],
+          versions: [
+            {
+              version_number: 1,
+              files: [
+                {
+                  id: 'unsafe-file',
+                  filename: 'unsafe.csv',
+                  file_format: 'csv',
+                  is_primary: true,
+                  is_safe: false,
+                },
+              ],
+            },
+          ],
+        });
+      }
+      return of({});
+    }) as ApiService['get']);
+
+    let indicators: ExploreIndicator[] = [];
+    adapter.list().subscribe((loaded) => {
+      indicators = loaded;
+    });
+
+    expect(indicators).toEqual([]);
+    expect(api.get).not.toHaveBeenCalledWith(
+      '/v1/dataset/files/unsafe-file/data/',
+      jasmine.anything(),
+    );
+  });
+
+  it('previews the safe file when the primary file is unsafe', () => {
+    api.get.and.callFake(((url: string) => {
+      if (url === '/v1/dataset/') {
+        return of([
+          {
+            id: 'dataset-1',
+            slug: 'mixed-safety',
+            status: 'published',
+            category: null,
+          },
+        ]);
+      }
+      if (url === '/v1/dataset/dataset-1/') {
+        return of({
+          id: 'dataset-1',
+          slug: 'mixed-safety',
+          category: null,
+          metadata: [],
+          versions: [
+            {
+              version_number: 1,
+              files: [
+                {
+                  id: 'unsafe-file',
+                  filename: 'unsafe.csv',
+                  file_format: 'csv',
+                  is_primary: true,
+                  is_safe: false,
+                },
+                {
+                  id: 'safe-file',
+                  filename: 'safe.csv',
+                  file_format: 'csv',
+                  is_primary: false,
+                  is_safe: true,
+                },
+              ],
+            },
+          ],
+        });
+      }
+      if (url.includes('/data/')) {
+        return of({ columns: [], rows: [] });
+      }
+      return of({ series: [] });
+    }) as ApiService['get']);
+
+    adapter.list().subscribe();
+
+    expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/safe-file/data/', {
+      offset: '0',
+      limit: '100',
+    });
+    expect(api.get).not.toHaveBeenCalledWith(
+      '/v1/dataset/files/unsafe-file/data/',
+      jasmine.anything(),
+    );
+  });
 });

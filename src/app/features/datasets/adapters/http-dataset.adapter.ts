@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
+import { eligiblePrimaryFile } from '@app/shared/utils/eligible-primary-file';
 import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 import { isPublishedDataset } from '@app/features/datasets/utils/dataset-topic.util';
 import { DatasetAdapter } from '@app/features/datasets/adapters/dataset-adapter.interface';
@@ -199,11 +200,7 @@ export class HttpDatasetAdapter implements DatasetAdapter {
   }
 
   private primaryFile(dataset: BackendDataset): BackendDatasetFile | null {
-    const files = this.latestVersion(dataset)?.files ?? [];
-    if (files.length === 0) {
-      return null;
-    }
-    return files.find((file) => file.is_primary) ?? files[0];
+    return eligiblePrimaryFile(this.latestVersion(dataset)?.files);
   }
 
   private resolveFormat(

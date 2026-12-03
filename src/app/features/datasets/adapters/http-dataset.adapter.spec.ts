@@ -113,6 +113,37 @@ describe('HttpDatasetAdapter latest version', () => {
     expect(dataset?.format).toBe('JSON');
   });
 
+  it('uses a safe file when the primary file is marked unsafe', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 2,
+          files: [
+            { ...file('bad', 'csv'), is_safe: false },
+            { ...file('good', 'json', false), is_safe: true },
+          ],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBe('good');
+    expect(dataset?.format).toBe('JSON');
+  });
+
+  it('returns no file when every file is marked unsafe', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 1,
+          files: [{ ...file('bad', 'csv'), is_safe: false }],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBeNull();
+    expect(dataset?.format).toBeNull();
+  });
+
   it('reads the primary file name and size from the latest version', () => {
     const dataset = listed(
       published([

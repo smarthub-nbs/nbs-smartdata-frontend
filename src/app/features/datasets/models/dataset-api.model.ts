@@ -23,6 +23,7 @@ export interface BackendDatasetFile {
   file_size?: number | null;
   file_format: string;
   is_primary: boolean;
+  is_safe?: boolean;
 }
 
 export interface BackendDatasetVersion {
