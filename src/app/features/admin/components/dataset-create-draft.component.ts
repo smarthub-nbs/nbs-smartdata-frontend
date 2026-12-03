@@ -21,6 +21,10 @@ import {
 import { FREQUENCY_OPTIONS } from '@app/features/admin/utils/admin-frequency.util';
 import { YEAR_OPTIONS } from '@app/features/admin/utils/admin-year.util';
 import {
+  DATASET_UPLOAD_ACCEPT,
+  validateDatasetUpload,
+} from '@app/features/admin/utils/dataset-upload.util';
+import {
   ButtonComponent,
   FormFieldComponent,
   IconComponent,
@@ -62,8 +66,12 @@ export class DatasetCreateDraftComponent {
   private readonly fb = inject(FormBuilder);
   private readonly root = viewChild<ElementRef<HTMLElement>>('root');
   private readonly file = signal<File | null>(null);
+  private readonly fileInput =
+    viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   protected readonly expanded = signal(false);
+  protected readonly fileError = signal('');
+  protected readonly uploadAccept = DATASET_UPLOAD_ACCEPT;
   protected readonly frequencyOptions: SelectOption[] = [...FREQUENCY_OPTIONS];
   protected readonly yearOptions: SelectOption[] = [...YEAR_OPTIONS];
 
@@ -132,7 +140,22 @@ export class DatasetCreateDraftComponent {
 
   protected onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.file.set(input.files?.[0] ?? null);
+    const selected = input.files?.[0] ?? null;
+    if (!selected) {
+      this.file.set(null);
+      this.fileError.set('');
+      return;
+    }
+
+    const message = validateDatasetUpload(selected);
+    if (message) {
+      this.file.set(null);
+      this.fileError.set(message);
+      return;
+    }
+
+    this.fileError.set('');
+    this.file.set(selected);
   }
 
   protected controlError(controlName: keyof typeof this.form.controls): string {
@@ -154,7 +177,7 @@ export class DatasetCreateDraftComponent {
 
   submit(): void {
     this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    if (this.form.invalid || this.fileError()) {
       return;
     }
 
@@ -176,6 +199,11 @@ export class DatasetCreateDraftComponent {
 
   reset(): void {
     this.file.set(null);
+    this.fileError.set('');
+    const input = this.fileInput()?.nativeElement;
+    if (input) {
+      input.value = '';
+    }
     this.form.reset({
       categoryId: '',
       title: '',

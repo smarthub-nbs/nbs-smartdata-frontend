@@ -168,11 +168,17 @@
               Data file (optional on create)
             </span>
             <input
+              #fileInput
               type="file"
-              accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip"
+              [accept]="uploadAccept"
               class="block w-full text-sm"
               (change)="onFileSelected($event)"
             />
+            @if (fileError()) {
+              <span class="mt-1 block text-xs text-nbs-danger" role="alert">
+                {{ fileError() }}
+              </span>
+            }
           </label>
         </div>
         @if (presentation() === 'inline' || presentation() === 'accordion') {
