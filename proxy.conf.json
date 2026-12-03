@@ -4,13 +4,5 @@
     "secure": false,
     "changeOrigin": true,
     "cookieDomainRewrite": "localhost"
-  },
-  "/tisp-api": {
-    "target": "https://tisp.nbs.go.tz:8000",
-    "secure": false,
-    "changeOrigin": true,
-    "pathRewrite": {
-      "^/tisp-api": ""
-    }
   }
 }

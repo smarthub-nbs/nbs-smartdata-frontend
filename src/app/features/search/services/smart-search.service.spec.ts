@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { Dataset, DatasetService } from '@app/features/datasets';
 import { AiAnswerService } from '@app/features/search/services/ai-answer.service';
+import { CensusSearchOutcome } from '@app/features/search/models/smart-search.model';
 import { SmartSearchService } from '@app/features/search/services/smart-search.service';
 import { IndicatorSearchService } from '@app/features/search/services/indicator-search.service';
 
@@ -96,6 +97,14 @@ const hubPopulationDataset: Dataset = {
   license: 'Official NBS public data',
 };
 
+function census(datasets: Dataset[]): CensusSearchOutcome {
+  return {
+    datasets,
+    availability: datasets.length > 0 ? 'ready' : 'empty',
+    failure: 'none',
+  };
+}
+
 describe('SmartSearchService', () => {
   let service: SmartSearchService;
   let datasetService: jasmine.SpyObj<DatasetService>;
@@ -112,7 +121,7 @@ describe('SmartSearchService', () => {
     tispSearchService = jasmine.createSpyObj('IndicatorSearchService', [
       'search',
     ]);
-    tispSearchService.search.and.returnValue(of([]));
+    tispSearchService.search.and.returnValue(of(census([])));
     aiAnswerService = jasmine.createSpyObj('AiAnswerService', [
       'generateAnswer',
     ]);
@@ -168,7 +177,9 @@ describe('SmartSearchService', () => {
 
   it('builds a conversational answer from TISP data summaries', (done) => {
     datasetService.searchCatalog.and.returnValue(of([]));
-    tispSearchService.search.and.returnValue(of([tispPopulationDataset]));
+    tispSearchService.search.and.returnValue(
+      of(census([tispPopulationDataset])),
+    );
 
     service.smartSearch('population Tanzania 2022').subscribe((response) => {
       expect(response.answer).toContain(
@@ -184,7 +195,9 @@ describe('SmartSearchService', () => {
 
   it('uses the backend AI answer when it is available', (done) => {
     datasetService.searchCatalog.and.returnValue(of([]));
-    tispSearchService.search.and.returnValue(of([tispPopulationDataset]));
+    tispSearchService.search.and.returnValue(
+      of(census([tispPopulationDataset])),
+    );
     aiAnswerService.generateAnswer.and.returnValue(
       of({
         answer:
@@ -207,7 +220,9 @@ describe('SmartSearchService', () => {
 
   it('normalizes conversational population queries and region abbreviations', (done) => {
     datasetService.searchCatalog.and.returnValue(of([]));
-    tispSearchService.search.and.returnValue(of([dodomaPopulationDataset]));
+    tispSearchService.search.and.returnValue(
+      of(census([dodomaPopulationDataset])),
+    );
     aiAnswerService.generateAnswer.and.returnValue(
       of({
         answer: 'Dodoma had 3,085,625 people in 2022.',
@@ -234,7 +249,9 @@ describe('SmartSearchService', () => {
 
   it('supports Swahili population queries and asks AI with the original wording', (done) => {
     datasetService.searchCatalog.and.returnValue(of([]));
-    tispSearchService.search.and.returnValue(of([dodomaPopulationDataset]));
+    tispSearchService.search.and.returnValue(
+      of(census([dodomaPopulationDataset])),
+    );
     aiAnswerService.generateAnswer.and.returnValue(
       of({
         answer: 'Dodoma ilikuwa na watu 3,085,625 mwaka 2022.',
@@ -264,7 +281,9 @@ describe('SmartSearchService', () => {
 
   it('uses a Swahili fallback answer when AI is unavailable', (done) => {
     datasetService.searchCatalog.and.returnValue(of([]));
-    tispSearchService.search.and.returnValue(of([dodomaPopulationDataset]));
+    tispSearchService.search.and.returnValue(
+      of(census([dodomaPopulationDataset])),
+    );
 
     service.smartSearch('idadi ya watu Dodoma').subscribe((response) => {
       expect(response.answer).toContain('Kulingana na data ya NBS/TISP');
@@ -278,7 +297,7 @@ describe('SmartSearchService', () => {
   it('normalizes a Swahili sex breakdown and source request', (done) => {
     datasetService.searchCatalog.and.returnValue(of([]));
     tispSearchService.search.and.returnValue(
-      of([arushaPopulationBySexDataset]),
+      of(census([arushaPopulationBySexDataset])),
     );
     aiAnswerService.generateAnswer.and.returnValue(
       of({
@@ -316,7 +335,7 @@ describe('SmartSearchService', () => {
   it('normalizes the Arusha example button query', (done) => {
     datasetService.searchCatalog.and.returnValue(of([]));
     tispSearchService.search.and.returnValue(
-      of([arushaPopulationBySexDataset]),
+      of(census([arushaPopulationBySexDataset])),
     );
 
     service
@@ -383,7 +402,9 @@ describe('SmartSearchService', () => {
     datasetService.searchCatalog.and.returnValue(
       throwError(() => new Error('catalog down')),
     );
-    tispSearchService.search.and.returnValue(of([tispPopulationDataset]));
+    tispSearchService.search.and.returnValue(
+      of(census([tispPopulationDataset])),
+    );
 
     service.smartSearch('population Tanzania 2022').subscribe({
       next: (response) => {
@@ -394,9 +415,29 @@ describe('SmartSearchService', () => {
     });
   });
 
+  it('keeps catalog results when census search is unavailable', (done) => {
+    datasetService.searchCatalog.and.returnValue(of([gdpDataset]));
+    tispSearchService.search.and.returnValue(
+      of({
+        datasets: [],
+        availability: 'unavailable',
+        failure: 'server',
+      }),
+    );
+
+    service.smartSearch('gdp growth').subscribe((response) => {
+      expect(response.results[0]?.dataset.id).toBe('gdp-national-accounts');
+      expect(response.censusAvailability).toBe('unavailable');
+      expect(response.censusFailure).toBe('server');
+      done();
+    });
+  });
+
   it('links TISP census hits to the matching hub dataset', (done) => {
     datasetService.searchCatalog.and.returnValue(of([hubPopulationDataset]));
-    tispSearchService.search.and.returnValue(of([tispPopulationDataset]));
+    tispSearchService.search.and.returnValue(
+      of(census([tispPopulationDataset])),
+    );
 
     service.smartSearch('population Tanzania 2022').subscribe((response) => {
       expect(response.results[0]?.dataset.id).toBe(hubPopulationDataset.id);

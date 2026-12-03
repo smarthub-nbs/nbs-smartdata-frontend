@@ -56,6 +56,27 @@
     }
   </section>
 
+  @if (response().censusAvailability !== 'ready') {
+    <section
+      class="rounded-xl border border-nbs-border bg-nbs-surface p-4"
+      role="status"
+    >
+      <p class="text-sm font-semibold text-nbs-ink">Census data unavailable</p>
+      <p class="mt-1 text-sm text-nbs-secondary">
+        @if (response().censusFailure === 'network') {
+          Census figures could not be reached. Dataset catalog results are still
+          shown.
+        } @else if (response().censusFailure === 'server') {
+          Census figures could not be loaded. Dataset catalog results are still
+          shown.
+        } @else {
+          The census cache has no figures for this search. Dataset catalog
+          results are still shown.
+        }
+      </p>
+    </section>
+  }
+
   <section
     class="rounded-xl border border-nbs-primary/20 bg-nbs-primary/5 p-4"
     aria-live="polite"

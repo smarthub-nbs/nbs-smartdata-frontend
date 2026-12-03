@@ -1,7 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { Dataset, DatasetService } from '@app/features/datasets';
-import { SmartSearchResponse } from '@app/features/search/models/smart-search.model';
+import {
+  CensusSearchOutcome,
+  SmartSearchResponse,
+} from '@app/features/search/models/smart-search.model';
 import { AiAnswerService } from '@app/features/search/services/ai-answer.service';
 import { IndicatorSearchService } from '@app/features/search/services/indicator-search.service';
 import {
@@ -48,12 +51,24 @@ export class SmartSearchService {
         )
       : of<Dataset[]>([]);
 
+    const census$: Observable<CensusSearchOutcome> = this.tispSearch
+      .search(retrievalQuery)
+      .pipe(
+        catchError(() =>
+          of<CensusSearchOutcome>({
+            datasets: [],
+            availability: 'unavailable',
+            failure: 'network',
+          }),
+        ),
+      );
+
     return forkJoin({
       catalog: catalog$,
-      tisp: this.tispSearch.search(retrievalQuery),
+      census: census$,
     }).pipe(
-      map(({ catalog, tisp }) => {
-        const datasets = mergeSearchDatasets(catalog, tisp);
+      map(({ catalog, census }) => {
+        const datasets = mergeSearchDatasets(catalog, census.datasets);
         const results = rankSearchResults(datasets, parsed, retrievalQuery);
         const answerFacts = buildSearchAnswerFacts(results);
         return {
@@ -65,6 +80,8 @@ export class SmartSearchService {
           interpretation: buildSearchInterpretation(parsed, results.length),
           results,
           suggestedIndicators: suggestSearchIndicators(parsed),
+          censusAvailability: census.availability,
+          censusFailure: census.failure,
         };
       }),
       switchMap((response) => this.enhanceWithAi(response)),

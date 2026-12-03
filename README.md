@@ -33,7 +33,7 @@ npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:4200/`. [`proxy.conf.json`](proxy.conf.json) forwards `/api` to `http://127.0.0.1:8000` and `/tisp-api` to the NBS TISP census API.
+Open `http://127.0.0.1:4200/`. [`proxy.conf.json`](proxy.conf.json) forwards `/api` to `http://127.0.0.1:8000`. Census search uses the backend cache at `/v1/search/tisp-cache/` and does not call the TISP API from the browser.
 
 Google and GitHub login stay off until `googleClientId` and `githubClientId` are set in [`src/environments/environment.development.ts`](src/environments/environment.development.ts). The GitHub redirect is the current page origin plus `/auth/github/callback`. `npm start` listens on `127.0.0.1:4200`, so register `http://127.0.0.1:4200/auth/github/callback` on the OAuth app.
 

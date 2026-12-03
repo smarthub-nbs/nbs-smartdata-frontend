@@ -6,6 +6,16 @@ export interface SmartSearchResult {
   matchReason: string;
 }
 
+export type CensusAvailability = 'ready' | 'empty' | 'unavailable';
+
+export type CensusFailure = 'none' | 'server' | 'network';
+
+export interface CensusSearchOutcome {
+  datasets: Dataset[];
+  availability: CensusAvailability;
+  failure: CensusFailure;
+}
+
 export interface SmartSearchResponse {
   query: string;
   answer: string;
@@ -15,6 +25,8 @@ export interface SmartSearchResponse {
   interpretation: string;
   results: SmartSearchResult[];
   suggestedIndicators: string[];
+  censusAvailability: CensusAvailability;
+  censusFailure: CensusFailure;
 }
 
 export interface SearchExampleQuery {

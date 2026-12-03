@@ -36,6 +36,8 @@ function response(query: string, id: string): SmartSearchResponse {
       },
     ],
     suggestedIndicators: [],
+    censusAvailability: 'ready',
+    censusFailure: 'none',
   };
 }
 
