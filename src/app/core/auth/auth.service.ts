@@ -39,6 +39,12 @@ export interface SignOutOptions {
   returnUrl?: string;
 }
 
+/** Result of one refresh attempt. Credential failures are 400 and 401 only. */
+export type AccessRefreshResult =
+  | { status: 'success'; access: string }
+  | { status: 'unauthorized' }
+  | { status: 'unavailable' };
+
 interface ApiEnvelope<T> {
   success: boolean;
   message: string;
@@ -94,7 +100,11 @@ export class AuthService {
   private readonly currentUser = signal<UserProfile | null>(this.readUser());
   private readonly accessToken = signal<string | null>(null);
   private readonly sessionActive = signal(false);
-  private refreshInFlight: Observable<string | null> | null = null;
+  private refreshInFlight: Observable<AccessRefreshResult> | null = null;
+  /** Bumped on sign-out and sign-in so an in-flight refresh cannot restore a stale session. */
+  private sessionEpoch = 0;
+  /** False while a sign-out revocation is in flight. */
+  private restoreRefresh = true;
 
   readonly user = this.currentUser.asReadonly();
   readonly isAuthenticated = computed(
@@ -192,56 +202,23 @@ export class AuthService {
   }
 
   signOut(options?: SignOutOptions): void {
-    this.withCsrf((headers) =>
-      this.http.post(
-        `${environment.apiBaseUrl}/v1/auth/logout/`,
-        {},
-        { headers, withCredentials: true },
-      ),
-    )
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.csrf.clearToken()),
-      )
-      .subscribe({ error: () => undefined });
+    const access = this.accessToken();
+    this.sessionEpoch += 1;
+    this.restoreRefresh = false;
     this.clearLocalSession();
     this.toast.dismissAll();
-    if (options?.reason === 'idle') {
-      void this.router.navigate(['/login'], {
-        queryParams: { reason: 'idle' },
-      });
-      return;
-    }
-    const returnUrl = options?.returnUrl;
-    if (returnUrl) {
-      void this.router.navigate(['/login'], { queryParams: { returnUrl } });
-      return;
-    }
-    void this.router.navigate(['/login']);
+    this.navigateAfterSignOut(options);
+    this.revokeServerSession(access);
   }
 
-  refreshAccessToken(): Observable<string | null> {
+  refreshAccessToken(): Observable<AccessRefreshResult> {
     if (this.refreshInFlight) {
       return this.refreshInFlight;
     }
 
-    this.refreshInFlight = this.withCsrf((headers) =>
-      this.http.post<ApiEnvelope<RefreshResponse>>(
-        `${environment.apiBaseUrl}/v1/auth/refresh/`,
-        {},
-        { headers, withCredentials: true },
-      ),
-    ).pipe(
-      map((response) => {
-        this.accessToken.set(response.data.access);
-        this.sessionActive.set(true);
-        return response.data.access;
-      }),
-      catchError(() => {
-        this.clearSession();
-        return of(null);
-      }),
-      tap(() => {
+    const epoch = this.sessionEpoch;
+    this.refreshInFlight = this.executeRefresh(epoch).pipe(
+      finalize(() => {
         this.refreshInFlight = null;
       }),
       shareReplay(1),
@@ -255,26 +232,26 @@ export class AuthService {
   }
 
   loadCurrentUser(): Observable<UserProfile | null> {
-    if (!this.currentUser() && !this.accessToken()) {
-      return of(null);
-    }
-
     return this.fetchCurrentUser().pipe(
-      tap(() => this.sessionActive.set(true)),
       catchError((error: unknown) => {
         if (!this.isAuthFailure(error)) {
-          this.clearProfileCache();
-          return of(null);
+          return of(this.currentUser());
         }
         return this.refreshAccessToken().pipe(
-          switchMap((token) => {
-            if (!token) {
+          switchMap((result) => {
+            if (result.status === 'unavailable') {
+              return of(this.currentUser());
+            }
+            if (result.status === 'unauthorized') {
               return of(null);
             }
             return this.fetchCurrentUser().pipe(
-              catchError(() => {
-                this.clearSession();
-                return of(null);
+              catchError((retryError: unknown) => {
+                if (this.isAuthFailure(retryError)) {
+                  this.clearSession();
+                  return of(null);
+                }
+                return of(this.currentUser());
               }),
             );
           }),
@@ -323,10 +300,130 @@ export class AuthService {
     );
   }
 
+  private navigateAfterSignOut(options?: SignOutOptions): void {
+    if (options?.reason === 'idle') {
+      void this.router.navigate(['/login'], {
+        queryParams: { reason: 'idle' },
+      });
+      return;
+    }
+    const returnUrl = options?.returnUrl;
+    if (returnUrl) {
+      void this.router.navigate(['/login'], { queryParams: { returnUrl } });
+      return;
+    }
+    void this.router.navigate(['/login']);
+  }
+
+  /**
+   * Clears the browser session immediately, then asks the API to drop cookies.
+   * Logout requires a still-valid access token. A 401 retries once via refresh.
+   * Network and 5xx responses retry the logout once. Neither path calls signOut.
+   */
+  private revokeServerSession(access: string | null): void {
+    this.postLogout(access)
+      .pipe(
+        catchError((error: unknown) => this.recoverLogout(access, error)),
+        finalize(() => {
+          this.restoreRefresh = true;
+          this.csrf.clearToken();
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({ error: () => undefined });
+  }
+
+  private recoverLogout(
+    access: string | null,
+    error: unknown,
+  ): Observable<unknown> {
+    if (this.isTransientFailure(error)) {
+      return this.postLogout(access).pipe(catchError(() => of(null)));
+    }
+    if (error instanceof HttpErrorResponse && error.status === 403) {
+      this.csrf.clearToken();
+      return this.postLogout(access).pipe(catchError(() => of(null)));
+    }
+    if (!this.isCredentialFailure(error)) {
+      return of(null);
+    }
+    return this.refreshAccessToken().pipe(
+      switchMap((result) => {
+        if (result.status !== 'success') {
+          return of(null);
+        }
+        return this.postLogout(result.access).pipe(catchError(() => of(null)));
+      }),
+    );
+  }
+
+  private postLogout(access: string | null): Observable<unknown> {
+    return this.withCsrf((headers) => {
+      const requestHeaders = { ...headers };
+      if (access) {
+        requestHeaders['Authorization'] = `Bearer ${access}`;
+      }
+      return this.http.post(
+        `${environment.apiBaseUrl}/v1/auth/logout/`,
+        {},
+        { headers: requestHeaders, withCredentials: true },
+      );
+    });
+  }
+
+  private executeRefresh(epoch: number): Observable<AccessRefreshResult> {
+    return this.postRefresh().pipe(
+      map((response) => this.rememberAccess(epoch, response.data.access)),
+      catchError((error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 403) {
+          this.csrf.clearToken();
+          return this.postRefresh().pipe(
+            map((response) => this.rememberAccess(epoch, response.data.access)),
+            catchError((retryError: unknown) =>
+              of(this.failRefresh(epoch, retryError)),
+            ),
+          );
+        }
+        return of(this.failRefresh(epoch, error));
+      }),
+    );
+  }
+
+  private postRefresh(): Observable<ApiEnvelope<RefreshResponse>> {
+    return this.withCsrf((headers) =>
+      this.http.post<ApiEnvelope<RefreshResponse>>(
+        `${environment.apiBaseUrl}/v1/auth/refresh/`,
+        {},
+        { headers, withCredentials: true },
+      ),
+    );
+  }
+
+  private rememberAccess(epoch: number, access: string): AccessRefreshResult {
+    if (this.restoreRefresh && epoch === this.sessionEpoch) {
+      this.accessToken.set(access);
+      this.sessionActive.set(true);
+    }
+    return { status: 'success', access };
+  }
+
+  /** 400/401 drop the local session. Other failures leave it in place. */
+  private failRefresh(epoch: number, error: unknown): AccessRefreshResult {
+    if (this.isCredentialFailure(error) && epoch === this.sessionEpoch) {
+      this.clearSession();
+      return { status: 'unauthorized' };
+    }
+    if (this.isCredentialFailure(error)) {
+      return { status: 'unauthorized' };
+    }
+    return { status: 'unavailable' };
+  }
+
   private completeSignIn<T extends { access: string }>(
     request$: Observable<ApiEnvelope<T>>,
     fallback: string,
   ): Observable<AuthError | null> {
+    this.sessionEpoch += 1;
     return request$.pipe(
       tap((response) => this.saveTokens(response.data)),
       switchMap(() => this.fetchCurrentUser()),
@@ -357,6 +454,21 @@ export class AuthService {
       error instanceof HttpErrorResponse &&
       (error.status === 401 || error.status === 403)
     );
+  }
+
+  /** Refresh cookie missing (400) or rejected (401). CSRF failure is 403. */
+  private isCredentialFailure(error: unknown): boolean {
+    return (
+      error instanceof HttpErrorResponse &&
+      (error.status === 400 || error.status === 401)
+    );
+  }
+
+  private isTransientFailure(error: unknown): boolean {
+    if (!(error instanceof HttpErrorResponse)) {
+      return true;
+    }
+    return error.status === 0 || error.status >= 500;
   }
 
   private clearSession(): void {

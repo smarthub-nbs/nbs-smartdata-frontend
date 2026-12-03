@@ -10,7 +10,11 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApiService } from '@app/core/services/api.service';
-import { AuthError, AuthService } from '@app/core/auth/auth.service';
+import {
+  AccessRefreshResult,
+  AuthError,
+  AuthService,
+} from '@app/core/auth/auth.service';
 import { environment } from '@env/environment';
 
 const apiBase = environment.apiBaseUrl;
@@ -45,6 +49,21 @@ const developerUserResponse = {
   is_staff: false,
   roles: ['developer'],
 };
+
+function signIn(service: AuthService, httpMock: HttpTestingController): void {
+  service.signInWithPassword('admin@example.com', 'secret').subscribe();
+  flushCsrf(httpMock);
+  httpMock.expectOne(`${apiBase}/v1/auth/login/`).flush({
+    success: true,
+    message: 'ok',
+    data: { access: 'access-token' },
+  });
+  httpMock.expectOne(`${apiBase}/v1/auth/me/`).flush({
+    success: true,
+    message: 'ok',
+    data: currentUserResponse,
+  });
+}
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -232,16 +251,17 @@ describe('AuthService', () => {
   });
 
   it('refreshes the access token via HttpOnly cookie', () => {
-    let token!: string | null;
+    let result!: AccessRefreshResult;
 
     service.refreshAccessToken().subscribe((value) => {
-      token = value;
+      result = value;
     });
 
     flushCsrf(httpMock);
 
     const refresh = httpMock.expectOne(`${apiBase}/v1/auth/refresh/`);
     expect(refresh.request.body).toEqual({});
+    expect(refresh.request.withCredentials).toBeTrue();
     expect(refresh.request.headers.get('X-CSRFToken')).toBe('csrf-token');
     refresh.flush({
       success: true,
@@ -249,11 +269,13 @@ describe('AuthService', () => {
       data: { access: 'new-access-token' },
     });
 
-    expect(token).toBe('new-access-token');
+    expect(result).toEqual({ status: 'success', access: 'new-access-token' });
     expect(service.getAccessToken()).toBe('new-access-token');
+    expect(localStorage.getItem('nbs_access_token')).toBeNull();
+    expect(localStorage.getItem('nbs_refresh_token')).toBeNull();
   });
 
-  it('clears the session when refresh fails', () => {
+  it('clears the session when the refresh credential is rejected', () => {
     localStorage.setItem('nbs_access_token', 'old-access');
     localStorage.setItem(
       'nbs_user',
@@ -267,10 +289,10 @@ describe('AuthService', () => {
       }),
     );
 
-    let token!: string | null;
+    let result!: AccessRefreshResult;
 
     service.refreshAccessToken().subscribe((value) => {
-      token = value;
+      result = value;
     });
 
     flushCsrf(httpMock);
@@ -282,9 +304,12 @@ describe('AuthService', () => {
       { status: 401, statusText: 'Unauthorized' },
     );
 
-    expect(token).toBeNull();
+    expect(result).toEqual({ status: 'unauthorized' });
     expect(service.isAuthenticated()).toBeFalse();
+    expect(service.getAccessToken()).toBeNull();
     expect(localStorage.getItem('nbs_access_token')).toBeNull();
+    expect(localStorage.getItem('nbs_user')).toBeNull();
+    httpMock.expectNone(`${apiBase}/v1/auth/refresh/`);
   });
 
   it('signs out, clears storage, and navigates to login', () => {
@@ -414,15 +439,145 @@ describe('AuthService', () => {
     expect(service.getAccessToken()).toBe('shared-access-token');
   });
 
-  it('does not probe the session when nobody is cached', () => {
-    let profile: unknown = 'pending';
+  it('restores a session from the refresh cookie when no access token is stored', () => {
+    let profile: unknown;
+
     service.loadCurrentUser().subscribe((value) => {
       profile = value;
     });
 
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/me/`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+    flushCsrf(httpMock);
+    const refresh = httpMock.expectOne(`${apiBase}/v1/auth/refresh/`);
+    expect(refresh.request.withCredentials).toBeTrue();
+    refresh.flush({
+      success: true,
+      message: 'ok',
+      data: { access: 'restored-access' },
+    });
+    httpMock.expectOne(`${apiBase}/v1/auth/me/`).flush({
+      success: true,
+      message: 'ok',
+      data: currentUserResponse,
+    });
+
+    expect(profile).toEqual(
+      jasmine.objectContaining({ email: 'admin@example.com', role: 'admin' }),
+    );
+    expect(service.getAccessToken()).toBe('restored-access');
+    expect(service.isAuthenticated()).toBeTrue();
+    expect(localStorage.getItem('nbs_access_token')).toBeNull();
+    expect(localStorage.getItem('nbs_refresh_token')).toBeNull();
+  });
+
+  it('clears a missing refresh cookie without refreshing again', () => {
+    let profile: unknown = 'pending';
+
+    service.loadCurrentUser().subscribe((value) => {
+      profile = value;
+    });
+
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/me/`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+    flushCsrf(httpMock);
+    httpMock.expectOne(`${apiBase}/v1/auth/refresh/`).flush(
+      {
+        success: false,
+        error: {
+          code: 'validation_error',
+          message: 'Refresh token cookie is missing.',
+        },
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(profile).toBeNull();
+    expect(service.isAuthenticated()).toBeFalse();
     httpMock.expectNone(`${apiBase}/v1/auth/me/`);
     httpMock.expectNone(`${apiBase}/v1/auth/refresh/`);
-    expect(profile).toBeNull();
+  });
+
+  it('keeps the session when refresh returns 500', () => {
+    signIn(service, httpMock);
+
+    let result!: AccessRefreshResult;
+    service.refreshAccessToken().subscribe((value) => {
+      result = value;
+    });
+
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/refresh/`)
+      .flush(
+        { success: false, error: { message: 'unavailable' } },
+        { status: 500, statusText: 'Server Error' },
+      );
+
+    expect(result).toEqual({ status: 'unavailable' });
+    expect(service.isAuthenticated()).toBeTrue();
+    expect(service.getAccessToken()).toBe('access-token');
+    expect(localStorage.getItem('nbs_user')).not.toBeNull();
+    httpMock.expectNone(`${apiBase}/v1/auth/refresh/`);
+  });
+
+  it('keeps the session when refresh fails because the network dropped', () => {
+    signIn(service, httpMock);
+
+    let result!: AccessRefreshResult;
+    service.refreshAccessToken().subscribe((value) => {
+      result = value;
+    });
+
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/refresh/`)
+      .error(new ProgressEvent('error'));
+
+    expect(result).toEqual({ status: 'unavailable' });
+    expect(service.isAuthenticated()).toBeTrue();
+    expect(service.getAccessToken()).toBe('access-token');
+    httpMock.expectNone(`${apiBase}/v1/auth/refresh/`);
+  });
+
+  it('retries server logout once when it fails and then stops', () => {
+    signIn(service, httpMock);
+
+    service.signOut();
+
+    expect(service.isAuthenticated()).toBeFalse();
+    expect(service.getAccessToken()).toBeNull();
+    expect(localStorage.getItem('nbs_user')).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/login']);
+
+    const first = httpMock.expectOne(`${apiBase}/v1/auth/logout/`);
+    expect(first.request.headers.get('Authorization')).toBe(
+      'Bearer access-token',
+    );
+    first.flush({}, { status: 500, statusText: 'Server Error' });
+
+    const second = httpMock.expectOne(`${apiBase}/v1/auth/logout/`);
+    second.flush({}, { status: 500, statusText: 'Server Error' });
+    httpMock.expectNone(`${apiBase}/v1/auth/logout/`);
+    httpMock.expectNone(`${apiBase}/v1/auth/refresh/`);
+  });
+
+  it('does not loop logout when the access token and refresh cookie are both rejected', () => {
+    signIn(service, httpMock);
+
+    service.signOut();
+
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/logout/`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+    httpMock
+      .expectOne(`${apiBase}/v1/auth/refresh/`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    httpMock.expectNone(`${apiBase}/v1/auth/logout/`);
+    httpMock.expectNone(`${apiBase}/v1/auth/refresh/`);
+    expect(service.isAuthenticated()).toBeFalse();
+    expect(localStorage.getItem('nbs_access_token')).toBeNull();
   });
 
   it('clears a cached role when profile reload fails after refresh', () => {
