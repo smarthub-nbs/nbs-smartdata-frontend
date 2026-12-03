@@ -25,7 +25,7 @@ export const EXPORT_FORMAT_OPTIONS: ExportFormatOption[] = [
   {
     id: 'sdmx',
     label: 'SDMX',
-    description: 'Download the published SDMX or XML file',
+    description: 'Download the published SDMX file',
   },
   {
     id: 'pdf',

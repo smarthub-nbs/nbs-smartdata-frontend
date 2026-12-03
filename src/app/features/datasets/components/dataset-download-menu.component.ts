@@ -85,7 +85,6 @@ export class DatasetDownloadMenuComponent {
         case 'PDF':
           return 'pdf';
         case 'SDMX':
-        case 'XML':
           return 'sdmx';
         default:
           return null;
