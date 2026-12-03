@@ -20,12 +20,14 @@ export interface BackendDatasetMetadata {
 export interface BackendDatasetFile {
   id: string;
   filename: string;
+  file_size?: number | null;
   file_format: string;
   is_primary: boolean;
 }
 
 export interface BackendDatasetVersion {
   version_number: number | string;
+  changelog?: string;
   created_by?: string | null;
   files?: BackendDatasetFile[];
 }

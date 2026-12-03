@@ -142,7 +142,7 @@ export class AdminPageComponent {
       default:
         return {
           title: 'Publishing workspace',
-          lead: 'Create drafts, complete requirements, and publish datasets to Discovery.',
+          lead: 'Create drafts, complete requirements, and publish datasets to the catalogue.',
         };
     }
   });

@@ -164,10 +164,10 @@ export function workflowNextAction(
         : 'Waiting for an admin to review this dataset.';
     case 'approved':
       return canPublish
-        ? 'Publish to make this dataset visible in Discovery.'
+        ? 'Publish to make this dataset visible in the catalogue.'
         : 'Waiting for an admin to publish this dataset.';
     case 'published':
-      return 'Published and visible in Discovery.';
+      return 'Published and visible in the catalogue.';
     default:
       return '';
   }

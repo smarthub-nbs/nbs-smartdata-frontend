@@ -19,6 +19,9 @@ test.describe('Admin workspace smoke', () => {
     await expect(
       page.getByRole('heading', { name: 'Publishing workspace' }),
     ).toBeVisible();
+    await expect(
+      page.getByText('publish datasets to the catalogue'),
+    ).toBeVisible();
     await expect(page.getByText('Publishing queue')).toBeVisible();
     await expect(
       page.getByRole('heading', {

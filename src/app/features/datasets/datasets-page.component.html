@@ -9,7 +9,7 @@
   @if (datasetService.catalogLoadState().status === 'loading') {
     <app-page-state
       variant="loading"
-      title="Loading dataset catalog"
+      title="Loading dataset catalogue"
       label="Datasets"
       message="Fetching official statistics metadata…"
     />
@@ -41,10 +41,12 @@
 
       <div
         class="inline-flex rounded-lg border border-nbs-border bg-white p-0.5"
+        role="group"
+        aria-label="Dataset view"
       >
         <button
           type="button"
-          class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+          class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2"
           [class.bg-nbs-primary]="view() === 'cards'"
           [class.text-white]="view() === 'cards'"
           [class.text-nbs-muted]="view() !== 'cards'"
@@ -56,7 +58,7 @@
         </button>
         <button
           type="button"
-          class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+          class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2"
           [class.bg-nbs-primary]="view() === 'table'"
           [class.text-white]="view() === 'table'"
           [class.text-nbs-muted]="view() !== 'table'"

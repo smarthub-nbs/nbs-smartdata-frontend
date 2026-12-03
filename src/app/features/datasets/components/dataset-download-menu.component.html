@@ -21,6 +21,7 @@
     role="menu"
     aria-label="Download and export formats"
   >
+    <p class="px-3 py-2 text-xs text-nbs-muted">{{ fileFacts() }}</p>
     @if (!hasDownloads()) {
       <p class="px-3 py-2 text-sm text-nbs-muted">
         No downloadable file is attached to this dataset yet.

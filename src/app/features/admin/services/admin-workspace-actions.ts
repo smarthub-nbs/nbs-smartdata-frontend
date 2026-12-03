@@ -19,8 +19,8 @@ const ACTION_SUCCESS_MESSAGES: Record<string, string> = {
   submit: 'Submitted for review. An admin will approve or reject it.',
   approve: 'Dataset approved. You can now publish it.',
   reject: 'Dataset rejected. Update requirements and resubmit.',
-  publish: 'Dataset published. It is now visible in Discovery.',
-  unpublish: 'Dataset unpublished. It is no longer visible in Discovery.',
+  publish: 'Dataset published. It is now visible in the catalogue.',
+  unpublish: 'Dataset unpublished. It is no longer visible in the catalogue.',
   restore: 'Dataset restored to the workspace.',
   transfer: 'Dataset ownership transferred.',
   bulk: 'Bulk action queued.',
@@ -378,7 +378,7 @@ export class AdminWorkspaceActions {
       message,
       variant: 'success',
       action: {
-        label: 'View in Discovery',
+        label: 'View in catalogue',
         handler: () => void this.router.navigate(['/datasets', datasetId]),
       },
     });

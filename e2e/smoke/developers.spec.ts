@@ -6,6 +6,10 @@ test.describe('Developers API keys smoke', () => {
   test('prompts guests to sign in', async ({ page }) => {
     await page.goto('/developers#api-keys');
 
+    await expect(
+      page.getByRole('heading', { name: 'Connected sources' }),
+    ).toBeVisible();
+    await expect(page.getByText('POST /v1/search/tisp-cache/')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'API keys' })).toBeVisible();
     await expect(
       page.getByText('Sign in to create and manage API keys.'),

@@ -12,11 +12,19 @@
       </div>
     }
     <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
-      <dt class="text-xs text-nbs-muted">License</dt>
+      <dt class="text-xs text-nbs-muted">Licence</dt>
       <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
         {{ dataset().license || 'Licence not recorded' }}
       </dd>
     </div>
+    @if (dataset().fileName) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">File</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
+          {{ dataset().fileName }}
+        </dd>
+      </div>
+    }
     @if (dataset().format) {
       <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
         <dt class="text-xs text-nbs-muted">Format</dt>
@@ -49,6 +57,28 @@
         </dd>
       </div>
     }
+    @if (fileSize()) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">File size</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
+          {{ fileSize() }}
+        </dd>
+      </div>
+    }
+    @if (unit()) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">Unit</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">{{ unit() }}</dd>
+      </div>
+    }
+    @if (revision()) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">Revision</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
+          {{ revision() }}
+        </dd>
+      </div>
+    }
     <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
       <dt class="text-xs text-nbs-muted">Records</dt>
       <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
@@ -61,7 +91,7 @@
     </div>
     @if (dataset().updatedAt) {
       <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
-        <dt class="text-xs text-nbs-muted">Last updated</dt>
+        <dt class="text-xs text-nbs-muted">Published</dt>
         <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
           {{ dataset().updatedAt | date: 'longDate' }}
         </dd>
@@ -76,4 +106,15 @@
       </div>
     }
   </dl>
+  @if (versionNotes().length) {
+    <h3 class="mt-6 text-xs text-nbs-muted">Version history</h3>
+    <ol class="mt-2 space-y-2">
+      @for (version of versionNotes(); track version.version + version.note) {
+        <li class="text-sm text-nbs-ink">
+          <span class="font-medium">Version {{ version.version }}</span>
+          <span class="text-nbs-muted"> — {{ version.note }}</span>
+        </li>
+      }
+    </ol>
+  }
 </section>

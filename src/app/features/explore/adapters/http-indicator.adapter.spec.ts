@@ -408,4 +408,90 @@ describe('HttpIndicatorAdapter', () => {
     });
     expect(indicator?.measureUnit).toBe('');
   });
+
+  it('cites a time series from the periods already on the chart', () => {
+    api.get.and.callFake(((url: string) => {
+      if (url === '/v1/dataset/') {
+        return of([
+          {
+            id: 'rain-1',
+            slug: 'rainfall',
+            status: 'published',
+            category: { id: 'cat-1', name: 'Climate', slug: 'climate' },
+          },
+        ]);
+      }
+      if (url === '/v1/dataset/rain-1/') {
+        return of({
+          id: 'rain-1',
+          slug: 'rainfall',
+          category: { id: 'cat-1', name: 'Climate', slug: 'climate' },
+          metadata: [
+            {
+              id: 'meta-1',
+              title: 'Rainfall',
+              description: 'Monthly rainfall',
+              region: 'Dodoma',
+              unit: 'mm',
+              revision: 'final',
+            },
+          ],
+          versions: [
+            {
+              version_number: 1,
+              files: [
+                {
+                  id: 'file-rain',
+                  filename: 'rainfall.csv',
+                  file_format: 'csv',
+                  is_primary: true,
+                  is_safe: true,
+                },
+              ],
+            },
+          ],
+        });
+      }
+      if (url.includes('/data/')) {
+        return of({
+          columns: ['year', 'rainfall_mm'],
+          rows: [
+            { year: '2022', rainfall_mm: 800 },
+            { year: '2023', rainfall_mm: 820 },
+          ],
+        });
+      }
+      if (url.includes('/chart/')) {
+        return of({
+          series: [
+            {
+              name: 'sum of rainfall_mm',
+              points: [
+                { label: '2022', x: '2022', y: 800, value: 800, count: 1 },
+                { label: '2023', x: '2023', y: 820, value: 820, count: 1 },
+              ],
+            },
+          ],
+        });
+      }
+      return of({ series: [{ points: [] }] });
+    }) as ApiService['get']);
+
+    let indicator: ExploreIndicator | undefined;
+    adapter.list().subscribe((indicators) => {
+      indicator = indicators[0];
+    });
+
+    expect(indicator?.kind).toBe('time-series');
+    expect(indicator?.citationFacts).toEqual({
+      indicator: 'Rainfall',
+      periods: ['2022', '2023'],
+    });
+    expect(indicator?.measureUnit).toBe('mm');
+    expect(indicator?.revision).toBe('final');
+    expect(api.get).not.toHaveBeenCalledWith(
+      jasmine.stringMatching(/distinct/),
+      jasmine.anything(),
+    );
+  });
 });

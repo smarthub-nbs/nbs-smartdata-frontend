@@ -17,6 +17,7 @@ import {
   DatasetFrequency,
   DatasetFormat,
   DatasetTopic,
+  DatasetVersionNote,
   DatasetWorkflowStatus,
 } from '@app/features/datasets/models/dataset.model';
 
@@ -100,11 +101,14 @@ export class HttpDatasetAdapter implements DatasetAdapter {
     const topic = dataset.category;
     const title = this.resolveDisplayTitle(metadata, dataset.slug);
     const year = metadata?.year ?? null;
+    const file = this.primaryFile(dataset);
 
     return {
       id: dataset.id,
       metadataId: metadata?.id ?? null,
-      primaryFileId: this.primaryFile(dataset)?.id ?? null,
+      primaryFileId: file?.id ?? null,
+      fileName: file?.filename?.trim() || undefined,
+      fileSize: finiteFileSize(file?.file_size),
       status: this.resolveStatus(dataset.status),
       ownerId: dataset.publisher_user_id ?? null,
       year,
@@ -112,7 +116,7 @@ export class HttpDatasetAdapter implements DatasetAdapter {
       description: metadata?.description?.trim() || '',
       topicSlug: topic?.slug ?? 'uncategorized',
       topicName: topic?.name ?? 'Uncategorized',
-      format: this.resolveFormat(this.primaryFile(dataset)),
+      format: this.resolveFormat(file),
       frequency: this.resolveFrequency(metadata?.frequency),
       region: metadata?.region?.trim() || '',
       keywords: this.resolveKeywords(dataset, topic?.slug),
@@ -122,6 +126,7 @@ export class HttpDatasetAdapter implements DatasetAdapter {
       license: metadata?.license?.trim() || '',
       unit: metadata?.unit?.trim() || '',
       revision: metadata?.revision?.trim() || '',
+      versions: versionNotes(dataset.versions),
     };
   }
 
@@ -243,6 +248,32 @@ const DATASET_FORMATS = new Set<DatasetFormat>([
 
 function isDatasetFormat(value: string): value is DatasetFormat {
   return DATASET_FORMATS.has(value as DatasetFormat);
+}
+
+function versionNotes(
+  versions: BackendDatasetVersion[] | undefined,
+): DatasetVersionNote[] {
+  return (versions ?? [])
+    .map((version) => ({
+      version: String(version.version_number).trim(),
+      note: version.changelog?.trim() ?? '',
+      rank: finiteVersion(version.version_number),
+    }))
+    .filter((version) => version.version && version.note)
+    .sort((left, right) => {
+      if (left.rank === null || right.rank === null) {
+        return 0;
+      }
+      return left.rank - right.rank;
+    })
+    .map(({ version, note }) => ({ version, note }));
+}
+
+function finiteFileSize(value: number | null | undefined): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    return null;
+  }
+  return value;
 }
 
 function finiteVersion(

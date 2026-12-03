@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { AuthService } from '@app/core/auth/auth.service';
 import { ApiDocsPanelComponent } from '@app/features/developers/components/api-docs-panel.component';
+import { ConnectedSourcesComponent } from '@app/features/developers/components/connected-sources.component';
 import { ApiKeyManagerComponent } from '@app/features/developers/components/api-key-manager.component';
 import { ApiTryItConsoleComponent } from '@app/features/developers/components/api-try-it-console.component';
 import { DeveloperUsageSummaryComponent } from '@app/features/developers/components/developer-usage-summary.component';
@@ -20,6 +21,7 @@ import { CopyButtonComponent, IconComponent } from '@shared/ui';
   selector: 'app-developers-page',
   imports: [
     ApiDocsPanelComponent,
+    ConnectedSourcesComponent,
     ApiKeyManagerComponent,
     ApiTryItConsoleComponent,
     DeveloperUsageSummaryComponent,
@@ -41,6 +43,7 @@ export class DevelopersPageComponent implements AfterViewInit, OnDestroy {
   protected readonly sections = computed(() => {
     const items: { id: string; label: string }[] = [
       { id: 'quick-start', label: 'Quick start' },
+      { id: 'sources', label: 'Sources' },
       { id: 'api-keys', label: 'API keys' },
     ];
     if (this.auth.canManageApiKeys()) {

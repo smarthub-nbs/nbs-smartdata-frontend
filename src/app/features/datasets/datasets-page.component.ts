@@ -74,7 +74,7 @@ export class DatasetsPageComponent {
     { key: 'frequency', header: 'Frequency', sortable: true },
     {
       key: 'updatedAt',
-      header: 'Updated',
+      header: 'Published',
       sortable: true,
       align: 'right',
     },

@@ -99,7 +99,7 @@ export function rankSearchResults(
       return {
         dataset,
         relevanceScore: Math.min(99, Math.round(score)),
-        matchReason: reasons.join(' · ') || 'Semantic match',
+        matchReason: reasons.join(' · ') || 'Matched your search',
       };
     })
     .filter((result) => result.relevanceScore >= 25)

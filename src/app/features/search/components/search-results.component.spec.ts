@@ -101,6 +101,44 @@ describe('SearchResultsComponent census state', () => {
     expect(text).toContain('Gross Domestic Product');
   });
 
+  it('labels a generated answer and keeps the official source link', () => {
+    fixture.componentRef.setInput(
+      'response',
+      response({
+        usedAi: true,
+        aiModel: 'test-model',
+        answer: 'A generated summary.',
+        results: [
+          {
+            dataset: {
+              ...catalogDataset,
+              sourceUrl: 'https://nbs.go.tz/gdp',
+            },
+            relevanceScore: 40,
+            matchReason: 'Topic: Economy',
+          },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Generated explanation');
+    expect(text).toContain('Not an official statistical release.');
+    expect(text).toContain('Official sources');
+    expect(text).toContain('Gross Domestic Product');
+    expect(text).not.toContain('% match');
+  });
+
+  it('keeps a retrieved answer distinct from a generated explanation', () => {
+    fixture.componentRef.setInput('response', response({ usedAi: false }));
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Answer');
+    expect(text).not.toContain('Generated explanation');
+  });
+
   it('keeps a genuinely empty search distinct from a census failure', () => {
     fixture.componentRef.setInput(
       'response',
@@ -115,5 +153,46 @@ describe('SearchResultsComponent census state', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('No datasets found');
     expect(text).not.toContain('Census data unavailable');
+  });
+
+  it('filters the results already returned', () => {
+    fixture.componentRef.setInput(
+      'response',
+      response({
+        results: [
+          {
+            dataset: catalogDataset,
+            relevanceScore: 40,
+            matchReason: 'Topic: Economy',
+          },
+          {
+            dataset: {
+              ...catalogDataset,
+              id: 'pop-2022',
+              title: 'Population census',
+              topicSlug: 'population',
+              topicName: 'Population',
+              region: 'Dodoma',
+              year: 2022,
+            },
+            relevanceScore: 30,
+            matchReason: 'Matched your search',
+          },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+
+    const topic = fixture.nativeElement.querySelector(
+      'select',
+    ) as HTMLSelectElement;
+    topic.value = 'population';
+    topic.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Population census');
+    expect(text).not.toContain('Gross Domestic Product');
+    expect(text).toContain('1 of 2 results');
   });
 });

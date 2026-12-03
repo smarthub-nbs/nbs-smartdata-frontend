@@ -113,7 +113,7 @@ export class DatasetMetadataEditorComponent {
     const raw = this.form.getRawValue();
     return [
       { label: 'Frequency', value: this.frequencyLabel() },
-      { label: 'License', value: raw.license },
+      { label: 'Licence', value: raw.license },
       { label: 'Region', value: raw.region },
       { label: 'Year', value: raw.year },
       { label: 'Unit', value: raw.unit },

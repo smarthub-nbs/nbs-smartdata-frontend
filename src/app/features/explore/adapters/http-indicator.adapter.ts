@@ -306,9 +306,11 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
               }
 
               const metadata = this.resolveMetadata(dataset.metadata);
+              const name = this.resolveTitle(metadata, dataset.slug);
+              const periods = this.timePeriods(lineX, timeSeries);
               return {
                 id: dataset.id,
-                name: this.resolveTitle(metadata, dataset.slug),
+                name,
                 unit: fields.yField ?? 'count',
                 description:
                   metadata?.description?.trim() ||
@@ -317,6 +319,11 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
                 kind: 'time-series' as const,
                 fileId,
                 overview: [],
+                measureUnit: metadata?.unit?.trim() || '',
+                revision: metadata?.revision?.trim() || '',
+                ...(periods.length > 0
+                  ? { citationFacts: { indicator: name, periods } }
+                  : {}),
                 timeSeries:
                   timeSeries.length > 0
                     ? timeSeries
@@ -485,6 +492,24 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
     return REGION_FIELDS.includes(
       field.toLowerCase() as (typeof REGION_FIELDS)[number],
     );
+  }
+
+  private isTimeField(field: string): boolean {
+    return TIME_FIELDS.includes(
+      field.toLowerCase() as (typeof TIME_FIELDS)[number],
+    );
+  }
+
+  /** Period labels from a time axis already returned by the chart call. */
+  private timePeriods(xField: string, series: TimeSeriesPoint[]): string[] {
+    if (!this.isTimeField(xField)) {
+      return [];
+    }
+    return [
+      ...new Set(
+        series.map((point) => point.label.trim()).filter((label) => label),
+      ),
+    ];
   }
 
   private isNumeric(value: PreviewCell | undefined): boolean {

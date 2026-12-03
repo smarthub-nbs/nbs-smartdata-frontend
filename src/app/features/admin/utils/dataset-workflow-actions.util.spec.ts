@@ -46,6 +46,16 @@ describe('dataset workflow actions', () => {
     expect(workflowSectionNav(true).map((item) => item.key)).toContain('files');
   });
 
+  it('names the public catalogue when a dataset is published', () => {
+    expect(
+      workflowNextAction(
+        { ...record, status: 'published' } as AdminDatasetRecord,
+        true,
+        true,
+      ),
+    ).toBe('Published and visible in the catalogue.');
+  });
+
   it('tells a reviewer what to do with a dataset in review', () => {
     expect(
       workflowNextAction(

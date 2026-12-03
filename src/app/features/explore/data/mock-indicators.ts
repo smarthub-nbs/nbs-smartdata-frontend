@@ -8,6 +8,11 @@ export const MOCK_INDICATORS: ExploreIndicator[] = [
     description: 'Annual population growth rate at regional level.',
     topicSlug: 'population',
     kind: 'time-series',
+    measureUnit: '%',
+    citationFacts: {
+      indicator: 'Population growth rate',
+      periods: ['2018', '2019', '2020', '2021', '2022', '2023'],
+    },
     overview: [],
     timeSeries: [
       { label: '2018', value: 2.9 },

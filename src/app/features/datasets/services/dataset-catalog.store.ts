@@ -456,6 +456,11 @@ function mergeDatasetRecord(existing: Dataset, incoming: Dataset): Dataset {
       recordCount: existing.recordCount || incoming.recordCount,
       status: incoming.status ?? existing.status,
       updatedAt: incoming.updatedAt || existing.updatedAt,
+      versions: incoming.versions?.length
+        ? incoming.versions
+        : existing.versions,
+      fileName: existing.fileName,
+      fileSize: existing.fileSize,
     };
   }
 
@@ -467,6 +472,9 @@ function mergeDatasetRecord(existing: Dataset, incoming: Dataset): Dataset {
     recordCount: incoming.recordCount || existing.recordCount,
     keywords:
       incoming.keywords.length > 0 ? incoming.keywords : existing.keywords,
+    versions: incoming.versions?.length ? incoming.versions : existing.versions,
+    fileName: incoming.fileName || existing.fileName,
+    fileSize: incoming.fileSize ?? existing.fileSize,
   };
 }
 

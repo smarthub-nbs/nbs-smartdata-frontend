@@ -22,6 +22,10 @@ import {
   RegionalValue,
 } from '@app/features/explore/models/explore.model';
 import { downloadTextFile } from '@app/shared/charts/chart-export.util';
+import {
+  trendForPeriod,
+  trendPeriods,
+} from '@app/features/explore/utils/explore-period.util';
 import { ExploreDataService } from '@app/features/explore/services/explore-data.service';
 import {
   SeriesCitation,
@@ -75,11 +79,19 @@ export class ExploreWorkspaceStore {
   private readonly zone = inject(NgZone);
   readonly selectedId = signal(this.exploreData.getDefaultIndicatorId());
   readonly chartType = signal<ExploreChartType>('bar');
+  readonly period = signal('');
   readonly frame = signal<GeoFrame>(OVERVIEW_FRAME);
 
   readonly selectedIndicator = computed(() =>
     this.exploreData.getIndicator(this.selectedId()),
   );
+  readonly periodOptions = computed(() =>
+    trendPeriods(this.selectedIndicator()),
+  );
+  readonly trendIndicator = computed(() => {
+    const indicator = this.selectedIndicator();
+    return indicator ? trendForPeriod(indicator, this.period()) : undefined;
+  });
   readonly isCensus = computed(
     () => this.selectedIndicator()?.kind === 'census-geo',
   );
@@ -356,6 +368,14 @@ export class ExploreWorkspaceStore {
     }
   }
 
+  onPeriodChange(event: Event): void {
+    if (!(event.target instanceof HTMLSelectElement)) {
+      return;
+    }
+    const value = event.target.value;
+    this.period.set(this.periodOptions().includes(value) ? value : '');
+  }
+
   onChartTypeChange(event: Event): void {
     if (!(event.target instanceof HTMLSelectElement)) {
       return;
@@ -495,6 +515,7 @@ export class ExploreWorkspaceStore {
   private applyIndicator(id: string, resetFrame: boolean): void {
     if (this.selectedId() !== id) {
       this.selectedId.set(id);
+      this.period.set('');
       this.chartType.set(
         this.exploreData.getIndicator(id)?.kind === 'census-geo'
           ? 'bar'

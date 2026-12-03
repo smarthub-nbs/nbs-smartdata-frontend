@@ -101,6 +101,22 @@ describe('ApiService', () => {
     expect(status).toBe(200);
   });
 
+  it('describes a failed file download without the request URL', () => {
+    let message = '';
+    api.downloadBlob('/v1/files/secret/').subscribe({
+      error: (error: ApiError) => {
+        message = error.message;
+      },
+    });
+    const download = httpMock.expectOne(`${base}/v1/files/secret/`);
+    download.flush(new Blob(['denied']), {
+      status: 403,
+      statusText: 'Forbidden',
+    });
+    expect(message).toBe('You do not have permission to download this file.');
+    expect(message).not.toContain('http');
+  });
+
   it('uses the envelope message, then status fallbacks', () => {
     const cases: { status: number; body: unknown; message: string }[] = [
       {

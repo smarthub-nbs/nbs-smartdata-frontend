@@ -112,4 +112,43 @@ describe('HttpDatasetAdapter latest version', () => {
     expect(dataset?.primaryFileId).toBe('last');
     expect(dataset?.format).toBe('JSON');
   });
+
+  it('reads the primary file name and size from the latest version', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 1,
+          files: [{ ...file('old', 'csv'), file_size: 10 }],
+        },
+        {
+          version_number: 2,
+          files: [
+            {
+              ...file('current', 'json'),
+              filename: 'accounts.json',
+              file_size: 2048,
+            },
+          ],
+        },
+      ]),
+    );
+
+    expect(dataset?.fileName).toBe('accounts.json');
+    expect(dataset?.fileSize).toBe(2048);
+  });
+
+  it('keeps version notes and drops blank changelogs', () => {
+    const dataset = listed(
+      published([
+        { version_number: 2, changelog: '  Corrected totals  ', files: [] },
+        { version_number: 1, changelog: 'Initial release', files: [] },
+        { version_number: 3, changelog: '   ', files: [] },
+      ]),
+    );
+
+    expect(dataset?.versions).toEqual([
+      { version: '1', note: 'Initial release' },
+      { version: '2', note: 'Corrected totals' },
+    ]);
+  });
 });

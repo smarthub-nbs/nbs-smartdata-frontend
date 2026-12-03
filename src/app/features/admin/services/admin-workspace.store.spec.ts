@@ -177,7 +177,7 @@ describe('AdminWorkspaceStore', () => {
     expect(workflow.publishDataset).toHaveBeenCalledWith('ds-review');
     expect(toast.show).toHaveBeenCalledWith(
       jasmine.objectContaining({
-        message: 'Dataset published. It is now visible in Discovery.',
+        message: 'Dataset published. It is now visible in the catalogue.',
         variant: 'success',
       }),
     );

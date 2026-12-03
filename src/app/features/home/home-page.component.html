@@ -27,8 +27,28 @@
     </div>
   </section>
 
-  @if (catalogStats(); as stats) {
-    <section aria-label="Catalog overview">
+  @if (datasetService.catalogLoadState().status === 'loading') {
+    <app-page-state
+      variant="loading"
+      title="Loading the catalogue"
+      label="Home"
+      message="Fetching published datasets…"
+    />
+  } @else if (catalogErrorMessage(); as message) {
+    <app-page-state
+      variant="error"
+      title="Could not load the catalogue"
+      label="Error"
+      [message]="message"
+    >
+      <div class="mt-4">
+        <app-button variant="primary" size="sm" (clicked)="retryCatalog()">
+          Try again
+        </app-button>
+      </div>
+    </app-page-state>
+  } @else if (catalogStats(); as stats) {
+    <section aria-label="Catalogue overview">
       <dl class="nbs-stagger grid gap-4 sm:grid-cols-3">
         <div class="nbs-kpi text-center">
           <dt
@@ -55,7 +75,7 @@
             <dt
               class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
             >
-              Latest update
+              Latest publication
             </dt>
             <dd class="mt-1 text-lg font-semibold text-nbs-ink">
               {{ stats.latestUpdate | date: 'mediumDate' }}

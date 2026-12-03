@@ -29,4 +29,18 @@ export class SearchResultCardComponent {
   readonly externalHref = computed(() =>
     this.hubLink() ? null : (this.result().dataset.sourceUrl ?? null),
   );
+  readonly sourceName = computed(() => {
+    const dataset = this.result().dataset;
+    const cited = dataset.figures?.[0]?.sourceLabel?.trim();
+    if (cited) {
+      return cited;
+    }
+    if (
+      dataset.id.startsWith('tisp-') ||
+      dataset.id.startsWith('external-tisp-')
+    ) {
+      return 'Census cache';
+    }
+    return 'Dataset catalogue';
+  });
 }

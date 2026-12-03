@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { Dataset } from '@app/features/datasets/models/dataset.model';
 import { DatasetDownloadService } from '@app/features/datasets/services/dataset-download.service';
+import { formatFileSize } from '@app/features/datasets/utils/file-size.util';
 import {
   DatasetExportFormat,
   DatasetExportService,
@@ -49,6 +50,18 @@ export class DatasetDownloadMenuComponent {
       return this.formats;
     }
     return this.formats.filter((format) => this.isFormatAvailable(format.id));
+  });
+
+  protected readonly fileFacts = computed(() => {
+    const dataset = this.dataset();
+    const size = dataset.fileSize;
+    return [
+      dataset.fileName?.trim() ?? '',
+      size == null ? '' : formatFileSize(size),
+      dataset.license.trim() || 'Licence not recorded',
+    ]
+      .filter((part) => part !== '')
+      .join(' · ');
   });
 
   protected readonly hasDownloads = computed(

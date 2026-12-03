@@ -92,14 +92,14 @@
 
       <label>
         <span class="mb-1 block text-xs font-medium text-nbs-muted"
-          >License</span
+          >Licence</span
         >
         <select
           class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().license"
           (ngModelChange)="onFilterChange('license', $event)"
         >
-          <option value="">All licenses</option>
+          <option value="">All licences</option>
           @for (license of datasetService.licenses(); track license) {
             <option [value]="license">{{ license }}</option>
           }
@@ -141,7 +141,7 @@
   <div class="mt-3 flex items-center justify-between">
     <button
       type="button"
-      class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-nbs-muted transition-colors hover:text-nbs-primary"
+      class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-nbs-muted transition-colors hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2"
       [attr.aria-expanded]="showAdvanced()"
       (click)="toggleAdvanced()"
     >

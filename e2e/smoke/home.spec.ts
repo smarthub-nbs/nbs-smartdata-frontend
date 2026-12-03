@@ -11,6 +11,12 @@ test.describe('Home smoke', () => {
         name: 'Official open statistics for Tanzania',
       }),
     ).toBeVisible();
+    await expect(page.getByText('Latest publication')).toBeVisible();
+    await expect(
+      page.getByText(
+        'Official catalogue with metadata, filters, and downloads.',
+      ),
+    ).toBeVisible();
 
     const search = page.getByRole('searchbox', {
       name: 'Search official statistics',

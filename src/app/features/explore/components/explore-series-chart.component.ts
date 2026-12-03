@@ -4,6 +4,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IndicatorChartComponent } from '@app/features/explore/components/indicator-chart.component';
 import { RegionalComparisonChartComponent } from '@app/features/explore/components/regional-comparison-chart.component';
 import { ExploreWorkspaceStore } from '@app/features/explore/services/explore-workspace.store';
@@ -14,6 +15,7 @@ import { ButtonComponent } from '@shared/ui';
   standalone: true,
   selector: 'app-explore-series-chart',
   imports: [
+    RouterLink,
     ButtonComponent,
     IndicatorChartComponent,
     RegionalComparisonChartComponent,

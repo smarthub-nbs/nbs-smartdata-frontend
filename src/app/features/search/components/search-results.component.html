@@ -4,8 +4,17 @@
     aria-live="polite"
   >
     <p class="text-xs font-semibold uppercase tracking-wide text-nbs-primary">
-      Answer
+      @if (response().usedAi) {
+        Generated explanation
+      } @else {
+        Answer
+      }
     </p>
+    @if (response().usedAi) {
+      <p class="mt-1 text-sm text-nbs-secondary">
+        Generated from retrieved figures. Not an official statistical release.
+      </p>
+    }
     <p class="mt-2 whitespace-pre-line text-base leading-7 text-nbs-ink">
       {{ response().answer }}
     </p>
@@ -64,13 +73,13 @@
       <p class="text-sm font-semibold text-nbs-ink">Census data unavailable</p>
       <p class="mt-1 text-sm text-nbs-secondary">
         @if (response().censusFailure === 'network') {
-          Census figures could not be reached. Dataset catalog results are still
-          shown.
+          Census figures could not be reached. Dataset catalogue results are
+          still shown.
         } @else if (response().censusFailure === 'server') {
-          Census figures could not be loaded. Dataset catalog results are still
-          shown.
+          Census figures could not be loaded. Dataset catalogue results are
+          still shown.
         } @else {
-          The census cache has no figures for this search. Dataset catalog
+          The census cache has no figures for this search. Dataset catalogue
           results are still shown.
         }
       </p>
@@ -89,7 +98,7 @@
     </p>
   </section>
 
-  @if (response().results.length > 0 && canVisualize()) {
+  @if (visibleResults().length > 0 && canVisualize()) {
     @if (!showVisualization()) {
       <section
         class="rounded-xl border border-nbs-primary/15 bg-nbs-primary/5 p-4 sm:p-5"
@@ -115,17 +124,116 @@
         </div>
       </section>
     } @else {
-      <app-search-data-visualization [results]="response().results" />
+      <app-search-data-visualization [results]="visibleResults()" />
     }
   }
 
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="space-y-4 lg:col-span-2">
+      @if (
+        choices().topics.length > 1 ||
+        choices().years.length > 1 ||
+        choices().regions.length > 1 ||
+        choices().publishers.length > 1 ||
+        choices().formats.length > 1
+      ) {
+        <div
+          class="grid gap-3 sm:grid-cols-2"
+          role="group"
+          aria-label="Filter these results"
+        >
+          @if (choices().topics.length > 1) {
+            <label>
+              <span class="mb-1 block text-xs font-medium text-nbs-muted"
+                >Topic</span
+              >
+              <select
+                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                [value]="filter().topicSlug"
+                (change)="setFilter('topicSlug', $event)"
+              >
+                <option value="">All topics</option>
+                @for (choice of choices().topics; track choice.value) {
+                  <option [value]="choice.value">{{ choice.label }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (choices().years.length > 1) {
+            <label>
+              <span class="mb-1 block text-xs font-medium text-nbs-muted"
+                >Year</span
+              >
+              <select
+                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                [value]="filter().year"
+                (change)="setFilter('year', $event)"
+              >
+                <option value="">All years</option>
+                @for (choice of choices().years; track choice.value) {
+                  <option [value]="choice.value">{{ choice.label }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (choices().regions.length > 1) {
+            <label>
+              <span class="mb-1 block text-xs font-medium text-nbs-muted"
+                >Region</span
+              >
+              <select
+                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                [value]="filter().region"
+                (change)="setFilter('region', $event)"
+              >
+                <option value="">All regions</option>
+                @for (choice of choices().regions; track choice.value) {
+                  <option [value]="choice.value">{{ choice.label }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (choices().publishers.length > 1) {
+            <label>
+              <span class="mb-1 block text-xs font-medium text-nbs-muted"
+                >Publisher</span
+              >
+              <select
+                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                [value]="filter().publisher"
+                (change)="setFilter('publisher', $event)"
+              >
+                <option value="">All publishers</option>
+                @for (choice of choices().publishers; track choice.value) {
+                  <option [value]="choice.value">{{ choice.label }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (choices().formats.length > 1) {
+            <label>
+              <span class="mb-1 block text-xs font-medium text-nbs-muted"
+                >Format</span
+              >
+              <select
+                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                [value]="filter().format"
+                (change)="setFilter('format', $event)"
+              >
+                <option value="">All formats</option>
+                @for (choice of choices().formats; track choice.value) {
+                  <option [value]="choice.value">{{ choice.label }}</option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+      }
       @if (response().results.length === 0) {
         <app-page-state
           title="No datasets found"
           label="No results"
-          message="Try broadening your query or browse the full catalog."
+          message="Try broadening your query or browse the full catalogue."
         >
           <a routerLink="/datasets" class="mt-4 inline-block">
             <app-button variant="primary" size="sm"
@@ -133,12 +241,29 @@
             >
           </a>
         </app-page-state>
+      } @else if (visibleResults().length === 0) {
+        <app-page-state
+          title="No results match these filters"
+          label="Filtered"
+          message="The search still has results. Clear a filter to see them."
+        >
+          <div class="mt-4">
+            <app-button variant="primary" size="sm" (clicked)="clearFilters()">
+              Clear filters
+            </app-button>
+          </div>
+        </app-page-state>
       } @else {
         <p class="text-sm text-nbs-muted">
-          {{ response().results.length }} ranked result(s)
+          @if (filtersActive()) {
+            {{ visibleResults().length }} of
+            {{ response().results.length }} results
+          } @else {
+            {{ response().results.length }} ranked result(s)
+          }
         </p>
         <div class="nbs-stagger space-y-4">
-          @for (result of response().results; track result.dataset.id) {
+          @for (result of visibleResults(); track result.dataset.id) {
             <app-search-result-card [result]="result" />
           }
         </div>

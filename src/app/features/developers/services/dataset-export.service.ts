@@ -135,7 +135,7 @@ export class DatasetExportService {
     doc.body.appendChild(
       this.buildPrintMeta(doc, 'Publisher', dataset.publisher),
     );
-    doc.body.appendChild(this.buildPrintMeta(doc, 'License', dataset.license));
+    doc.body.appendChild(this.buildPrintMeta(doc, 'Licence', dataset.license));
     doc.body.appendChild(
       this.buildPrintTable(doc, this.buildSampleRows(dataset)),
     );

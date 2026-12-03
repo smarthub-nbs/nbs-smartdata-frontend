@@ -59,6 +59,10 @@ export const MOCK_DATASETS: Dataset[] = [
     updatedAt: '2024-03-15',
     recordCount: 18420,
     license: 'Open Government Licence — Tanzania',
+    unit: 'persons',
+    revision: 'final',
+    fileName: 'census.csv',
+    fileSize: 2048,
   },
   {
     id: 'pop-projection-dodoma',

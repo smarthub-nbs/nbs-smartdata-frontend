@@ -88,6 +88,9 @@ describe('DatasetService', () => {
       license: 'Open Data Commons ODbL',
       frequency: 'Quarterly',
       recordCount: 12,
+      versions: [{ version: '2', note: 'Corrected totals' }],
+      fileName: 'climate.csv',
+      fileSize: 4096,
     };
 
     adapter.getById.and.returnValue(of(detailed));
@@ -115,6 +118,11 @@ describe('DatasetService', () => {
       expect(merged?.region).toBe('Dodoma');
       expect(merged?.publisher).toBe('Dataset Seeder');
       expect(merged?.recordCount).toBe(12);
+      expect(merged?.versions).toEqual([
+        { version: '2', note: 'Corrected totals' },
+      ]);
+      expect(merged?.fileName).toBe('climate.csv');
+      expect(merged?.fileSize).toBe(4096);
       done();
     }, 0);
   });

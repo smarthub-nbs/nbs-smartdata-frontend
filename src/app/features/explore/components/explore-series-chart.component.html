@@ -1,16 +1,70 @@
 @if (workspace.selectedIndicator(); as indicator) {
-  <section class="nbs-card p-5">
-    <app-indicator-chart
-      #trendChart
-      [indicator]="indicator"
-      [chartType]="workspace.chartType()"
-    />
-  </section>
+  @if (workspace.trendIndicator(); as trend) {
+    <section class="nbs-card p-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 class="nbs-section-title">Trend</h2>
+        @if (workspace.periodOptions().length > 1) {
+          <label>
+            <span class="mb-1 block text-xs font-medium text-nbs-muted"
+              >Period</span
+            >
+            <select
+              class="h-9 cursor-pointer rounded-md border border-nbs-border bg-white px-2 text-sm text-nbs-secondary transition-colors duration-200 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
+              [value]="workspace.period()"
+              (change)="workspace.onPeriodChange($event)"
+            >
+              <option value="">All periods</option>
+              @for (period of workspace.periodOptions(); track period) {
+                <option [value]="period">{{ period }}</option>
+              }
+            </select>
+          </label>
+        }
+      </div>
+      <p class="mt-1 text-xs text-nbs-muted">
+        @if (trend.citationFacts; as facts) {
+          Period {{ facts.periods.join(', ') }}.
+        }
+        @if (trend.measureUnit) {
+          Unit {{ trend.measureUnit }}.
+        }
+        @if (trend.revision) {
+          Revision {{ trend.revision }}.
+        }
+        <a
+          class="font-medium text-nbs-primary underline decoration-nbs-primary/30 underline-offset-2"
+          [routerLink]="['/datasets', trend.id]"
+        >
+          Source record
+        </a>
+      </p>
+      <div class="mt-4">
+        <app-indicator-chart
+          #trendChart
+          [indicator]="trend"
+          [chartType]="workspace.chartType()"
+        />
+      </div>
+    </section>
+  }
 
   <div class="grid gap-6 lg:grid-cols-2">
     <section class="nbs-card p-5 lg:col-span-2">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="nbs-section-title">Regional comparison</h2>
+        <div>
+          <h2 class="nbs-section-title">Regional comparison</h2>
+          <p class="mt-1 text-xs text-nbs-muted">
+            @if (indicator.citationFacts; as facts) {
+              Period {{ facts.periods.join(', ') }}.
+            }
+            <a
+              class="font-medium text-nbs-primary underline decoration-nbs-primary/30 underline-offset-2"
+              [routerLink]="['/datasets', indicator.id]"
+            >
+              Source record
+            </a>
+          </p>
+        </div>
         <div class="flex items-center gap-2">
           <app-button variant="ghost" size="sm" (clicked)="exportRegional()">
             Export PNG

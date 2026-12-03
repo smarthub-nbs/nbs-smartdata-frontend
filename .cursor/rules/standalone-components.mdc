@@ -1,0 +1,20 @@
+---
+description: Every Angular component, directive, and pipe is standalone
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# Standalone components
+
+Set `standalone: true` on every `@Component`, `@Directive`, and `@Pipe`, including new ones and test host components. Import them in the consuming component's `imports` array. Do not declare them in an `NgModule`.
+
+```typescript
+@Component({
+  selector: 'app-example',
+  standalone: true,
+  imports: [ButtonComponent],
+  templateUrl: './example.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ExampleComponent {}
+```

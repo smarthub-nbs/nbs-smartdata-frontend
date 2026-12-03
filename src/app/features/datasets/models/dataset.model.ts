@@ -18,6 +18,11 @@ export interface DatasetUpdateRecord {
   note: string;
 }
 
+export interface DatasetVersionNote {
+  version: string;
+  note: string;
+}
+
 export interface DatasetIndexingStatus {
   status: string;
   indexedAt: string;
@@ -47,6 +52,8 @@ export interface Dataset {
   id: string;
   metadataId?: string | null;
   primaryFileId?: string | null;
+  fileName?: string;
+  fileSize?: number | null;
   status?: DatasetWorkflowStatus;
   ownerId?: string | null;
   year?: number | null;
@@ -64,6 +71,7 @@ export interface Dataset {
   license: string;
   unit?: string;
   revision?: string;
+  versions?: DatasetVersionNote[];
   sourceUrl?: string;
   dataSummary?: string;
   figures?: CitedFigure[];

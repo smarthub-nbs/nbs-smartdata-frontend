@@ -16,5 +16,7 @@ test.describe('Search smoke', () => {
     await expect(
       page.getByRole('button', { name: 'Visualize these results' }),
     ).toHaveCount(0);
+    await expect(page.getByText(/\d+% match/)).toHaveCount(0);
+    await expect(page.getByText('Why:', { exact: false }).first()).toBeVisible();
   });
 });

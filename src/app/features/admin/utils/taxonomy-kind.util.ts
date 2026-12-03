@@ -30,7 +30,7 @@ export const TAXONOMY_KIND_COPY: Record<TaxonomyKind, TaxonomyKindCopy> = {
   category: {
     tab: 'Topics',
     title: 'Topics',
-    hint: 'Each dataset has one topic. People use this to browse the catalog.',
+    hint: 'Each dataset has one topic. People use this to browse the catalogue.',
     placeholder: 'e.g. Population',
     addLabel: 'Add topic',
     searchLabel: 'Find a topic',

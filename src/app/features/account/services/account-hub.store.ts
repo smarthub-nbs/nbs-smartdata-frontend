@@ -51,8 +51,8 @@ export class AccountHubStore {
       route: '/search',
     },
     {
-      label: 'Browse catalog',
-      description: 'Explore the full data catalog',
+      label: 'Browse catalogue',
+      description: 'Explore the full data catalogue',
       icon: 'dataset',
       route: '/datasets',
     },

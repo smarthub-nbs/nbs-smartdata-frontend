@@ -8,9 +8,16 @@ test.describe('Explore smoke', () => {
       page.getByRole('heading', { name: 'Explore data' }),
     ).toBeVisible();
     await expect(
-      page
-        .getByRole('link', { name: 'Source record' })
-        .or(page.getByRole('heading', { name: 'No cited series' })),
+      page.getByText('Period 2018, 2019, 2020, 2021, 2022, 2023.').first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Source record' }).first(),
+    ).toHaveAttribute('href', /\/datasets\/population-growth$/);
+
+    await page.getByLabel('Period').selectOption('2023');
+    await expect(page.getByText('Period 2023.').first()).toBeVisible();
+    await expect(
+      page.getByText('Period 2018, 2019, 2020, 2021, 2022, 2023.'),
     ).toBeVisible();
   });
 });

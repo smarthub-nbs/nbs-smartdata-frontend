@@ -35,7 +35,11 @@ export class ApiService {
     const url = `${this.baseUrl}${path}`;
     return this.http
       .get(url, { responseType: 'blob', observe: 'response' })
-      .pipe(catchError((error) => throwError(() => this.toApiError(error))));
+      .pipe(
+        catchError((error: unknown) =>
+          throwError(() => this.toDownloadError(error)),
+        ),
+      );
   }
 
   postMultipart<T>(path: string, body: FormData): Observable<T> {
@@ -98,6 +102,42 @@ export class ApiService {
       httpParams = httpParams.set(key, value);
     }
     return httpParams;
+  }
+
+  private toDownloadError(error: unknown): ApiError {
+    if (
+      !(error instanceof HttpErrorResponse) ||
+      !(error.error instanceof Blob)
+    ) {
+      return this.toApiError(error);
+    }
+    return new ApiError(
+      this.downloadStatusMessage(error.status),
+      error.status,
+      null,
+    );
+  }
+
+  private downloadStatusMessage(status: number): string {
+    if (status === 401) {
+      return 'Your session has expired. Please sign in again.';
+    }
+    if (status === 403) {
+      return 'You do not have permission to download this file.';
+    }
+    if (status === 404) {
+      return 'This file is not available.';
+    }
+    if (status === 429) {
+      return 'Too many requests. Please wait a moment and try again.';
+    }
+    if (status >= 500) {
+      return 'Something went wrong on our side. Please try again later.';
+    }
+    if (status === 0) {
+      return 'The download could not be reached. Check your connection and try again.';
+    }
+    return 'The download failed. Please try again.';
   }
 
   private toApiError(error: unknown): ApiError {
