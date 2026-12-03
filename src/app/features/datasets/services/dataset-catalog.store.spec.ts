@@ -252,6 +252,32 @@ describe('DatasetCatalogStore initial load', () => {
     expect(store.regions()).toEqual(['National']);
   });
 
+  it('issues one list request when startup refresh finds a stale catalog', () => {
+    const pending = new Subject<Dataset[]>();
+    adapter.list.and.returnValue(pending.asObservable());
+
+    store.markCatalogStale();
+    store.ensureCatalogLoaded();
+    store.refreshCatalogIfStale();
+
+    expect(adapter.list).toHaveBeenCalledTimes(1);
+    expect(pending.observed).toBeTrue();
+
+    pending.next([published]);
+    pending.complete();
+
+    expect(store.listDatasets().map((item) => item.id)).toEqual(['ds-1']);
+    expect(store.regions()).toEqual(['National']);
+    expect(store.catalogLoadState().status).toBe('success');
+
+    adapter.list.calls.reset();
+    adapter.list.and.returnValue(of([arusha]));
+    store.refreshCatalog();
+
+    expect(adapter.list).toHaveBeenCalledTimes(1);
+    expect(store.listDatasets().map((item) => item.id)).toEqual(['ds-2']);
+  });
+
   it('does not let a slower unfiltered response replace a newer filtered catalog', () => {
     const slow = new Subject<Dataset[]>();
     adapter.list.and.callFake((filters?: DatasetFilters) => {

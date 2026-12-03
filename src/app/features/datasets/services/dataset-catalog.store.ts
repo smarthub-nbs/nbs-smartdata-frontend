@@ -12,6 +12,7 @@ import {
   catchError,
   debounceTime,
   distinctUntilChanged,
+  finalize,
   forkJoin,
   map,
   of,
@@ -62,6 +63,7 @@ export class DatasetCatalogStore {
   private readonly facetLoad$ = new Subject<Observable<Dataset[]> | null>();
   private readonly facetState = signal<AsyncState<null>>(idleState());
   private catalogInitStarted = false;
+  private unfilteredLoadInFlight = false;
 
   readonly topics = this.topicsState.asReadonly();
   readonly tags = this.tagsState.asReadonly();
@@ -354,7 +356,16 @@ export class DatasetCatalogStore {
   }
 
   private loadUnfilteredCatalog(): void {
-    const shared = this.adapter.list().pipe(shareReplay(1));
+    if (this.unfilteredLoadInFlight) {
+      return;
+    }
+    this.unfilteredLoadInFlight = true;
+    const shared = this.adapter.list().pipe(
+      finalize(() => {
+        this.unfilteredLoadInFlight = false;
+      }),
+      shareReplay(1),
+    );
     this.catalogLoad$.next({ filters: { ...this.filters() }, shared });
     this.facetLoad$.next(shared);
   }
