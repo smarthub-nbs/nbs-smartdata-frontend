@@ -7,7 +7,7 @@ test.describe('Developers API keys smoke', () => {
     await page.goto('/developers#api-keys');
 
     await expect(
-      page.getByRole('heading', { name: 'Connected sources' }),
+      page.getByRole('heading', { name: 'Data services used by SmartData' }),
     ).toBeVisible();
     await expect(page.getByText('POST /v1/search/tisp-cache/')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'API keys' })).toBeVisible();

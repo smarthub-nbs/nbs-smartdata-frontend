@@ -11,7 +11,7 @@ test.describe('Home smoke', () => {
         name: 'Official open statistics for Tanzania',
       }),
     ).toBeVisible();
-    await expect(page.getByText('Latest publication')).toBeVisible();
+    await expect(page.getByText('Latest publication')).toHaveCount(0);
     await expect(
       page.getByText(
         'Official catalogue with metadata, filters, and downloads.',

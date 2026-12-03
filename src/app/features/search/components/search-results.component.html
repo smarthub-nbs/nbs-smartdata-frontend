@@ -34,7 +34,11 @@
     @if (response().results.length > 0) {
       <div class="mt-4 border-t border-nbs-border pt-3">
         <p class="text-xs font-semibold uppercase tracking-wide text-nbs-muted">
-          Official sources
+          @if (response().usedAi) {
+            Retrieved records
+          } @else {
+            Official sources
+          }
         </p>
         <div class="mt-2 flex flex-col items-start gap-2">
           @for (

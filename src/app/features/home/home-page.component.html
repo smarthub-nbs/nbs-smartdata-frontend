@@ -47,43 +47,6 @@
         </app-button>
       </div>
     </app-page-state>
-  } @else if (catalogStats(); as stats) {
-    <section aria-label="Catalogue overview">
-      <dl class="nbs-stagger grid gap-4 sm:grid-cols-3">
-        <div class="nbs-kpi text-center">
-          <dt
-            class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
-          >
-            Datasets
-          </dt>
-          <dd class="mt-1 text-2xl font-semibold tabular-nums text-nbs-ink">
-            {{ stats.datasetCount | number }}
-          </dd>
-        </div>
-        <div class="nbs-kpi text-center">
-          <dt
-            class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
-          >
-            Topics
-          </dt>
-          <dd class="mt-1 text-2xl font-semibold tabular-nums text-nbs-ink">
-            {{ stats.topicCount | number }}
-          </dd>
-        </div>
-        @if (stats.latestUpdate) {
-          <div class="nbs-kpi text-center">
-            <dt
-              class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
-            >
-              Latest publication
-            </dt>
-            <dd class="mt-1 text-lg font-semibold text-nbs-ink">
-              {{ stats.latestUpdate | date: 'mediumDate' }}
-            </dd>
-          </div>
-        }
-      </dl>
-    </section>
   }
 
   <section aria-labelledby="pathways-heading">
@@ -136,15 +99,10 @@
         @for (topic of topics(); track topic.route) {
           <button
             type="button"
-            class="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-nbs-border bg-white py-1.5 pl-3 pr-1.5 text-sm font-medium text-nbs-secondary transition-colors duration-200 hover:border-nbs-primary/30 hover:bg-nbs-primary-soft hover:text-nbs-primary"
+            class="inline-flex cursor-pointer items-center rounded-full border border-nbs-border bg-white px-3 py-1.5 text-sm font-medium text-nbs-secondary transition-colors duration-200 hover:border-nbs-primary/30 hover:bg-nbs-primary-soft hover:text-nbs-primary"
             (click)="goTo(topic.route)"
           >
             <span>{{ topic.label }}</span>
-            <span
-              class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-nbs-muted transition-colors group-hover:bg-white group-hover:text-nbs-primary"
-            >
-              {{ topic.count }}
-            </span>
           </button>
         }
       </div>

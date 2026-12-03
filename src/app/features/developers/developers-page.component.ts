@@ -43,7 +43,7 @@ export class DevelopersPageComponent implements AfterViewInit, OnDestroy {
   protected readonly sections = computed(() => {
     const items: { id: string; label: string }[] = [
       { id: 'quick-start', label: 'Quick start' },
-      { id: 'sources', label: 'Sources' },
+      { id: 'sources', label: 'Data services used by SmartData' },
       { id: 'api-keys', label: 'API keys' },
     ];
     if (this.auth.canManageApiKeys()) {

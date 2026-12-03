@@ -1,13 +1,17 @@
 <section class="nbs-card p-5">
-  <h2 class="text-base font-semibold text-nbs-ink">Connected sources</h2>
+  <h2 class="text-base font-semibold text-nbs-ink">
+    Data services used by SmartData
+  </h2>
   <p class="mt-1 text-sm text-nbs-muted">
-    These are the statistical sources this application already calls. The API
-    gateway below is access to the same catalogue, not another source.
+    These are SmartData API services this application calls. They are not
+    external NBS system integrations. The API gateway below is access to the
+    same catalogue, not another service.
   </p>
   <ul class="mt-4 space-y-3">
     @for (source of sources; track source.id) {
       <li class="rounded-lg border border-nbs-border bg-nbs-surface/60 p-4">
         <p class="text-sm font-semibold text-nbs-ink">{{ source.name }}</p>
+        <p class="mt-1 text-xs font-medium text-nbs-muted">{{ source.kind }}</p>
         <p class="mt-1 font-mono text-xs text-nbs-secondary">
           {{ source.call }}
         </p>

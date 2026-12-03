@@ -125,7 +125,8 @@ describe('SearchResultsComponent census state', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Generated explanation');
     expect(text).toContain('Not an official statistical release.');
-    expect(text).toContain('Official sources');
+    expect(text).toContain('Retrieved records');
+    expect(text).not.toContain('Official sources');
     expect(text).toContain('Gross Domestic Product');
     expect(text).not.toContain('% match');
   });
