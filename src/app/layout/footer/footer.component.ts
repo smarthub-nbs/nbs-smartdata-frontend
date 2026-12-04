@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 interface FooterLink {
   label: string;
-  route?: string;
+  route: string;
 }
 
 interface FooterLinkGroup {
@@ -36,10 +36,6 @@ export class FooterComponent {
         { label: 'Developer API', route: '/developers' },
         { label: 'My hub', route: '/account' },
       ],
-    },
-    {
-      title: 'About',
-      links: [{ label: 'About NBS' }, { label: 'Contact' }],
     },
   ];
 }

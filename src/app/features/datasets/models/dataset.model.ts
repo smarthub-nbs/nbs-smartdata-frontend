@@ -46,6 +46,7 @@ export interface DatasetFilePreview {
   limit: number;
   returnedRows: number;
   totalRows: number | null;
+  pageCount?: number | null;
 }
 
 export interface Dataset {

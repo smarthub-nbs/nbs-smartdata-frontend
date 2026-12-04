@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -34,8 +36,28 @@ import { ButtonComponent } from '@shared/ui';
 export class ExplorePageComponent {
   protected readonly workspace = inject(ExploreWorkspaceStore);
   private readonly seriesChart = viewChild(ExploreSeriesChartComponent);
+  private readonly censusChart = viewChild(ExploreCensusChartComponent);
+  protected readonly figureView = signal<'chart' | 'table'>('chart');
+  protected readonly canSwitchFigure = computed(
+    () =>
+      this.workspace.hasCitation() &&
+      !(this.workspace.isCensus() && this.workspace.isOverview()),
+  );
 
   protected exportTrend(): void {
     this.seriesChart()?.exportTrend();
+  }
+
+  protected exportRegional(): void {
+    const censusChart = this.censusChart();
+    if (censusChart) {
+      censusChart.exportRegional();
+      return;
+    }
+    this.seriesChart()?.exportRegional();
+  }
+
+  protected exportTable(): void {
+    this.workspace.exportTableCsv();
   }
 }

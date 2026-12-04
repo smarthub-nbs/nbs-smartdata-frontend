@@ -15,7 +15,7 @@ import { DecimalPipe } from '@angular/common';
 import { Chart, ChartConfiguration, Chart as ChartInstance } from 'chart.js';
 import { SmartSearchResult } from '@app/features/search/models/smart-search.model';
 import {
-  citedFigurePeriods,
+  searchChartSeries,
   searchVisualizationPoints,
 } from '@app/features/search/utils/search-visualization.util';
 import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
@@ -27,7 +27,7 @@ import {
   chartTooltipOptions,
 } from '@app/shared/charts/chart-colors.util';
 
-type SearchViewType = 'cards' | 'bar' | 'line' | 'pie' | 'pyramid';
+type SearchViewType = 'cards' | 'bar' | 'pyramid';
 
 @Component({
   standalone: true,
@@ -47,26 +47,26 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
   protected readonly points = computed(() =>
     searchVisualizationPoints(this.results()),
   );
-  protected readonly pyramidData = computed(
-    () =>
-      this.results()
-        .map((result) => result.dataset.searchVisualization)
-        .find(
-          (visualization) => visualization?.type === 'population-pyramid',
-        ) ?? null,
+  protected readonly chartSeries = computed(() =>
+    searchChartSeries(this.points()),
   );
+  protected readonly pyramidData = computed(() => {
+    const match = this.results().find(
+      (result) =>
+        result.dataset.searchVisualization?.type === 'population-pyramid' &&
+        Boolean(result.dataset.unit?.trim()),
+    );
+    return match?.dataset.searchVisualization ?? null;
+  });
   protected readonly hasChartData = computed(
-    () => Boolean(this.pyramidData()) || this.points().length > 1,
+    () => Boolean(this.pyramidData()) || this.chartSeries() !== null,
   );
   protected readonly availableViews = computed<SearchViewType[]>(() =>
-    this.pyramidData() ? ['cards', 'pyramid'] : ['cards', 'bar', 'line', 'pie'],
+    this.pyramidData() ? ['cards', 'pyramid'] : ['cards', 'bar'],
   );
   protected readonly recommendedView = computed<SearchViewType>(() => {
     if (this.pyramidData()) return 'pyramid';
-    const points = this.points();
-    if (points.length < 2) return 'cards';
-    const periods = citedFigurePeriods(this.results());
-    return new Set(periods).size > 1 ? 'line' : 'bar';
+    return this.chartSeries() ? 'bar' : 'cards';
   });
   private readonly canvasRef =
     viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -86,7 +86,8 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
         this.viewType.set(
           results.some(
             (result) =>
-              result.dataset.searchVisualization?.type === 'population-pyramid',
+              result.dataset.searchVisualization?.type ===
+                'population-pyramid' && Boolean(result.dataset.unit?.trim()),
           )
             ? 'pyramid'
             : 'cards',
@@ -140,7 +141,7 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
   private renderChart(): void {
     const canvas = this.canvasRef().nativeElement;
     const context = canvas.getContext('2d');
-    const points = this.points();
+    const points = this.chartSeries()?.points ?? [];
     const type = this.viewType();
     if (!context) return;
 
@@ -154,26 +155,29 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
       return;
     }
 
-    if (points.length === 0) return;
+    if (type !== 'bar' || points.length === 0) {
+      this.destroyChart();
+      return;
+    }
 
     ensureChartJsRegistered();
     this.destroyChart();
-    const labels = points.map((point) => `${point.label} · ${point.context}`);
+    const series = this.chartSeries();
+    const labels = points.map((point) => point.area || point.label);
     const values = points.map((point) => point.value);
-    const colors = [...CHART_COLORS.series, '#78c6c0', '#f3df67', '#4bafd3'];
     const config: ChartConfiguration = {
-      type,
+      type: 'bar',
       data: {
         labels,
         datasets: [
           {
-            label: 'Search result values',
+            label: series
+              ? `${series.indicator} (${series.unit})`
+              : 'Cited figures',
             data: values,
             borderColor: CHART_COLORS.primary,
-            backgroundColor: type === 'pie' ? colors : CHART_COLORS.primarySoft,
+            backgroundColor: CHART_COLORS.primarySoft,
             borderWidth: 2,
-            fill: type === 'line',
-            tension: 0.35,
           },
         ],
       },
@@ -184,7 +188,7 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
         plugins: {
           legend: {
             ...chartLegendOptions(),
-            display: type === 'pie',
+            display: true,
             position: 'top',
           },
           tooltip: {
@@ -193,25 +197,22 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
             intersect: false,
           },
         },
-        scales:
-          type === 'pie'
-            ? undefined
-            : {
-                x: {
-                  ticks: {
-                    color: chartAxisTicksColor(),
-                    autoSkip: false,
-                    maxRotation: 55,
-                    minRotation: 25,
-                  },
-                  grid: { color: chartGridColor() },
-                },
-                y: {
-                  beginAtZero: true,
-                  ticks: { color: chartAxisTicksColor() },
-                  grid: { color: chartGridColor() },
-                },
-              },
+        scales: {
+          x: {
+            ticks: {
+              color: chartAxisTicksColor(),
+              autoSkip: false,
+              maxRotation: 55,
+              minRotation: 25,
+            },
+            grid: { color: chartGridColor() },
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: chartAxisTicksColor() },
+            grid: { color: chartGridColor() },
+          },
+        },
       },
     };
     this.chart = new Chart(context, config);

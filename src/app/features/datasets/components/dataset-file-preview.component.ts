@@ -8,6 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
   Observable,
@@ -66,6 +67,7 @@ const DEFAULT_QUERY: PreviewQuery = {
   selector: 'app-dataset-file-preview',
   standalone: true,
   templateUrl: './dataset-file-preview.component.html',
+  imports: [DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatasetFilePreviewComponent {
@@ -80,13 +82,17 @@ export class DatasetFilePreviewComponent {
   protected readonly columns = signal<string[]>([]);
   protected readonly rows = signal<PreviewRow[]>([]);
   protected readonly totalRows = signal<number | null>(null);
+  protected readonly pageCount = signal<number | null>(null);
   protected readonly returnedRows = signal(0);
   protected readonly isCensus = signal(false);
   protected readonly regionOptions = signal<GeoPlace[]>([]);
   private readonly query = signal<PreviewQuery>(DEFAULT_QUERY);
   private readonly query$ = toObservable(this.query);
 
-  protected readonly selectClass = formControlClasses({ height: 'md' });
+  protected readonly selectClass = formControlClasses({
+    height: 'md',
+    extra: 'min-h-11 w-full',
+  });
   protected readonly page = computed(() => this.query().page);
   protected readonly view = computed(() => this.query().view);
   protected readonly regionKey = computed(() => this.query().regionKey);
@@ -207,7 +213,10 @@ export class DatasetFilePreviewComponent {
           map((probe) => {
             const census = hasCensusGeography(probe.columns);
             this.isCensus.set(census);
-            this.totalRowsLoaded.emit(probe.totalRows);
+            this.pageCount.set(probe.pageCount ?? null);
+            this.totalRowsLoaded.emit(
+              probe.pageCount == null ? probe.totalRows : null,
+            );
             return census;
           }),
         );
@@ -267,6 +276,7 @@ export class DatasetFilePreviewComponent {
       this.columns.set([]);
       this.rows.set([]);
       this.totalRows.set(null);
+      this.pageCount.set(null);
       this.returnedRows.set(0);
       this.totalRowsLoaded.emit(null);
       return;
@@ -277,6 +287,7 @@ export class DatasetFilePreviewComponent {
       this.columns.set([]);
       this.rows.set([]);
       this.totalRows.set(null);
+      this.pageCount.set(null);
       this.returnedRows.set(0);
       this.totalRowsLoaded.emit(null);
       return;
@@ -291,6 +302,7 @@ export class DatasetFilePreviewComponent {
       })),
     );
     this.totalRows.set(state.preview.totalRows);
+    this.pageCount.set(state.preview.pageCount ?? null);
     this.returnedRows.set(state.preview.returnedRows);
   }
 

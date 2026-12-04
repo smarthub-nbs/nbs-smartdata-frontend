@@ -1,11 +1,11 @@
 <section class="nbs-card overflow-hidden">
-  <div class="grid gap-4 p-4 md:grid-cols-3">
-    <label>
+  <div class="flex flex-wrap items-end gap-4 p-4">
+    <label class="min-w-[14rem] flex-1">
       <span class="mb-1 block text-xs font-medium text-nbs-muted"
         >Indicator</span
       >
       <select
-        class="h-10 w-full cursor-pointer rounded-md border border-nbs-border bg-white px-3 text-sm text-nbs-secondary transition-colors duration-200 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
+        class="h-11 w-full cursor-pointer rounded-md border border-nbs-border bg-white px-3 text-sm text-nbs-secondary transition-colors duration-200 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
         [value]="workspace.selectedId()"
         (change)="workspace.onSelectIndicator($event)"
       >
@@ -24,11 +24,11 @@
       </select>
     </label>
 
-    @if (!workspace.isCensus()) {
-      <label>
+    @if (showFigureTools()) {
+      <label class="min-w-[10rem]">
         <span class="mb-1 block text-xs font-medium text-nbs-muted">Chart</span>
         <select
-          class="h-10 w-full cursor-pointer rounded-md border border-nbs-border bg-white px-3 text-sm text-nbs-secondary transition-colors duration-200 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
+          class="h-11 w-full cursor-pointer rounded-md border border-nbs-border bg-white px-3 text-sm text-nbs-secondary transition-colors duration-200 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
           [value]="workspace.chartType()"
           (change)="workspace.onChartTypeChange($event)"
         >
@@ -40,13 +40,28 @@
           </option>
         </select>
       </label>
-      <div class="flex items-end">
-        <app-button variant="outline" size="sm" (clicked)="exportTrend.emit()">
-          Export trend (PNG)
-        </app-button>
-      </div>
-    } @else {
-      <div class="md:col-span-2">
+    }
+
+    @if (!workspace.isCensus() && workspace.periodOptions().length > 1) {
+      <label class="min-w-[10rem]">
+        <span class="mb-1 block text-xs font-medium text-nbs-muted"
+          >Period</span
+        >
+        <select
+          class="h-11 w-full cursor-pointer rounded-md border border-nbs-border bg-white px-3 text-sm text-nbs-secondary transition-colors duration-200 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
+          [value]="workspace.period()"
+          (change)="workspace.onPeriodChange($event)"
+        >
+          <option value="">All periods</option>
+          @for (period of workspace.periodOptions(); track period) {
+            <option [value]="period">{{ period }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (workspace.isCensus()) {
+      <div class="min-w-[16rem] flex-[2]">
         <app-explore-geo-filter
           [areaValue]="workspace.areaValue()"
           [regionKey]="workspace.regionKey()"
@@ -56,6 +71,38 @@
           (areaChange)="workspace.onAreaChange($event)"
           (regionChange)="workspace.onRegionChange($event)"
         />
+      </div>
+    }
+
+    @if (showFigureTools()) {
+      <div class="flex flex-wrap items-center gap-2">
+        @if (!workspace.isCensus()) {
+          <app-button
+            variant="outline"
+            size="sm"
+            (clicked)="exportTrend.emit()"
+          >
+            Export trend (PNG)
+          </app-button>
+          <app-button
+            variant="outline"
+            size="sm"
+            (clicked)="exportRegional.emit()"
+          >
+            Export regional (PNG)
+          </app-button>
+        } @else {
+          <app-button
+            variant="outline"
+            size="sm"
+            (clicked)="exportRegional.emit()"
+          >
+            Export PNG
+          </app-button>
+        }
+        <app-button variant="outline" size="sm" (clicked)="exportTable.emit()">
+          Download CSV
+        </app-button>
       </div>
     }
   </div>
@@ -83,7 +130,7 @@
               } @else {
                 <button
                   type="button"
-                  class="cursor-pointer rounded-md px-2 py-0.5 text-nbs-primary transition-colors duration-200 hover:bg-white hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+                  class="inline-flex min-h-11 cursor-pointer items-center rounded-md px-2 text-nbs-primary transition-colors duration-200 hover:bg-white hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
                   (click)="workspace.openCrumb(crumb.frame)"
                 >
                   {{ crumb.label }}

@@ -55,9 +55,20 @@
       message="Published catalogue datasets need a primary data file before they can appear here."
     />
   } @else {
-    <app-explore-controls (exportTrend)="exportTrend()" />
+    <app-explore-controls
+      (exportTrend)="exportTrend()"
+      (exportRegional)="exportRegional()"
+      (exportTable)="exportTable()"
+    />
     @if (workspace.selectedIndicator()) {
-      @if (!workspace.hasCitation()) {
+      @if (workspace.figurePending()) {
+        <app-page-state
+          variant="loading"
+          title="Loading figures"
+          label="Explore"
+          message="Preparing the selected indicator."
+        />
+      } @else if (!workspace.hasCitation()) {
         <app-page-state
           variant="empty"
           title="No cited series"
@@ -65,15 +76,55 @@
           message="This file has no indicator, area, and period on its rows, so it is not charted."
         />
       } @else {
-        @if (workspace.isCensus() && workspace.isOverview()) {
-          <app-explore-overview />
-        } @else if (workspace.isCensus()) {
-          <app-explore-census-chart />
-        } @else {
-          <app-explore-series-chart />
+        @if (canSwitchFigure()) {
+          <div
+            class="inline-flex rounded-lg border border-nbs-border bg-white p-1 lg:hidden"
+            role="group"
+            aria-label="Figure view"
+          >
+            <button
+              type="button"
+              class="h-11 cursor-pointer rounded-md px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary"
+              [class.bg-nbs-primary]="figureView() === 'chart'"
+              [class.text-white]="figureView() === 'chart'"
+              [class.text-nbs-muted]="figureView() !== 'chart'"
+              [attr.aria-pressed]="figureView() === 'chart'"
+              (click)="figureView.set('chart')"
+            >
+              Chart
+            </button>
+            <button
+              type="button"
+              class="h-11 cursor-pointer rounded-md px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary"
+              [class.bg-nbs-primary]="figureView() === 'table'"
+              [class.text-white]="figureView() === 'table'"
+              [class.text-nbs-muted]="figureView() !== 'table'"
+              [attr.aria-pressed]="figureView() === 'table'"
+              (click)="figureView.set('table')"
+            >
+              Table
+            </button>
+          </div>
         }
+        <div
+          [class.max-lg:hidden]="canSwitchFigure() && figureView() === 'table'"
+        >
+          @if (workspace.isCensus() && workspace.isOverview()) {
+            <app-explore-overview />
+          } @else if (workspace.isCensus()) {
+            <app-explore-census-chart />
+          } @else {
+            <app-explore-series-chart />
+          }
+        </div>
         @if (!(workspace.isCensus() && workspace.isOverview())) {
-          <app-explore-figures-table />
+          <div
+            [class.max-lg:hidden]="
+              canSwitchFigure() && figureView() === 'chart'
+            "
+          >
+            <app-explore-figures-table />
+          </div>
         }
       }
     }

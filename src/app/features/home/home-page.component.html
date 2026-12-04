@@ -56,7 +56,7 @@
     >
       Get started
     </h2>
-    <div class="nbs-stagger mt-3 grid gap-4 sm:grid-cols-3">
+    <div class="nbs-stagger mt-3 grid gap-4 sm:grid-cols-2">
       @for (path of pathways; track path.route) {
         <button
           type="button"
@@ -85,6 +85,14 @@
         </button>
       }
     </div>
+    <p class="mt-3 text-sm text-nbs-muted">
+      <a
+        routerLink="/developers"
+        class="font-medium text-nbs-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+      >
+        Build with the Open API
+      </a>
+    </p>
   </section>
 
   @if (topics().length > 0) {
@@ -99,13 +107,51 @@
         @for (topic of topics(); track topic.route) {
           <button
             type="button"
-            class="inline-flex cursor-pointer items-center rounded-full border border-nbs-border bg-white px-3 py-1.5 text-sm font-medium text-nbs-secondary transition-colors duration-200 hover:border-nbs-primary/30 hover:bg-nbs-primary-soft hover:text-nbs-primary"
+            class="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-nbs-border bg-white px-3 text-sm font-medium text-nbs-secondary transition-colors duration-200 hover:border-nbs-primary/30 hover:bg-nbs-primary-soft hover:text-nbs-primary"
             (click)="goTo(topic.route)"
           >
             <span>{{ topic.label }}</span>
           </button>
         }
       </div>
+    </section>
+  }
+
+  @if (catalogueDatasets().length > 0) {
+    <section aria-labelledby="catalogue-heading">
+      <h2
+        id="catalogue-heading"
+        class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
+      >
+        From the catalogue
+      </h2>
+      <ul
+        class="mt-3 divide-y divide-nbs-border rounded-xl border border-nbs-border bg-white"
+      >
+        @for (dataset of catalogueDatasets(); track dataset.id) {
+          <li>
+            <a
+              [routerLink]="['/datasets', dataset.id]"
+              class="flex min-h-11 flex-col justify-center px-4 py-3 hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-nbs-primary"
+            >
+              <span class="text-sm font-semibold text-nbs-ink">{{
+                dataset.title
+              }}</span>
+              <span class="mt-1 text-xs text-nbs-muted">
+                @if (dataset.publisher) {
+                  {{ dataset.publisher }}
+                }
+                @if (dataset.publisher && dataset.updatedAt) {
+                  ·
+                }
+                @if (dataset.updatedAt) {
+                  {{ dataset.updatedAt | date: 'mediumDate' }}
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
     </section>
   }
 </div>

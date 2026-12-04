@@ -48,4 +48,44 @@ describe('ExploreDataService', () => {
     expect(grain).toBe('locality');
     expect(label).toBe('Kondoa Mjini');
   });
+
+  it('loads a pending figure once', () => {
+    const pending = {
+      id: 'rain',
+      name: 'Rainfall',
+      unit: '',
+      description: '',
+      topicSlug: 'climate',
+      kind: 'time-series' as const,
+      figure: 'pending' as const,
+      fileId: 'file-1',
+      overview: [],
+      timeSeries: [],
+      regional: [],
+    };
+    const ready = { ...pending, figure: 'ready' as const, unit: 'mm' };
+    const loadFigure = jasmine
+      .createSpy('loadFigure')
+      .and.returnValue(of(ready));
+    const adapter = {
+      list: () => of([pending]),
+      loadFigure,
+      getPlaces: () => of([]),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        ExploreDataService,
+        { provide: INDICATOR_ADAPTER, useValue: adapter },
+      ],
+    });
+
+    const service = TestBed.inject(ExploreDataService);
+    service.ensureFigure('rain');
+    service.ensureFigure('rain');
+
+    expect(loadFigure).toHaveBeenCalledTimes(1);
+    expect(service.getIndicator('rain')?.unit).toBe('mm');
+    expect(service.getIndicator('rain')?.figure).toBe('ready');
+  });
 });

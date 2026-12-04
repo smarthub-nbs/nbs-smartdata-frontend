@@ -19,12 +19,12 @@ import {
   EXPORT_FORMAT_OPTIONS,
 } from '@app/features/developers';
 import { environment } from '@env/environment';
-import { IconComponent } from '@shared/ui';
+import { ButtonComponent, IconComponent } from '@shared/ui';
 
 @Component({
   standalone: true,
   selector: 'app-dataset-download-menu',
-  imports: [IconComponent],
+  imports: [ButtonComponent, IconComponent],
   templateUrl: './dataset-download-menu.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'relative inline-block' },

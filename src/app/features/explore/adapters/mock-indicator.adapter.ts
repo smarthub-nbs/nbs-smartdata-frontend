@@ -14,6 +14,10 @@ export class MockIndicatorAdapter implements IndicatorAdapter {
     return of(structuredClone(MOCK_INDICATORS));
   }
 
+  loadFigure(indicator: ExploreIndicator): Observable<ExploreIndicator | null> {
+    return of(structuredClone(indicator));
+  }
+
   getPlaces(
     _fileId: string,
     _query: GeoChartQuery,

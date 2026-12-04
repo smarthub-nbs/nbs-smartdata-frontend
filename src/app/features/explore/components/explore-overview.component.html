@@ -1,3 +1,14 @@
+@if (workspace.selectedIndicator(); as indicator) {
+  <app-explore-context
+    [indicator]="indicator.name"
+    [unit]="indicator.measureUnit || indicator.unit"
+    [period]="indicator.citationFacts?.periods?.join(', ') ?? ''"
+    [place]="workspace.selectedAreaLabel()"
+    [revision]="indicator.revision ?? ''"
+    [sourceUrl]="'/datasets/' + indicator.id"
+  />
+}
+
 @if (workspace.placesLoading() && workspace.overviewCards().length === 0) {
   <div
     class="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"

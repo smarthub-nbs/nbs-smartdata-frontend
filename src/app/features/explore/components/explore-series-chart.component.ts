@@ -4,19 +4,17 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ExploreContextComponent } from '@app/features/explore/components/explore-context.component';
 import { IndicatorChartComponent } from '@app/features/explore/components/indicator-chart.component';
 import { RegionalComparisonChartComponent } from '@app/features/explore/components/regional-comparison-chart.component';
 import { ExploreWorkspaceStore } from '@app/features/explore/services/explore-workspace.store';
 import { downloadCanvasAsPng } from '@app/shared/charts/chart-export.util';
-import { ButtonComponent } from '@shared/ui';
 
 @Component({
   standalone: true,
   selector: 'app-explore-series-chart',
   imports: [
-    RouterLink,
-    ButtonComponent,
+    ExploreContextComponent,
     IndicatorChartComponent,
     RegionalComparisonChartComponent,
   ],
@@ -35,7 +33,7 @@ export class ExploreSeriesChartComponent {
     this.download(this.trendChart()?.getCanvas(), 'trend');
   }
 
-  protected exportRegional(): void {
+  exportRegional(): void {
     this.download(this.regionalChart()?.getCanvas(), 'regional');
   }
 

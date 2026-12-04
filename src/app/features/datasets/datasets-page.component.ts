@@ -19,6 +19,7 @@ import {
 } from '@shared/ui';
 
 type CatalogView = 'cards' | 'table';
+type CatalogSort = 'title' | 'published' | 'topic';
 
 @Component({
   standalone: true,
@@ -50,6 +51,24 @@ export class DatasetsPageComponent {
   });
 
   protected readonly view = signal<CatalogView>('cards');
+  protected readonly sort = signal<CatalogSort>('title');
+  protected readonly sortedDatasets = computed(() => {
+    const rows = [...this.datasetService.filteredDatasets()];
+    const sort = this.sort();
+    rows.sort((left, right) => {
+      if (sort === 'published') {
+        return (right.updatedAt ?? '').localeCompare(left.updatedAt ?? '');
+      }
+      if (sort === 'topic') {
+        return (
+          left.topicName.localeCompare(right.topicName) ||
+          left.title.localeCompare(right.title)
+        );
+      }
+      return left.title.localeCompare(right.title);
+    });
+    return rows;
+  });
 
   protected readonly hasActiveFilters = computed(() => {
     const f = this.datasetService.activeFilters();
@@ -67,15 +86,14 @@ export class DatasetsPageComponent {
   });
 
   protected readonly tableColumns: DataTableColumn<Dataset>[] = [
-    { key: 'title', header: 'Title', sortable: true },
-    { key: 'topicName', header: 'Topic', sortable: true },
-    { key: 'region', header: 'Region', sortable: true },
-    { key: 'format', header: 'Format', sortable: true },
-    { key: 'frequency', header: 'Frequency', sortable: true },
+    { key: 'title', header: 'Title' },
+    { key: 'topicName', header: 'Topic' },
+    { key: 'region', header: 'Region' },
+    { key: 'format', header: 'Format' },
+    { key: 'frequency', header: 'Frequency' },
     {
       key: 'updatedAt',
       header: 'Published',
-      sortable: true,
       align: 'right',
     },
   ];
@@ -86,6 +104,14 @@ export class DatasetsPageComponent {
 
   protected retryCatalog(): void {
     this.datasetService.refreshCatalog();
+  }
+
+  protected onSortChange(event: Event): void {
+    const value =
+      event.target instanceof HTMLSelectElement ? event.target.value : '';
+    if (value === 'title' || value === 'published' || value === 'topic') {
+      this.sort.set(value);
+    }
   }
 
   protected openDataset(dataset: Dataset): void {

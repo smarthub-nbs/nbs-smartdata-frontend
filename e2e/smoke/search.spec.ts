@@ -14,9 +14,11 @@ test.describe('Search smoke', () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Visualize these results' }),
+      page.getByRole('button', { name: 'View cited figures' }),
     ).toHaveCount(0);
     await expect(page.getByText(/\d+% match/)).toHaveCount(0);
-    await expect(page.getByText('Why:', { exact: false }).first()).toBeVisible();
+    await expect(
+      page.getByText('Why:', { exact: false }).first(),
+    ).toBeVisible();
   });
 });

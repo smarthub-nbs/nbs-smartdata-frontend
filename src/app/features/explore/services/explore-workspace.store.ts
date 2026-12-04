@@ -79,6 +79,7 @@ export class ExploreWorkspaceStore {
   private readonly zone = inject(NgZone);
   readonly selectedId = signal(this.exploreData.getDefaultIndicatorId());
   readonly chartType = signal<ExploreChartType>('bar');
+  private readonly chartDefaultFor = signal<string | null>(null);
   readonly period = signal('');
   readonly frame = signal<GeoFrame>(OVERVIEW_FRAME);
 
@@ -221,6 +222,9 @@ export class ExploreWorkspaceStore {
   readonly hasCitation = computed(
     () => (this.selectedIndicator()?.citationFacts?.periods.length ?? 0) > 0,
   );
+  readonly figurePending = computed(
+    () => this.selectedIndicator()?.figure === 'pending',
+  );
   readonly selectedAreaLabel = computed(() => {
     if (this.isOverview()) {
       return this.nationalHero()?.label ?? '';
@@ -271,6 +275,26 @@ export class ExploreWorkspaceStore {
         return;
       }
       this.applySearchParams(this.route.snapshot.queryParamMap, true);
+    });
+
+    effect(() => {
+      const indicator = this.selectedIndicator();
+      if (!indicator || indicator.figure !== 'pending') {
+        return;
+      }
+      this.exploreData.ensureFigure(indicator.id);
+    });
+
+    effect(() => {
+      const indicator = this.selectedIndicator();
+      if (!indicator || indicator.figure === 'pending') {
+        return;
+      }
+      if (this.chartDefaultFor() === indicator.id) {
+        return;
+      }
+      this.chartDefaultFor.set(indicator.id);
+      this.chartType.set(indicator.kind === 'census-geo' ? 'bar' : 'line');
     });
 
     toObservable(this.regionQuery)
@@ -516,11 +540,12 @@ export class ExploreWorkspaceStore {
     if (this.selectedId() !== id) {
       this.selectedId.set(id);
       this.period.set('');
-      this.chartType.set(
-        this.exploreData.getIndicator(id)?.kind === 'census-geo'
-          ? 'bar'
-          : 'line',
-      );
+      this.chartDefaultFor.set(null);
+      const indicator = this.exploreData.getIndicator(id);
+      if (indicator && indicator.figure !== 'pending') {
+        this.chartType.set(indicator.kind === 'census-geo' ? 'bar' : 'line');
+        this.chartDefaultFor.set(id);
+      }
     }
     if (resetFrame) {
       this.frame.set(OVERVIEW_FRAME);

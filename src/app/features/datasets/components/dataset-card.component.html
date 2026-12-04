@@ -66,6 +66,12 @@
         <dd class="font-medium">{{ dataset().format }}</dd>
       </div>
     }
+    @if (dataset().frequency) {
+      <div>
+        <dt class="text-nbs-muted">Frequency</dt>
+        <dd class="font-medium">{{ dataset().frequency }}</dd>
+      </div>
+    }
     @if (dataset().updatedAt) {
       <div>
         <dt class="text-nbs-muted">Published</dt>
@@ -79,7 +85,7 @@
   <span
     class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-nbs-primary transition-transform group-hover:gap-1.5"
   >
-    View metadata
+    Open dataset
     <app-icon name="arrow-right" [size]="15" />
   </span>
 </article>

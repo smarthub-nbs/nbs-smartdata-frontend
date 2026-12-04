@@ -326,7 +326,8 @@ export class DatasetEnrichmentService {
       offset: response.offset,
       limit: response.limit,
       returnedRows: pages.length,
-      totalRows: response.document?.page_count ?? response.total_rows,
+      totalRows: null,
+      pageCount: response.document?.page_count ?? null,
     };
   }
 

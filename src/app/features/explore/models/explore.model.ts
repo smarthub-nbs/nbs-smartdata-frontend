@@ -19,6 +19,8 @@ export interface ExploreIndicator {
   description: string;
   topicSlug: string;
   kind: ExploreKind;
+  /** Pending figures are listed, then loaded only when selected. */
+  figure?: 'pending' | 'ready';
   fileId?: string;
   yField?: 'data_value' | 'datavalue';
   overview: RegionalValue[];

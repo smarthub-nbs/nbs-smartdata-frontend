@@ -18,4 +18,10 @@ import { ButtonComponent } from '@shared/ui';
 export class ExploreControlsComponent {
   protected readonly workspace = inject(ExploreWorkspaceStore);
   readonly exportTrend = output<void>();
+  readonly exportRegional = output<void>();
+  readonly exportTable = output<void>();
+
+  protected showFigureTools(): boolean {
+    return !(this.workspace.isCensus() && this.workspace.isOverview());
+  }
 }

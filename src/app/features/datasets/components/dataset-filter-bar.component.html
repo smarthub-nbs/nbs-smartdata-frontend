@@ -4,7 +4,7 @@
       <span class="mb-1 block text-xs font-medium text-nbs-muted">Keyword</span>
       <input
         type="search"
-        class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+        class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
         placeholder="Title, keyword, region…"
         [ngModel]="filters().query"
         (ngModelChange)="onFilterChange('query', $event)"
@@ -14,7 +14,7 @@
     <label>
       <span class="mb-1 block text-xs font-medium text-nbs-muted">Topic</span>
       <select
-        class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+        class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
         [ngModel]="filters().topicSlug"
         (ngModelChange)="onFilterChange('topicSlug', $event)"
       >
@@ -33,7 +33,7 @@
           >Format</span
         >
         <select
-          class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().format"
           (ngModelChange)="onFilterChange('format', $event)"
         >
@@ -49,7 +49,7 @@
           >Frequency</span
         >
         <select
-          class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().frequency"
           (ngModelChange)="onFilterChange('frequency', $event)"
         >
@@ -65,7 +65,7 @@
           >Region</span
         >
         <select
-          class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().region"
           (ngModelChange)="onFilterChange('region', $event)"
         >
@@ -79,7 +79,7 @@
       <label>
         <span class="mb-1 block text-xs font-medium text-nbs-muted">Tag</span>
         <select
-          class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().tag"
           (ngModelChange)="onFilterChange('tag', $event)"
         >
@@ -95,7 +95,7 @@
           >Licence</span
         >
         <select
-          class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().license"
           (ngModelChange)="onFilterChange('license', $event)"
         >
@@ -111,7 +111,7 @@
           >Publisher</span
         >
         <select
-          class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().publisher"
           (ngModelChange)="onFilterChange('publisher', $event)"
         >
@@ -125,7 +125,7 @@
       <label>
         <span class="mb-1 block text-xs font-medium text-nbs-muted">Year</span>
         <select
-          class="h-10 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+          class="h-11 w-full rounded-md border border-nbs-border px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
           [ngModel]="filters().year"
           (ngModelChange)="onFilterChange('year', $event)"
         >
@@ -138,10 +138,10 @@
     </div>
   }
 
-  <div class="mt-3 flex items-center justify-between">
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
     <button
       type="button"
-      class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-nbs-muted transition-colors hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2"
+      class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm font-medium text-nbs-muted transition-colors hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2"
       [attr.aria-expanded]="showAdvanced()"
       (click)="toggleAdvanced()"
     >
@@ -155,4 +155,22 @@
       </app-button>
     }
   </div>
+
+  @if (activeChips().length > 0) {
+    <ul class="mt-3 flex flex-wrap gap-2" aria-label="Active filters">
+      @for (chip of activeChips(); track chip.key) {
+        <li>
+          <button
+            type="button"
+            class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-nbs-primary/30 bg-nbs-primary-soft px-3 text-sm font-medium text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary"
+            (click)="clearChip(chip.key)"
+          >
+            {{ chip.label }}
+            <span class="sr-only">Remove filter</span>
+            <app-icon name="x" [size]="14" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
 </div>

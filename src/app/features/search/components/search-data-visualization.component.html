@@ -10,23 +10,27 @@
       <p
         class="text-xs font-semibold uppercase tracking-[0.14em] text-nbs-primary"
       >
-        Visualize the results
+        Cited figures
       </p>
       <h2
         id="search-visualization-title"
         class="mt-1 text-lg font-semibold text-nbs-ink"
       >
-        Choose the best view for this answer
+        @if (chartSeries(); as series) {
+          {{ series.indicator }}
+        } @else {
+          Cited figures
+        }
       </h2>
       <p class="mt-1 text-sm text-nbs-muted">
-        @if (recommendedView() === 'cards') {
-          This result is best presented as a quick summary card.
-        } @else if (recommendedView() === 'pyramid') {
+        @if (recommendedView() === 'pyramid') {
           Male values appear on the left and female values on the right.
-        } @else if (recommendedView() === 'line') {
-          These values look like a time series, so a line chart is recommended.
+        } @else if (chartSeries(); as series) {
+          These bars share one indicator, one unit, and one period. Unit
+          {{ series.unit }}. Period {{ series.period }}.
         } @else {
-          Compare the returned values by area or category.
+          These figures are not charted together. A chart needs the same
+          indicator, unit, and period, and the unit has to be recorded.
         }
       </p>
     </div>
@@ -44,14 +48,14 @@
             [class.text-nbs-primary]="viewType() === type"
             [class.text-nbs-muted]="viewType() !== type"
             [attr.aria-pressed]="viewType() === type"
-            (click)="selectView($any(type))"
+            (click)="selectView(type)"
           >
             {{
               type === 'cards'
                 ? 'Cards'
                 : type === 'pyramid'
                   ? 'Population pyramid'
-                  : type + ' chart'
+                  : 'Bar chart'
             }}
           </button>
         }
@@ -60,7 +64,10 @@
   </div>
   @if (viewType() === 'cards') {
     <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      @for (point of points(); track point.label) {
+      @for (
+        point of points();
+        track point.sourceUrl + point.area + point.period + point.value
+      ) {
         <article
           class="rounded-xl border border-nbs-primary/10 bg-nbs-primary/5 p-4"
         >
@@ -69,13 +76,24 @@
           >
             {{ point.label }}
           </p>
+          @if (point.area) {
+            <p class="mt-1 text-xs text-nbs-secondary">{{ point.area }}</p>
+          }
           <p
             class="mt-2 text-2xl font-semibold tracking-tight text-nbs-primary"
           >
             {{ point.value | number }}
+            @if (point.unit) {
+              <span class="text-base font-medium text-nbs-secondary">{{
+                point.unit
+              }}</span>
+            }
           </p>
-          <p class="mt-1 line-clamp-2 text-xs text-nbs-muted">
-            {{ point.context }}
+          <p class="mt-1 text-xs text-nbs-muted">
+            Period {{ point.period }}
+            @if (!point.unit) {
+              · Unit not recorded
+            }
           </p>
           @if (point.sourceUrl) {
             <a
@@ -101,12 +119,12 @@
       [attr.aria-label]="
         viewType() === 'pyramid'
           ? 'Population pyramid by age group and sex'
-          : 'Dynamic chart of search result values'
+          : 'Bar chart of cited figures that share one indicator, unit, and period'
       "
     ></canvas>
   </div>
   <div
-    class="mt-4 flex cursor-ns-resize touch-none select-none items-center justify-center rounded-lg border border-dashed border-nbs-border py-2 text-xs text-slate-400 transition-colors hover:border-nbs-primary/40 hover:text-nbs-primary"
+    class="mt-4 flex cursor-ns-resize touch-none select-none items-center justify-center rounded-lg border border-dashed border-nbs-border py-2 text-xs text-nbs-muted transition-colors hover:border-nbs-primary/40 hover:text-nbs-primary"
     role="separator"
     aria-label="Resize visualization panel"
     aria-orientation="horizontal"

@@ -4,7 +4,8 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { DatasetService, isMeaningfulTopic } from '@app/features/datasets';
 import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 import { ButtonComponent, IconComponent, type IconName } from '@shared/ui';
@@ -26,6 +27,8 @@ interface PathwayCard {
   standalone: true,
   selector: 'app-home-page',
   imports: [
+    DatePipe,
+    RouterLink,
     SearchBarComponent,
     IconComponent,
     PageStateComponent,
@@ -55,12 +58,6 @@ export class HomePageComponent {
       route: '/explore',
       icon: 'bar-chart',
     },
-    {
-      label: 'Build with API',
-      description: 'Integrate statistics into your apps with the Open API.',
-      route: '/developers',
-      icon: 'code',
-    },
   ];
 
   protected readonly topics = computed<TopicLink[]>(() => {
@@ -71,12 +68,27 @@ export class HomePageComponent {
           topic.datasetCount > 0 && isMeaningfulTopic(topic.name, topic.slug),
       )
       .sort((a, b) => b.datasetCount - a.datasetCount)
-      .slice(0, 6)
+      .slice(0, 4)
       .map((topic) => ({
         label: topic.name,
         route: `/topics/${topic.slug}`,
       }));
   });
+
+  protected readonly catalogueDatasets = computed(() =>
+    [...this.datasetService.filteredDatasets()]
+      .sort((left, right) => {
+        const leftTime = Date.parse(left.updatedAt ?? '');
+        const rightTime = Date.parse(right.updatedAt ?? '');
+        const leftRank = Number.isFinite(leftTime) ? leftTime : 0;
+        const rightRank = Number.isFinite(rightTime) ? rightTime : 0;
+        if (leftRank !== rightRank) {
+          return rightRank - leftRank;
+        }
+        return left.title.localeCompare(right.title);
+      })
+      .slice(0, 3),
+  );
 
   protected readonly catalogErrorMessage = computed(() => {
     const state = this.datasetService.catalogLoadState();

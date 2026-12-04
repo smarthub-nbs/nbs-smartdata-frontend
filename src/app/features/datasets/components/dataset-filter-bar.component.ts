@@ -53,4 +53,48 @@ export class DatasetFilterBarComponent {
   protected onClear(): void {
     this.clear.emit();
   }
+
+  protected clearChip(key: keyof DatasetFilters): void {
+    this.datasetService.setFilters({ [key]: '' });
+  }
+
+  protected readonly activeChips = computed(() => {
+    const filters = this.filters();
+    const chips: { key: keyof DatasetFilters; label: string }[] = [];
+    if (filters.query) {
+      chips.push({ key: 'query', label: filters.query });
+    }
+    if (filters.topicSlug) {
+      const topic = this.datasetService
+        .topics()
+        .find((item) => item.slug === filters.topicSlug);
+      chips.push({
+        key: 'topicSlug',
+        label: topic?.name ?? filters.topicSlug,
+      });
+    }
+    this.addChip(chips, 'format', filters.format);
+    this.addChip(chips, 'frequency', filters.frequency);
+    this.addChip(chips, 'region', filters.region);
+    if (filters.tag) {
+      const tag = this.datasetService
+        .tags()
+        .find((item) => item.slug === filters.tag);
+      chips.push({ key: 'tag', label: tag?.name ?? filters.tag });
+    }
+    this.addChip(chips, 'license', filters.license);
+    this.addChip(chips, 'publisher', filters.publisher);
+    this.addChip(chips, 'year', filters.year);
+    return chips;
+  });
+
+  private addChip(
+    chips: { key: keyof DatasetFilters; label: string }[],
+    key: keyof DatasetFilters,
+    value: string,
+  ): void {
+    if (value) {
+      chips.push({ key, label: value });
+    }
+  }
 }

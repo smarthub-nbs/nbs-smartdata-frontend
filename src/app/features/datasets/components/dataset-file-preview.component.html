@@ -7,6 +7,11 @@
       >
         Data preview
       </h2>
+      @if (pageCount(); as pages) {
+        <p class="mt-1 text-sm text-nbs-ink">
+          {{ pages | number }} {{ pages === 1 ? 'page' : 'pages' }}
+        </p>
+      }
       @if (filterHint()) {
         <p class="mt-1 text-xs text-nbs-muted">{{ filterHint() }}</p>
       }
@@ -127,7 +132,7 @@
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="cursor-pointer rounded-md border border-nbs-border px-3 py-1.5 transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-nbs-border px-3 transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
             [disabled]="!hasPrevious() || loading()"
             (click)="goToPreviousPage()"
           >
@@ -138,7 +143,7 @@
           </span>
           <button
             type="button"
-            class="cursor-pointer rounded-md border border-nbs-border px-3 py-1.5 transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-nbs-border px-3 transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
             [disabled]="!hasNext() || loading()"
             (click)="goToNextPage()"
           >

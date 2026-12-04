@@ -146,7 +146,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
         switchMap((datasets) => {
           const ids = datasets.map((dataset) => dataset.id);
           if (ids.length === 0) {
-            return of([]);
+            return of<(BackendDataset | null)[]>([]);
           }
 
           return forkJoin(
@@ -157,40 +157,42 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
             ),
           );
         }),
-        switchMap((details) => {
-          const candidates = details
+        map((details) =>
+          details
             .filter((dataset): dataset is BackendDataset => dataset !== null)
-            .map((dataset) => ({
-              dataset,
-              fileId: this.resolvePrimaryFileId(dataset),
-            }))
+            .map((dataset) => this.toPendingIndicator(dataset))
             .filter(
-              (entry): entry is { dataset: BackendDataset; fileId: string } =>
-                entry.fileId !== null,
-            );
-
-          if (candidates.length === 0) {
-            return of([]);
-          }
-
-          return forkJoin(
-            candidates.map(({ dataset, fileId }) =>
-              this.buildIndicator(dataset, fileId).pipe(
-                catchError(() => of(null)),
-              ),
-            ),
-          ).pipe(
-            map((indicators) =>
-              indicators
-                .filter(
-                  (indicator): indicator is ExploreIndicator =>
-                    indicator !== null,
-                )
-                .sort(compareExploreIndicators),
-            ),
-          );
-        }),
+              (indicator): indicator is ExploreIndicator => indicator !== null,
+            )
+            .sort(compareExploreIndicators),
+        ),
       );
+  }
+
+  loadFigure(indicator: ExploreIndicator): Observable<ExploreIndicator | null> {
+    if (!indicator.fileId) {
+      return of(null);
+    }
+    const dataset: BackendDataset = {
+      id: indicator.id,
+      slug: indicator.id,
+      category: indicator.topicSlug
+        ? { id: '', name: '', slug: indicator.topicSlug }
+        : null,
+      metadata: [
+        {
+          id: '',
+          title: indicator.name,
+          description: indicator.description,
+          region: '',
+          unit: indicator.measureUnit,
+          revision: indicator.revision,
+        },
+      ],
+    };
+    return this.buildIndicator(dataset, indicator.fileId).pipe(
+      map((loaded) => (loaded ? { ...loaded, figure: 'ready' } : null)),
+    );
   }
 
   getPlaces(fileId: string, query: GeoChartQuery): Observable<RegionalValue[]> {
@@ -428,6 +430,29 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
         };
       })
       .filter((point): point is RegionalValue => point !== null);
+  }
+
+  private toPendingIndicator(dataset: BackendDataset): ExploreIndicator | null {
+    const fileId = this.resolvePrimaryFileId(dataset);
+    if (!fileId) {
+      return null;
+    }
+    const metadata = this.resolveMetadata(dataset.metadata);
+    return {
+      id: dataset.id,
+      name: this.resolveTitle(metadata, dataset.slug),
+      unit: '',
+      description: metadata?.description?.trim() || '',
+      topicSlug: dataset.category?.slug ?? 'uncategorized',
+      kind: 'time-series',
+      figure: 'pending',
+      fileId,
+      overview: [],
+      timeSeries: [],
+      regional: [],
+      measureUnit: metadata?.unit?.trim() || '',
+      revision: metadata?.revision?.trim() || '',
+    };
   }
 
   private resolvePrimaryFileId(dataset: BackendDataset): string | null {

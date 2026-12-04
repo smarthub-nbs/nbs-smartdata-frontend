@@ -19,6 +19,22 @@ describe('HttpIndicatorAdapter', () => {
     adapter = TestBed.inject(HttpIndicatorAdapter);
   });
 
+  function firstListed(): ExploreIndicator {
+    const found: ExploreIndicator[] = [];
+    adapter.list().subscribe((indicators) => found.push(...indicators));
+    const indicator = found[0];
+    if (!indicator) {
+      throw new Error('expected a listed indicator');
+    }
+    return indicator;
+  }
+
+  function loadedFigure(indicator: ExploreIndicator): ExploreIndicator | null {
+    const found: (ExploreIndicator | null)[] = [];
+    adapter.loadFigure(indicator).subscribe((loaded) => found.push(loaded));
+    return found[0] ?? null;
+  }
+
   it('loads dataset details because the catalog list has no files', () => {
     api.get.and.callFake(((url: string) => {
       if (url === '/v1/dataset/') {
@@ -109,12 +125,18 @@ describe('HttpIndicatorAdapter', () => {
       });
     }) as ApiService['get']);
 
-    let names: string[] = [];
-    adapter.list().subscribe((indicators) => {
-      names = indicators.map((indicator) => indicator.name);
-    });
+    const listed = firstListed();
 
     expect(api.get).toHaveBeenCalledWith('/v1/dataset/dataset-1/');
+    expect(api.get).not.toHaveBeenCalledWith(
+      '/v1/dataset/files/file-1/chart/',
+      jasmine.anything(),
+    );
+    expect(listed.figure).toBe('pending');
+    expect(listed.name).toBe('Population size 2022');
+
+    const loaded = loadedFigure(listed);
+
     expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/file-1/chart/', {
       chart_type: 'line',
       x_field: 'area_name',
@@ -131,7 +153,8 @@ describe('HttpIndicatorAdapter', () => {
       sort: 'desc',
       y_field: 'data_value',
     });
-    expect(names).toEqual(['Population size 2022']);
+    expect(loaded?.name).toBe('Population size 2022');
+    expect(loaded?.figure).toBe('ready');
   });
 
   it('loads census geography as national cards plus region ranking', () => {
@@ -231,10 +254,13 @@ describe('HttpIndicatorAdapter', () => {
       });
     }) as ApiService['get']);
 
-    let indicator: ExploreIndicator | undefined;
-    adapter.list().subscribe((indicators) => {
-      indicator = indicators[0];
-    });
+    const listed = firstListed();
+    expect(api.get).not.toHaveBeenCalledWith(
+      '/v1/dataset/files/file-1/data/',
+      jasmine.anything(),
+    );
+
+    const indicator = loadedFigure(listed);
 
     expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/file-1/data/', {
       offset: '0',
@@ -400,10 +426,7 @@ describe('HttpIndicatorAdapter', () => {
       return of({ series: [{ points: [] }] });
     }) as ApiService['get']);
 
-    let indicator: ExploreIndicator | undefined;
-    adapter.list().subscribe((indicators) => {
-      indicator = indicators[0];
-    });
+    const indicator = loadedFigure(firstListed());
 
     expect(indicator?.citationFacts).toEqual({
       indicator: 'Population size',
@@ -481,10 +504,7 @@ describe('HttpIndicatorAdapter', () => {
       return of({ series: [{ points: [] }] });
     }) as ApiService['get']);
 
-    let indicator: ExploreIndicator | undefined;
-    adapter.list().subscribe((indicators) => {
-      indicator = indicators[0];
-    });
+    const indicator = loadedFigure(firstListed());
 
     expect(indicator?.kind).toBe('time-series');
     expect(indicator?.citationFacts).toEqual({
@@ -596,7 +616,15 @@ describe('HttpIndicatorAdapter', () => {
       return of({ series: [] });
     }) as ApiService['get']);
 
-    adapter.list().subscribe();
+    const listed = firstListed();
+
+    expect(listed.fileId).toBe('safe-file');
+    expect(api.get).not.toHaveBeenCalledWith(
+      '/v1/dataset/files/safe-file/data/',
+      jasmine.anything(),
+    );
+
+    loadedFigure(listed);
 
     expect(api.get).toHaveBeenCalledWith('/v1/dataset/files/safe-file/data/', {
       offset: '0',

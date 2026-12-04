@@ -1,6 +1,6 @@
 <header class="shrink-0 border-b border-nbs-border bg-white">
   <div
-    class="nbs-container grid min-h-24 grid-cols-2 items-center gap-x-4 gap-y-2 py-3 sm:min-h-28 sm:grid-cols-[1fr_auto_1fr] sm:py-2"
+    class="nbs-container grid min-h-16 grid-cols-2 items-center gap-x-4 gap-y-2 py-2 sm:min-h-28 sm:grid-cols-[1fr_auto_1fr] sm:py-2"
   >
     <div class="justify-self-start">
       <img
@@ -8,7 +8,7 @@
         width="880"
         height="870"
         alt="Coat of Arms of the United Republic of Tanzania"
-        class="h-16 w-auto object-contain sm:h-20"
+        class="h-12 w-auto object-contain sm:h-20"
       />
     </div>
 
@@ -18,7 +18,7 @@
       aria-label="NBS SmartData Hub home"
     >
       <span
-        class="block text-lg font-semibold leading-tight text-nbs-ink sm:text-xl"
+        class="block text-base font-semibold leading-tight text-nbs-ink sm:text-xl"
       >
         NBS SmartData Hub
       </span>
@@ -35,7 +35,7 @@
         width="340"
         height="370"
         alt="National Bureau of Statistics Tanzania logo"
-        class="h-16 w-auto object-contain sm:h-20"
+        class="h-12 w-auto object-contain sm:h-20"
       />
     </div>
   </div>
@@ -52,7 +52,8 @@
               [routerLink]="item.route"
               routerLinkActive="bg-nbs-primary/10 text-nbs-primary"
               [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-              class="rounded-md px-3 py-2 text-sm font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-ink"
+              ariaCurrentWhenActive="page"
+              class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-ink"
             >
               {{ item.label }}
             </a>
@@ -84,20 +85,28 @@
             (signOut)="auth.signOut()"
           />
         } @else {
-          <app-button variant="primary" size="sm" (clicked)="goToLogin()">
+          <app-button
+            class="[&_button]:min-h-11"
+            variant="primary"
+            size="sm"
+            (clicked)="goToLogin()"
+          >
             Sign in
           </app-button>
         }
 
         <div class="lg:hidden">
           <app-button
+            class="[&_button]:min-h-11"
             variant="ghost"
             size="sm"
             type="button"
-            aria-label="Open navigation menu"
+            [aria-expanded]="mobileNav.open()"
+            [aria-controls]="mobileNav.open() ? 'mobile-navigation' : undefined"
             (clicked)="mobileNav.toggle()"
           >
-            <app-icon name="menu" [size]="20" />
+            <app-icon [name]="mobileNav.open() ? 'x' : 'menu'" [size]="20" />
+            {{ mobileNav.open() ? 'Close' : 'Menu' }}
           </app-button>
         </div>
       </div>
@@ -106,6 +115,7 @@
 
   @if (mobileNav.open()) {
     <nav
+      id="mobile-navigation"
       class="border-t border-nbs-border bg-white px-4 py-3 lg:hidden"
       aria-label="Mobile navigation"
     >
@@ -128,7 +138,8 @@
             [routerLink]="item.route"
             routerLinkActive="bg-nbs-primary/10 text-nbs-primary"
             [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-            class="rounded-md px-3 py-2 text-sm font-medium text-nbs-secondary"
+            ariaCurrentWhenActive="page"
+            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-nbs-secondary"
             (click)="mobileNav.close()"
           >
             {{ item.label }}

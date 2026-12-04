@@ -1,59 +1,24 @@
 @if (workspace.selectedIndicator(); as indicator) {
-  <section class="nbs-card p-5">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="nbs-section-title">{{ workspace.grainLabel() }}</h2>
-        @if (
-          workspace.citationFor(workspace.selectedAreaLabel());
-          as citation
-        ) {
-          <p class="mt-1 text-xs text-nbs-muted">
-            {{ citation.line }}
-            <a
-              class="font-medium text-nbs-primary underline decoration-nbs-primary/30 underline-offset-2"
-              [routerLink]="citation.sourceUrl"
-            >
-              Source record
-            </a>
-          </p>
-        }
-        @if (workspace.nextGrainLabel()) {
-          <p class="mt-1 text-xs text-nbs-muted">
-            Click a bar or table row to open
-            {{ workspace.nextGrainLabel()?.toLowerCase() }}.
-          </p>
-        }
-      </div>
-      <div class="flex flex-wrap items-end gap-2">
-        <label>
-          <span class="mb-1 block text-xs font-medium text-nbs-muted"
-            >Chart</span
-          >
-          <select
-            class="h-9 cursor-pointer rounded-md border border-nbs-border bg-white px-2 text-sm text-nbs-secondary transition-colors duration-200 focus:border-nbs-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30"
-            [value]="workspace.chartType()"
-            (change)="workspace.onChartTypeChange($event)"
-          >
-            <option value="bar" [selected]="workspace.chartType() === 'bar'">
-              Bar chart
-            </option>
-            <option value="line" [selected]="workspace.chartType() === 'line'">
-              Line chart
-            </option>
-          </select>
-        </label>
-        <app-button variant="ghost" size="sm" (clicked)="exportRegional()">
-          Export PNG
-        </app-button>
-        <app-button
-          variant="ghost"
-          size="sm"
-          (clicked)="workspace.exportTableCsv()"
-        >
-          Download CSV
-        </app-button>
-      </div>
+  <section class="nbs-card p-5" aria-labelledby="explore-census-title">
+    <h2 id="explore-census-title" class="nbs-section-title">
+      {{ workspace.grainLabel() }}
+    </h2>
+    <div class="mt-3">
+      <app-explore-context
+        [indicator]="indicator.name"
+        [unit]="indicator.measureUnit || indicator.unit"
+        [period]="indicator.citationFacts?.periods?.join(', ') ?? ''"
+        [place]="workspace.selectedAreaLabel()"
+        [revision]="indicator.revision ?? ''"
+        [sourceUrl]="'/datasets/' + indicator.id"
+      />
     </div>
+    @if (workspace.nextGrainLabel()) {
+      <p class="mt-3 text-sm text-nbs-muted">
+        Click a bar or table row to open
+        {{ workspace.nextGrainLabel()?.toLowerCase() }}.
+      </p>
+    }
     <div class="relative mt-4 max-h-[28rem] overflow-y-auto">
       @if (workspace.placesLoading()) {
         <p

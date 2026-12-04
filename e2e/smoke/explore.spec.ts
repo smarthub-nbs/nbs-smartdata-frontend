@@ -7,17 +7,25 @@ test.describe('Explore smoke', () => {
     await expect(
       page.getByRole('heading', { name: 'Explore data' }),
     ).toBeVisible();
+
+    const trend = page.getByRole('region', { name: 'Trend' });
+    const regional = page.getByRole('region', { name: 'Regional comparison' });
+    const periods = '2018, 2019, 2020, 2021, 2022, 2023';
+
     await expect(
-      page.getByText('Period 2018, 2019, 2020, 2021, 2022, 2023.').first(),
+      trend.getByText('Population growth rate').first(),
     ).toBeVisible();
+    await expect(trend.getByText('%').first()).toBeVisible();
+    await expect(trend.getByText(periods)).toBeVisible();
     await expect(
-      page.getByRole('link', { name: 'Source record' }).first(),
+      trend.getByRole('link', { name: 'Source record' }),
     ).toHaveAttribute('href', /\/datasets\/population-growth$/);
 
-    await page.getByLabel('Period').selectOption('2023');
-    await expect(page.getByText('Period 2023.').first()).toBeVisible();
+    await page.getByRole('combobox', { name: 'Period' }).selectOption('2023');
+    await expect(trend.getByText('2023', { exact: true })).toBeVisible();
+    await expect(regional.getByText(periods)).toBeVisible();
     await expect(
-      page.getByText('Period 2018, 2019, 2020, 2021, 2022, 2023.'),
-    ).toBeVisible();
+      regional.getByRole('link', { name: 'Source record' }),
+    ).toHaveAttribute('href', /\/datasets\/population-growth$/);
   });
 });

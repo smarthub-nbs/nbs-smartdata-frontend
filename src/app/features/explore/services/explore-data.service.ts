@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
 import { INDICATOR_ADAPTER } from '@app/features/explore/adapters/indicator.adapter';
 import {
@@ -30,6 +30,7 @@ export class ExploreDataService {
   private readonly indicators = signal<ExploreIndicator[]>([]);
   private readonly catalogState =
     signal<AsyncState<ExploreIndicator[]>>(loadingState());
+  private readonly figureRequests = new Set<string>();
 
   readonly allIndicators = this.indicators.asReadonly();
   readonly catalogLoadState = this.catalogState.asReadonly();
@@ -92,7 +93,38 @@ export class ExploreDataService {
   }
 
   refreshIndicators(): void {
+    this.figureRequests.clear();
     this.loadIndicators();
+  }
+
+  ensureFigure(id: string): void {
+    const current = this.getIndicator(id);
+    if (
+      !current ||
+      current.figure !== 'pending' ||
+      this.figureRequests.has(id)
+    ) {
+      return;
+    }
+    this.figureRequests.add(id);
+    this.adapter
+      .loadFigure(current)
+      .pipe(
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((loaded) => {
+        this.figureRequests.delete(id);
+        const ready: ExploreIndicator = loaded ?? {
+          ...current,
+          figure: 'ready',
+        };
+        this.indicators.update((items) =>
+          items.map((item) =>
+            item.id === id ? { ...ready, figure: 'ready' } : item,
+          ),
+        );
+      });
   }
 
   private loadIndicators(): void {

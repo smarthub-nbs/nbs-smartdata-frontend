@@ -34,6 +34,9 @@ import { filter, map, startWith } from 'rxjs';
   ],
   templateUrl: './header.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.escape)': 'closeMobileNav()',
+  },
 })
 export class HeaderComponent {
   protected readonly auth = inject(AuthService);
@@ -91,6 +94,10 @@ export class HeaderComponent {
     void this.router.navigate(query ? ['/search'] : ['/datasets'], {
       queryParams: query ? { q: query } : {},
     });
+    this.mobileNav.close();
+  }
+
+  protected closeMobileNav(): void {
     this.mobileNav.close();
   }
 

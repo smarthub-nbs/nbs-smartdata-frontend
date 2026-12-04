@@ -46,6 +46,12 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
       [disabled]="isDisabled()"
       [attr.aria-label]="ariaLabel() ?? null"
       [attr.aria-busy]="loading() || null"
+      [attr.aria-expanded]="
+        ariaExpanded() === undefined ? null : ariaExpanded()
+      "
+      [attr.aria-pressed]="ariaPressed() === undefined ? null : ariaPressed()"
+      [attr.aria-haspopup]="ariaHaspopup() ?? null"
+      [attr.aria-controls]="ariaControls() ?? null"
       (click)="onClick($event)"
     >
       @if (loading()) {
@@ -68,6 +74,18 @@ export class ButtonComponent {
   readonly fullWidth = input(false);
   readonly ariaLabel = input<string | undefined>(undefined, {
     alias: 'aria-label',
+  });
+  readonly ariaExpanded = input<boolean | undefined>(undefined, {
+    alias: 'aria-expanded',
+  });
+  readonly ariaPressed = input<boolean | undefined>(undefined, {
+    alias: 'aria-pressed',
+  });
+  readonly ariaHaspopup = input<string | undefined>(undefined, {
+    alias: 'aria-haspopup',
+  });
+  readonly ariaControls = input<string | undefined>(undefined, {
+    alias: 'aria-controls',
   });
 
   readonly clicked = output<MouseEvent>();

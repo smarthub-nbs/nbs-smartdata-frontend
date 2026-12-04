@@ -90,18 +90,6 @@
     </section>
   }
 
-  <section
-    class="rounded-xl border border-nbs-primary/20 bg-nbs-primary/5 p-4"
-    aria-live="polite"
-  >
-    <p class="text-xs font-semibold uppercase tracking-wide text-nbs-primary">
-      Query interpretation
-    </p>
-    <p class="mt-1 text-sm text-nbs-secondary">
-      {{ response().interpretation }}
-    </p>
-  </section>
-
   @if (visibleResults().length > 0 && canVisualize()) {
     @if (!showVisualization()) {
       <section
@@ -112,18 +100,19 @@
         >
           <div>
             <p class="text-sm font-semibold text-nbs-ink">
-              Want to see the data visually?
+              View the cited figures
             </p>
             <p class="mt-1 text-sm text-nbs-muted">
-              Compare the returned values using an interactive chart.
+              A chart is shown only when the figures share one indicator, unit,
+              and period.
             </p>
           </div>
           <button
             type="button"
-            class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg bg-nbs-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-nbs-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2"
+            class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-nbs-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-nbs-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary focus-visible:ring-offset-2"
             (click)="visualize.emit()"
           >
-            Visualize these results
+            View cited figures
           </button>
         </div>
       </section>
@@ -152,7 +141,7 @@
                 >Topic</span
               >
               <select
-                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                class="h-11 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
                 [value]="filter().topicSlug"
                 (change)="setFilter('topicSlug', $event)"
               >
@@ -169,7 +158,7 @@
                 >Year</span
               >
               <select
-                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                class="h-11 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
                 [value]="filter().year"
                 (change)="setFilter('year', $event)"
               >
@@ -186,7 +175,7 @@
                 >Region</span
               >
               <select
-                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                class="h-11 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
                 [value]="filter().region"
                 (change)="setFilter('region', $event)"
               >
@@ -203,7 +192,7 @@
                 >Publisher</span
               >
               <select
-                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                class="h-11 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
                 [value]="filter().publisher"
                 (change)="setFilter('publisher', $event)"
               >
@@ -220,7 +209,7 @@
                 >Format</span
               >
               <select
-                class="h-10 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
+                class="h-11 w-full rounded-md border border-nbs-border bg-white px-3 text-sm focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30"
                 [value]="filter().format"
                 (change)="setFilter('format', $event)"
               >
@@ -263,7 +252,7 @@
             {{ visibleResults().length }} of
             {{ response().results.length }} results
           } @else {
-            {{ response().results.length }} ranked result(s)
+            {{ response().results.length }} results
           }
         </p>
         <div class="nbs-stagger space-y-4">
@@ -271,6 +260,19 @@
             <app-search-result-card [result]="result" />
           }
         </div>
+        <section
+          class="rounded-xl border border-nbs-border bg-nbs-surface p-4"
+          aria-label="Query interpretation"
+        >
+          <p
+            class="text-xs font-semibold uppercase tracking-wide text-nbs-muted"
+          >
+            Query interpretation
+          </p>
+          <p class="mt-1 text-sm text-nbs-secondary">
+            {{ response().interpretation }}
+          </p>
+        </section>
       }
     </div>
 

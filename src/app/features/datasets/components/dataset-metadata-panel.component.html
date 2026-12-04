@@ -11,28 +11,6 @@
         </dd>
       </div>
     }
-    <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
-      <dt class="text-xs text-nbs-muted">Licence</dt>
-      <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
-        {{ dataset().license || 'Licence not recorded' }}
-      </dd>
-    </div>
-    @if (dataset().fileName) {
-      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
-        <dt class="text-xs text-nbs-muted">File</dt>
-        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
-          {{ dataset().fileName }}
-        </dd>
-      </div>
-    }
-    @if (dataset().format) {
-      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
-        <dt class="text-xs text-nbs-muted">Format</dt>
-        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
-          {{ dataset().format }}
-        </dd>
-      </div>
-    }
     @if (dataset().frequency) {
       <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
         <dt class="text-xs text-nbs-muted">Frequency</dt>
@@ -57,14 +35,6 @@
         </dd>
       </div>
     }
-    @if (fileSize()) {
-      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
-        <dt class="text-xs text-nbs-muted">File size</dt>
-        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
-          {{ fileSize() }}
-        </dd>
-      </div>
-    }
     @if (unit()) {
       <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
         <dt class="text-xs text-nbs-muted">Unit</dt>
@@ -80,15 +50,43 @@
       </div>
     }
     <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
-      <dt class="text-xs text-nbs-muted">Records</dt>
+      <dt class="text-xs text-nbs-muted">Licence</dt>
       <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
-        @if (dataset().recordCount > 0) {
-          {{ dataset().recordCount | number }}
-        } @else {
-          —
-        }
+        {{ dataset().license || 'Licence not recorded' }}
       </dd>
     </div>
+    @if (dataset().fileName) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">File</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
+          {{ dataset().fileName }}
+        </dd>
+      </div>
+    }
+    @if (dataset().format) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">Format</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
+          {{ dataset().format }}
+        </dd>
+      </div>
+    }
+    @if (fileSize()) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">File size</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
+          {{ fileSize() }}
+        </dd>
+      </div>
+    }
+    @if (dataset().recordCount > 0) {
+      <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
+        <dt class="text-xs text-nbs-muted">Records</dt>
+        <dd class="mt-0.5 text-sm font-medium text-nbs-ink">
+          {{ dataset().recordCount | number }}
+        </dd>
+      </div>
+    }
     @if (dataset().updatedAt) {
       <div class="rounded-md border border-nbs-border bg-nbs-surface/70 p-3">
         <dt class="text-xs text-nbs-muted">Published</dt>
