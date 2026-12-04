@@ -24,6 +24,7 @@ export interface BackendDatasetFile {
   file_format: string;
   is_primary: boolean;
   is_safe?: boolean;
+  validation_status?: string;
 }
 
 export interface BackendDatasetVersion {

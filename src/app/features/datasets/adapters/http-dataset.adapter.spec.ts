@@ -23,6 +23,8 @@ function file(id: string, format: string, primary = true) {
     filename: `${id}.${format}`,
     file_format: format,
     is_primary: primary,
+    is_safe: true,
+    validation_status: 'validated',
   };
 }
 
@@ -142,6 +144,83 @@ describe('HttpDatasetAdapter latest version', () => {
 
     expect(dataset?.primaryFileId).toBeNull();
     expect(dataset?.format).toBeNull();
+  });
+
+  it('does not select a rejected file marked safe', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 1,
+          files: [
+            {
+              ...file('rejected', 'csv'),
+              is_safe: true,
+              validation_status: 'rejected',
+            },
+          ],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBeNull();
+  });
+
+  it('does not select a file when is_safe is missing', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 1,
+          files: [
+            {
+              id: 'missing-flag',
+              filename: 'missing-flag.csv',
+              file_format: 'csv',
+              is_primary: true,
+              validation_status: 'validated',
+            },
+          ],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBeNull();
+  });
+
+  it('does not use an older version when the latest version has no eligible file', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 1,
+          files: [file('older', 'csv')],
+        },
+        {
+          version_number: 2,
+          files: [{ ...file('latest', 'csv'), is_safe: false }],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBeNull();
+  });
+
+  it('returns no file when the list payload has no versions', () => {
+    api.get.and.returnValue(
+      of([
+        {
+          id: 'ds-1',
+          slug: 'population',
+          status: 'published',
+          category: null,
+          published_at: null,
+        },
+      ]),
+    );
+    let result: Dataset[] = [];
+    adapter.list().subscribe((datasets) => {
+      result = datasets;
+    });
+
+    expect(result[0]?.primaryFileId).toBeNull();
   });
 
   it('reads the primary file name and size from the latest version', () => {

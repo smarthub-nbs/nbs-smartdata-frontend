@@ -2,15 +2,18 @@ export interface SelectableDatasetFile {
   id: string;
   is_primary: boolean;
   is_safe?: boolean;
+  validation_status?: string;
 }
 
-/** A file marked `is_safe: false` is never eligible. An omitted flag stays eligible. */
+/** Eligible only when the file is explicitly safe and validated. */
 export function eligiblePrimaryFile<T extends SelectableDatasetFile>(
   files: readonly T[] | undefined,
 ): T | null {
-  const safe = (files ?? []).filter((file) => file.is_safe !== false);
-  if (safe.length === 0) {
+  const eligible = (files ?? []).filter(
+    (file) => file.is_safe === true && file.validation_status === 'validated',
+  );
+  if (eligible.length === 0) {
     return null;
   }
-  return safe.find((file) => file.is_primary) ?? safe[0];
+  return eligible.find((file) => file.is_primary) ?? eligible[0];
 }

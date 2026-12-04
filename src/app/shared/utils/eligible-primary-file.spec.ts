@@ -1,33 +1,65 @@
 import { eligiblePrimaryFile } from '@app/shared/utils/eligible-primary-file';
 
-const safePrimary = { id: 'safe-primary', is_primary: true, is_safe: true };
-const safeExtra = { id: 'safe-extra', is_primary: false, is_safe: true };
-const unmarked = { id: 'unmarked', is_primary: true };
-const unsafePrimary = {
-  id: 'unsafe-primary',
-  is_primary: true,
-  is_safe: false,
-};
+const validated = { is_safe: true, validation_status: 'validated' };
+const safePrimary = { id: 'safe-primary', is_primary: true, ...validated };
+const safeExtra = { id: 'safe-extra', is_primary: false, ...validated };
 
 describe('eligiblePrimaryFile', () => {
-  it('keeps a file whose safety flag is omitted', () => {
-    expect(eligiblePrimaryFile([unmarked])?.id).toBe('unmarked');
+  it('rejects a file whose safety flag is omitted', () => {
+    expect(
+      eligiblePrimaryFile([
+        { id: 'unmarked', is_primary: true, validation_status: 'validated' },
+      ]),
+    ).toBeNull();
   });
 
-  it('prefers the safe primary file', () => {
+  it('rejects a rejected file even when it is marked safe', () => {
+    expect(
+      eligiblePrimaryFile([
+        {
+          id: 'rejected',
+          is_primary: true,
+          is_safe: true,
+          validation_status: 'rejected',
+        },
+      ]),
+    ).toBeNull();
+  });
+
+  it('rejects a validated file marked unsafe', () => {
+    expect(
+      eligiblePrimaryFile([
+        {
+          id: 'unsafe',
+          is_primary: true,
+          is_safe: false,
+          validation_status: 'validated',
+        },
+      ]),
+    ).toBeNull();
+  });
+
+  it('prefers the eligible primary file', () => {
     expect(eligiblePrimaryFile([safeExtra, safePrimary])?.id).toBe(
       'safe-primary',
     );
   });
 
-  it('uses another safe file when the primary file is unsafe', () => {
-    expect(eligiblePrimaryFile([unsafePrimary, safeExtra])?.id).toBe(
-      'safe-extra',
-    );
+  it('uses another eligible file when the primary file is not eligible', () => {
+    expect(
+      eligiblePrimaryFile([
+        {
+          id: 'unsafe-primary',
+          is_primary: true,
+          is_safe: false,
+          validation_status: 'validated',
+        },
+        safeExtra,
+      ])?.id,
+    ).toBe('safe-extra');
   });
 
-  it('returns no file when every file is unsafe', () => {
-    expect(eligiblePrimaryFile([unsafePrimary])).toBeNull();
+  it('returns no file when nothing is eligible', () => {
     expect(eligiblePrimaryFile([])).toBeNull();
     expect(eligiblePrimaryFile(undefined)).toBeNull();
   });

@@ -2,6 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@app/core/services/api.service';
 import { eligiblePrimaryFile } from '@app/shared/utils/eligible-primary-file';
+import {
+  finiteVersion,
+  latestDatasetVersion,
+} from '@app/shared/utils/latest-dataset-version';
 import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 import { isPublishedDataset } from '@app/features/datasets/utils/dataset-topic.util';
 import { DatasetAdapter } from '@app/features/datasets/adapters/dataset-adapter.interface';
@@ -175,32 +179,8 @@ export class HttpDatasetAdapter implements DatasetAdapter {
     );
   }
 
-  private latestVersion(dataset: BackendDataset): BackendDatasetVersion | null {
-    const versions = dataset.versions ?? [];
-    let best: BackendDatasetVersion | null = null;
-    let bestRank = Number.NEGATIVE_INFINITY;
-    let foundRank = false;
-
-    for (const version of versions) {
-      const rank = finiteVersion(version.version_number);
-      if (rank === null) {
-        continue;
-      }
-      foundRank = true;
-      if (rank >= bestRank) {
-        best = version;
-        bestRank = rank;
-      }
-    }
-
-    if (foundRank) {
-      return best;
-    }
-    return versions.at(-1) ?? null;
-  }
-
   private primaryFile(dataset: BackendDataset): BackendDatasetFile | null {
-    return eligiblePrimaryFile(this.latestVersion(dataset)?.files);
+    return eligiblePrimaryFile(latestDatasetVersion(dataset.versions)?.files);
   }
 
   private resolveFormat(
@@ -271,17 +251,4 @@ function finiteFileSize(value: number | null | undefined): number | null {
     return null;
   }
   return value;
-}
-
-function finiteVersion(
-  value: number | string | null | undefined,
-): number | null {
-  if (typeof value === 'number') {
-    return Number.isFinite(value) ? value : null;
-  }
-  if (typeof value === 'string' && value.trim() !== '') {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
 }

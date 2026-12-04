@@ -55,6 +55,7 @@ describe('HttpIndicatorAdapter', () => {
                   file_format: 'json',
                   is_primary: true,
                   is_safe: true,
+                  validation_status: 'validated',
                 },
               ],
             },
@@ -169,6 +170,7 @@ describe('HttpIndicatorAdapter', () => {
                   file_format: 'json',
                   is_primary: true,
                   is_safe: true,
+                  validation_status: 'validated',
                 },
               ],
             },
@@ -355,6 +357,7 @@ describe('HttpIndicatorAdapter', () => {
                   file_format: 'json',
                   is_primary: true,
                   is_safe: true,
+                  validation_status: 'validated',
                 },
               ],
             },
@@ -446,6 +449,7 @@ describe('HttpIndicatorAdapter', () => {
                   file_format: 'csv',
                   is_primary: true,
                   is_safe: true,
+                  validation_status: 'validated',
                 },
               ],
             },
@@ -579,6 +583,7 @@ describe('HttpIndicatorAdapter', () => {
                   file_format: 'csv',
                   is_primary: false,
                   is_safe: true,
+                  validation_status: 'validated',
                 },
               ],
             },
@@ -599,6 +604,86 @@ describe('HttpIndicatorAdapter', () => {
     });
     expect(api.get).not.toHaveBeenCalledWith(
       '/v1/dataset/files/unsafe-file/data/',
+      jasmine.anything(),
+    );
+  });
+
+  it('uses the finite latest version and ignores an older eligible file', () => {
+    api.get.and.callFake(((url: string) => {
+      if (url === '/v1/dataset/') {
+        return of([
+          {
+            id: 'dataset-1',
+            slug: 'versioned',
+            status: 'published',
+            category: null,
+          },
+        ]);
+      }
+      if (url === '/v1/dataset/dataset-1/') {
+        return of({
+          id: 'dataset-1',
+          slug: 'versioned',
+          category: null,
+          metadata: [],
+          versions: [
+            {
+              version_number: 'not-a-version',
+              files: [
+                {
+                  id: 'bad-file',
+                  filename: 'bad.csv',
+                  file_format: 'csv',
+                  is_primary: true,
+                  is_safe: true,
+                  validation_status: 'validated',
+                },
+              ],
+            },
+            {
+              version_number: 1,
+              files: [
+                {
+                  id: 'older-file',
+                  filename: 'older.csv',
+                  file_format: 'csv',
+                  is_primary: true,
+                  is_safe: true,
+                  validation_status: 'validated',
+                },
+              ],
+            },
+            {
+              version_number: 2,
+              files: [
+                {
+                  id: 'latest-file',
+                  filename: 'latest.csv',
+                  file_format: 'csv',
+                  is_primary: true,
+                  is_safe: false,
+                  validation_status: 'rejected',
+                },
+              ],
+            },
+          ],
+        });
+      }
+      return of({});
+    }) as ApiService['get']);
+
+    let indicators: ExploreIndicator[] = [];
+    adapter.list().subscribe((loaded) => {
+      indicators = loaded;
+    });
+
+    expect(indicators).toEqual([]);
+    expect(api.get).not.toHaveBeenCalledWith(
+      '/v1/dataset/files/older-file/data/',
+      jasmine.anything(),
+    );
+    expect(api.get).not.toHaveBeenCalledWith(
+      '/v1/dataset/files/bad-file/data/',
       jasmine.anything(),
     );
   });

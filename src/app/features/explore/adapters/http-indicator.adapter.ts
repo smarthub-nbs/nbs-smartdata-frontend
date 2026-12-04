@@ -14,6 +14,7 @@ import {
   yFieldName,
 } from '@app/shared/geo/census-geo.util';
 import { eligiblePrimaryFile } from '@app/shared/utils/eligible-primary-file';
+import { latestDatasetVersion } from '@app/shared/utils/latest-dataset-version';
 import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 
 interface BackendCategory {
@@ -37,6 +38,7 @@ interface BackendDatasetFile {
   file_format: string;
   is_primary: boolean;
   is_safe?: boolean;
+  validation_status?: string;
 }
 
 interface BackendDatasetVersion {
@@ -429,14 +431,10 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
   }
 
   private resolvePrimaryFileId(dataset: BackendDataset): string | null {
-    const latestVersion = [...(dataset.versions ?? [])].sort(
-      (a, b) => Number(b.version_number) - Number(a.version_number),
-    )[0];
-    if (!latestVersion?.files?.length) {
-      return null;
-    }
-
-    return eligiblePrimaryFile(latestVersion.files)?.id ?? null;
+    return (
+      eligiblePrimaryFile(latestDatasetVersion(dataset.versions)?.files)?.id ??
+      null
+    );
   }
 
   private resolveMetadata(
