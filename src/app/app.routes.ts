@@ -96,6 +96,20 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'about',
+        loadComponent: () =>
+          import('@app/features/about/about-page.component').then(
+            (m) => m.AboutPageComponent,
+          ),
+      },
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('@app/features/contact/contact-page.component').then(
+            (m) => m.ContactPageComponent,
+          ),
+      },
+      {
         path: 'developers',
         loadComponent: () =>
           import('@app/features/developers/developers-page.component').then(

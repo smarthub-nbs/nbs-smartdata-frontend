@@ -7,6 +7,8 @@ const publicPages = [
   '/search',
   '/explore',
   '/developers',
+  '/about',
+  '/contact',
   '/login',
 ];
 
