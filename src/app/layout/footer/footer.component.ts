@@ -39,7 +39,10 @@ export class FooterComponent {
     },
     {
       title: 'About',
-      links: [{ label: 'About NBS' }, { label: 'Contact' }],
+      links: [
+        { label: 'About NBS', route: '/about' },
+        { label: 'Contact', route: '/contact' },
+      ],
     },
   ];
 }

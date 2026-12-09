@@ -10,6 +10,8 @@ Angular 21 SPA for browsing, searching, and exploring official Tanzania statisti
 | `/search` | Smart search over the hub catalog and TISP census data. Matching census hits open the hub dataset. |
 | `/explore` | Indicator charts with census geography filters |
 | `/developers` | API usage and API keys for developers |
+| `/about` | About NBS: historical background, mandate, vision, and mission |
+| `/contact` | NBS postal address, email, phone, mobile, and fax |
 | `/admin` | Publishing workspace, topics & tags & places, and platform activity |
 | `/users` | User administration |
 | `/account` | Signed-in account |
