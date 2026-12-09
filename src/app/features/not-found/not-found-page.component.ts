@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { ButtonComponent } from '@shared/ui';
 
 @Component({
-  selector: 'app-not-found-page',
   standalone: true,
+  selector: 'app-not-found-page',
   imports: [ButtonComponent],
   templateUrl: './not-found-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

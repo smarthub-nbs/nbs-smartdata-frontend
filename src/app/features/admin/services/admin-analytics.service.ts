@@ -22,7 +22,8 @@ import {
   DatasetUsageRow,
   UsageSummary,
 } from '@app/features/admin/models/admin-analytics.model';
-import { DatasetService } from '@app/features/discovery';
+import { DatasetService } from '@app/features/datasets';
+import { collapseActivityBursts } from '@app/features/admin/utils/admin-analytics-collapse';
 
 const ANALYTICS_DAYS = 30;
 const ACTIVITY_PAGE_SIZE = 20;
@@ -227,7 +228,7 @@ export class AdminAnalyticsService {
       )
       .subscribe({
         next: (payload) => {
-          this.activityFeed.set(payload.items);
+          this.activityFeed.set(collapseActivityBursts(payload.items));
           this.activityPagination.set(payload.pagination);
           this.activityPage.set(payload.pagination.page);
         },

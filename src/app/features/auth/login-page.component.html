@@ -2,10 +2,13 @@
   <div class="w-full max-w-md">
     <div class="mb-6 text-center">
       <span
-        class="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-nbs-primary/10 text-nbs-primary">
+        class="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-nbs-primary/10 text-nbs-primary"
+      >
         <app-icon name="lock" [size]="24" />
       </span>
-      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
+      <h1 class="text-2xl font-semibold tracking-tight text-nbs-ink">
+        Sign in
+      </h1>
       <p class="mt-1.5 text-sm text-nbs-muted">
         Use your SmartData Hub account to continue.
       </p>
@@ -13,77 +16,118 @@
 
     <section class="nbs-surface-elevated-compact">
       @if (idleSignOut()) {
-      <app-alert variant="warning" role="status" class="mb-4">
-        You were signed out due to inactivity.
-      </app-alert>
+        <app-alert variant="warning" role="status" class="mb-4">
+          You were signed out due to inactivity.
+        </app-alert>
       }
       @if (resetSuccess()) {
-      <app-alert variant="success" role="status" class="mb-4">
-        Password reset successfully. Sign in with your new password.
-      </app-alert>
+        <app-alert variant="success" role="status" class="mb-4">
+          Password reset successfully. Sign in with your new password.
+        </app-alert>
       }
 
       <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-        <app-text-input formControlName="username" label="Email" type="email" placeholder="you@example.com"
-          [required]="true" [error]="fieldError('username')" />
+        <app-text-input
+          formControlName="username"
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          [required]="true"
+          [error]="fieldError('username')"
+        />
 
-        <app-text-input formControlName="password" label="Password" type="password" placeholder="Enter your password"
-          [required]="true" [error]="fieldError('password')" />
+        <app-text-input
+          formControlName="password"
+          label="Password"
+          type="password"
+          placeholder="Enter your password"
+          [required]="true"
+          [error]="fieldError('password')"
+        />
 
         <div class="flex justify-end">
-          <a routerLink="/forgot-password"
-            class="text-sm font-medium text-nbs-primary transition-colors hover:text-nbs-primary-hover hover:underline">
+          <a
+            routerLink="/forgot-password"
+            class="text-sm font-medium text-nbs-primary transition-colors hover:text-nbs-primary-hover hover:underline"
+          >
             Forgot password?
           </a>
         </div>
 
         @if (errorMessage()) {
-        <app-alert variant="error">
-          {{ errorMessage() }}
-        </app-alert>
+          <app-alert variant="error">
+            {{ errorMessage() }}
+          </app-alert>
         }
 
-        <app-button type="submit" variant="primary" size="lg" [fullWidth]="true" [loading]="submitting()">
+        <app-button
+          type="submit"
+          variant="primary"
+          size="lg"
+          [fullWidth]="true"
+          [loading]="submitting()"
+        >
           Sign in
         </app-button>
       </form>
 
       @if (socialEnabled) {
-      <div class="mt-5 space-y-3">
-        <div class="flex items-center gap-3 text-xs uppercase tracking-wide text-nbs-muted">
-          <span class="h-px flex-1 bg-slate-200"></span>
-          Or continue with
-          <span class="h-px flex-1 bg-slate-200"></span>
+        <div class="mt-5 space-y-3">
+          <div
+            class="flex items-center gap-3 text-xs uppercase tracking-wide text-nbs-muted"
+          >
+            <span class="h-px flex-1 bg-slate-200"></span>
+            Or continue as a member with
+            <span class="h-px flex-1 bg-slate-200"></span>
+          </div>
+          @if (googleEnabled) {
+            <app-button
+              type="button"
+              variant="outline"
+              size="lg"
+              [fullWidth]="true"
+              [loading]="socialSubmitting() === 'google'"
+              [disabled]="socialSubmitting() !== null"
+              (clicked)="signInWithGoogle()"
+            >
+              Continue with Google
+            </app-button>
+          }
+          @if (githubEnabled) {
+            <app-button
+              type="button"
+              variant="outline"
+              size="lg"
+              [fullWidth]="true"
+              [loading]="socialSubmitting() === 'github'"
+              [disabled]="socialSubmitting() !== null"
+              (clicked)="signInWithGitHub()"
+            >
+              Continue with GitHub
+            </app-button>
+          }
         </div>
-        @if (googleEnabled) {
-        <app-button type="button" variant="outline" size="lg" [fullWidth]="true"
-          [loading]="socialSubmitting() === 'google'" [disabled]="socialSubmitting() !== null"
-          (clicked)="signInWithGoogle()">
-          Continue with Google
-        </app-button>
-        }
-        @if (githubEnabled) {
-        <app-button type="button" variant="outline" size="lg" [fullWidth]="true"
-          [loading]="socialSubmitting() === 'github'" [disabled]="socialSubmitting() !== null"
-          (clicked)="signInWithGitHub()">
-          Continue with GitHub
-        </app-button>
-        }
-      </div>
       }
 
-      <div class="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+      <div
+        class="mt-6 border-t border-nbs-border pt-5 text-center text-sm text-nbs-muted"
+      >
         New to SmartData Hub?
-        <a routerLink="/register" [queryParams]="registerQueryParams"
-          class="font-medium text-nbs-primary transition-colors hover:text-nbs-primary-hover hover:underline">
+        <a
+          routerLink="/register"
+          [queryParams]="registerQueryParams"
+          class="font-medium text-nbs-primary transition-colors hover:text-nbs-primary-hover hover:underline"
+        >
           Create an account
         </a>
       </div>
     </section>
 
     <p class="mt-6 text-center">
-      <a routerLink="/"
-        class="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-nbs-primary">
+      <a
+        routerLink="/"
+        class="inline-flex items-center gap-1.5 text-sm text-nbs-muted transition-colors hover:text-nbs-primary"
+      >
         <app-icon name="arrow-right" [size]="15" class="rotate-180" />
         Back to home
       </a>

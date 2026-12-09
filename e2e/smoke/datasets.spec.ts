@@ -34,6 +34,8 @@ test.describe('Datasets smoke', () => {
         name: 'Population and Housing Census 2022',
       }),
     ).toBeVisible();
-    await expect(page.getByText('Data preview')).toBeVisible();
+    await expect(page.locator('#dataset-preview-heading')).toHaveText(
+      'Data preview',
+    );
   });
 });

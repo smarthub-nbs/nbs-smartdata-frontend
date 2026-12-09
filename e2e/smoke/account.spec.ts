@@ -17,5 +17,12 @@ test.describe('Account smoke', () => {
       page.getByRole('heading', { name: /Welcome back/i }),
     ).toBeVisible();
     await expect(page.getByText('member@e2e.test')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Account settings' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Profile' }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Language')).toHaveCount(0);
+    await expect(page.getByText('Kiswahili')).toHaveCount(0);
   });
 });

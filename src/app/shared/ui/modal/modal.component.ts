@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,6 +9,7 @@ import {
   input,
   output,
   viewChild,
+  DOCUMENT,
 } from '@angular/core';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -31,7 +31,7 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   },
   template: `
     <div
-      class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm motion-safe:animate-overlay-in sm:items-center"
+      class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-nbs-ink/50 p-4 backdrop-blur-sm motion-safe:animate-overlay-in sm:items-center"
       tabindex="-1"
       (click)="onBackdropClick()"
       (keydown.enter)="onBackdropKeydown($event)"
@@ -52,7 +52,7 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
         >
           <div class="min-w-0">
             @if (title()) {
-              <h2 class="text-base font-semibold text-slate-900">
+              <h2 class="text-base font-semibold text-nbs-ink">
                 {{ title() }}
               </h2>
             }
@@ -65,7 +65,7 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
           </div>
           <button
             type="button"
-            class="-mr-1.5 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+            class="-mr-1.5 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-nbs-muted transition-colors hover:bg-nbs-surface hover:text-nbs-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
             aria-label="Close dialog"
             (click)="requestClose()"
           >

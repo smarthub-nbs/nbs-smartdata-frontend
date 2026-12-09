@@ -14,7 +14,7 @@
       </p>
       <h2
         id="search-visualization-title"
-        class="mt-1 text-lg font-semibold text-slate-900"
+        class="mt-1 text-lg font-semibold text-nbs-ink"
       >
         Choose the best view for this answer
       </h2>
@@ -32,7 +32,7 @@
     </div>
     @if (hasChartData()) {
       <div
-        class="flex rounded-lg border border-slate-200 bg-nbs-surface p-1"
+        class="flex rounded-lg border border-nbs-border bg-nbs-surface p-1"
         role="group"
         aria-label="Visualization type"
       >
@@ -42,7 +42,7 @@
             class="rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary"
             [class.bg-white]="viewType() === type"
             [class.text-nbs-primary]="viewType() === type"
-            [class.text-slate-500]="viewType() !== type"
+            [class.text-nbs-muted]="viewType() !== type"
             [attr.aria-pressed]="viewType() === type"
             (click)="selectView($any(type))"
           >
@@ -64,7 +64,9 @@
         <article
           class="rounded-xl border border-nbs-primary/10 bg-nbs-primary/5 p-4"
         >
-          <p class="break-words text-xs font-semibold leading-5 text-slate-700">
+          <p
+            class="break-words text-xs font-semibold leading-5 text-nbs-secondary"
+          >
             {{ point.label }}
           </p>
           <p
@@ -75,6 +77,16 @@
           <p class="mt-1 line-clamp-2 text-xs text-nbs-muted">
             {{ point.context }}
           </p>
+          @if (point.sourceUrl) {
+            <a
+              class="relative z-10 mt-2 inline-block text-xs font-medium text-nbs-primary underline decoration-nbs-primary/30 underline-offset-2 hover:decoration-nbs-primary"
+              [href]="point.sourceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Source table
+            </a>
+          }
         </article>
       }
     </div>
@@ -93,11 +105,8 @@
       "
     ></canvas>
   </div>
-  <p class="mt-2 text-xs text-slate-500">
-    Values are derived from the official NBS/TISP records returned above.
-  </p>
   <div
-    class="mt-4 flex cursor-ns-resize touch-none select-none items-center justify-center rounded-lg border border-dashed border-slate-200 py-2 text-xs text-slate-400 transition-colors hover:border-nbs-primary/40 hover:text-nbs-primary"
+    class="mt-4 flex cursor-ns-resize touch-none select-none items-center justify-center rounded-lg border border-dashed border-nbs-border py-2 text-xs text-slate-400 transition-colors hover:border-nbs-primary/40 hover:text-nbs-primary"
     role="separator"
     aria-label="Resize visualization panel"
     aria-orientation="horizontal"

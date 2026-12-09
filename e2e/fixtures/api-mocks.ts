@@ -95,10 +95,6 @@ const API_KEY_RECORD: ApiKeyRecord = {
 };
 
 export async function mockAdminWorkspace(page: Page): Promise<void> {
-  await page.route('**/api/v1/dataset/admin-queue/summary/', async (route) => {
-    await route.fulfill({ json: ADMIN_QUEUE_SUMMARY });
-  });
-
   await page.route('**/api/v1/dataset/admin-queue/**', async (route) => {
     await route.fulfill({ json: ADMIN_QUEUE_RESPONSE });
   });
@@ -147,6 +143,23 @@ export async function mockAdminWorkspace(page: Page): Promise<void> {
 
   await page.route('**/api/v1/dataset/tag-links/**', async (route) => {
     await route.fulfill({ json: [] });
+  });
+
+  const emptyJobs = { items: [] };
+  await page.route(
+    '**/api/v1/dataset/admin-queue/bulk-action/jobs/**',
+    async (route) => {
+      await route.fulfill({ json: emptyJobs });
+    },
+  );
+  await page.route(
+    '**/api/v1/dataset/admin-queue/bulk-upload/jobs/**',
+    async (route) => {
+      await route.fulfill({ json: emptyJobs });
+    },
+  );
+  await page.route('**/api/v1/dataset/admin-queue/summary/', async (route) => {
+    await route.fulfill({ json: ADMIN_QUEUE_SUMMARY });
   });
 }
 

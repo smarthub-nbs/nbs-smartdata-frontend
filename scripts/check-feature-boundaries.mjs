@@ -1,25 +1,21 @@
 #!/usr/bin/env node
-/**
- * Architecture guardrails (Phase 0):
- * - No cross-feature imports from another feature's data/ folder.
- * - mock-* modules may only be imported from the owning feature's data/ or adapters/.
- */
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const APP = join(ROOT, "src/app");
-const FEATURES = join(APP, "features");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const APP = join(ROOT, 'src/app');
+const FEATURES = join(APP, 'features');
 
 const IMPORT_RE = /from\s+['"]([^'"]+)['"]/g;
+const DYNAMIC_IMPORT_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
 function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
       walk(path, files);
-    } else if (path.endsWith(".ts") && !path.endsWith(".spec.ts")) {
+    } else if (path.endsWith('.ts')) {
       files.push(path);
     }
   }
@@ -28,23 +24,23 @@ function walk(dir, files = []) {
 
 function featureFromFile(filePath) {
   const rel = relative(FEATURES, filePath);
-  if (rel.startsWith("..")) {
+  if (rel.startsWith('..')) {
     return null;
   }
   return rel.split(/[/\\]/)[0] ?? null;
 }
 
 function featureFromAppImport(spec) {
-  const prefix = "@app/features/";
+  const prefix = '@app/features/';
   if (!spec.startsWith(prefix)) {
     return null;
   }
   const rest = spec.slice(prefix.length);
-  return rest.split("/")[0] ?? null;
+  return rest.split('/')[0] ?? null;
 }
 
 function featureFromRelativeImport(importerPath, spec) {
-  if (!spec.startsWith(".")) {
+  if (!spec.startsWith('.')) {
     return null;
   }
   const resolved = resolve(dirname(importerPath), spec);
@@ -58,15 +54,36 @@ function targetFeature(importerPath, spec) {
 }
 
 function isDataImport(spec) {
-  return spec.includes("/data/") || spec.includes("\\data\\");
+  return spec.includes('/data/') || spec.includes('\\data\\');
 }
 
 function isMockImport(spec) {
-  return /\/data\/mock-/.test(spec.replace(/\\/g, "/"));
+  return /\/data\/mock-/.test(spec.replace(/\\/g, '/'));
+}
+
+function isBarrelImport(importerPath, spec) {
+  if (
+    /^@app\/features\/[^/]+$/.test(spec) ||
+    /^@app\/features\/[^/]+\/index$/.test(spec)
+  ) {
+    return true;
+  }
+  if (!spec.startsWith('.')) {
+    return false;
+  }
+  const resolved = relative(
+    FEATURES,
+    resolve(dirname(importerPath), spec),
+  ).replace(/\\/g, '/');
+  const parts = resolved.split('/');
+  return (
+    parts.length === 1 ||
+    (parts.length === 2 && (parts[1] === 'index' || parts[1] === 'index.ts'))
+  );
 }
 
 function isAllowedMockImporter(importerPath, ownerFeature) {
-  const rel = relative(APP, importerPath).replace(/\\/g, "/");
+  const rel = relative(APP, importerPath).replace(/\\/g, '/');
   const allowed = [
     `features/${ownerFeature}/data/`,
     `features/${ownerFeature}/adapters/`,
@@ -74,13 +91,18 @@ function isAllowedMockImporter(importerPath, ownerFeature) {
   return allowed.some((prefix) => rel.startsWith(prefix));
 }
 
-function checkFile(filePath) {
-  const content = readFileSync(filePath, "utf8");
+function importSpecifiers(content) {
+  return [
+    ...[...content.matchAll(IMPORT_RE)].map((match) => match[1]),
+    ...[...content.matchAll(DYNAMIC_IMPORT_RE)].map((match) => match[1]),
+  ];
+}
+
+function checkFile(filePath, content = readFileSync(filePath, 'utf8')) {
   const importerFeature = featureFromFile(filePath);
   const violations = [];
 
-  for (const match of content.matchAll(IMPORT_RE)) {
-    const spec = match[1];
+  for (const spec of importSpecifiers(content)) {
     const importedFeature = targetFeature(filePath, spec);
     if (!importedFeature) {
       continue;
@@ -89,10 +111,21 @@ function checkFile(filePath) {
     if (
       importerFeature &&
       importedFeature !== importerFeature &&
+      !isBarrelImport(filePath, spec)
+    ) {
+      violations.push({
+        rule: 'feature-barrel-only',
+        message: `Cross-feature import must use the feature barrel: ${relative(ROOT, filePath)} imports ${spec}`,
+      });
+    }
+
+    if (
+      importerFeature &&
+      importedFeature !== importerFeature &&
       isDataImport(spec)
     ) {
       violations.push({
-        rule: "no-cross-feature-data",
+        rule: 'no-cross-feature-data',
         message: `Cross-feature data import: ${relative(ROOT, filePath)} imports ${spec}`,
       });
     }
@@ -101,7 +134,7 @@ function checkFile(filePath) {
       const owner = importedFeature;
       if (!isAllowedMockImporter(filePath, owner)) {
         violations.push({
-          rule: "mock-import-boundary",
+          rule: 'mock-import-boundary',
           message: `mock-* import outside data/adapters: ${relative(ROOT, filePath)} imports ${spec}`,
         });
       }
@@ -112,15 +145,26 @@ function checkFile(filePath) {
 }
 
 const files = walk(APP);
-const violations = files.flatMap(checkFile);
+const violations = files.flatMap((filePath) => checkFile(filePath));
 
-if (violations.length > 0) {
-  console.error("Feature boundary check failed:\n");
-  for (const v of violations) {
-    console.error(`  [${v.rule}] ${v.message}`);
+function report(found) {
+  if (found.length > 0) {
+    console.error('Feature boundary check failed:\n');
+    for (const v of found) {
+      console.error(`  [${v.rule}] ${v.message}`);
+    }
+    console.error(`\n${found.length} violation(s).`);
+    process.exit(1);
   }
-  console.error(`\n${violations.length} violation(s).`);
-  process.exit(1);
+
+  console.log(`Feature boundary check passed (${files.length} files scanned).`);
 }
 
-console.log(`Feature boundary check passed (${files.length} files scanned).`);
+const isDirectRun =
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  report(violations);
+}
+
+export { checkFile, importSpecifiers };

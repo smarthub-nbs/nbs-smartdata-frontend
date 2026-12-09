@@ -1,310 +1,416 @@
 @if (record(); as record) {
-<div class="w-full space-y-8" [nbsSwapEnter]="record.id">
-  <div
-    class="sticky top-6 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 border-b border-nbs-border bg-white/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-    <nav class="flex gap-0.5 overflow-x-auto" aria-label="Dataset sections">
-      @for (item of sectionNavItems(); track item.key) {
-      <button type="button" [class]="sectionTabClasses(item.key)"
-        [attr.aria-current]="activeSectionNav() === item.key ? 'true' : null" (click)="goToSection(item.key)">
-        {{ item.label }}
-      </button>
-      }
-    </nav>
-
-    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-      @if (canEditFinalized()) {
-      <app-button variant="outline" size="sm" (clicked)="startEditing()">
-        Edit
-      </app-button>
-      }
-      @if (!isFinalizedReadOnly() && editMode()) {
-      <app-button variant="ghost" size="sm" (clicked)="stopEditing()">
-        Done editing
-      </app-button>
-      }
-      @if (record.status === 'draft' || record.status === 'rejected') {
-      <app-button variant="primary" size="sm" [loading]="actionLoading() === 'submit'" [disabled]="!canSubmit(record)"
-        (clicked)="submitForReview.emit(record.id)">
-        Submit for review
-      </app-button>
-      }
-      @if (canReviewRecord(record)) {
-      <app-button variant="primary" size="sm" [loading]="actionLoading() === 'approve'"
-        (clicked)="approve.emit(record.id)">
-        Approve
-      </app-button>
-      <app-button variant="outline" size="sm" [loading]="actionLoading() === 'reject'"
-        (clicked)="reject.emit(record.id)">
-        Reject
-      </app-button>
-      }
-      @if (canPublishRecord(record)) {
-      <app-button variant="primary" size="sm" [loading]="actionLoading() === 'publish'"
-        (clicked)="publish.emit(record.id)">
-        Publish
-      </app-button>
-      }
-      @if (canUnpublishRecord(record)) {
-      <app-button variant="outline" size="sm" [loading]="actionLoading() === 'unpublish'"
-        (clicked)="unpublish.emit(record.id)">
-        Unpublish
-      </app-button>
-      }
-      @if (canTransferOwner()) {
-      <app-button variant="ghost" size="sm" (clicked)="transferOpen.set(true)">
-        Transfer
-      </app-button>
-      }
-      @if (record.status === 'published' || publishedId() === record.id) {
-      <a [routerLink]="['/datasets', record.id]"
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-nbs-primary/30 px-3 py-1.5 text-sm font-medium text-nbs-primary transition-colors duration-200 hover:bg-nbs-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none">
-        View in Discovery
-        <app-icon name="arrow-right" [size]="15" />
-      </a>
-      }
-    </div>
-  </div>
-
-  <section #overviewAnchor class="scroll-mt-24 space-y-4 border-b border-nbs-border pb-6">
-    <div class="space-y-2">
-      <h3 class="text-2xl font-semibold tracking-tight text-slate-900">
-        {{ record.title }}
-      </h3>
-      <div class="flex flex-wrap items-center gap-2">
-        <app-badge [variant]="statusBadgeVariant(record.status)">
-          {{ statusLabel(record.status) }}
-        </app-badge>
-        @if (isFinalizedReadOnly() && record.categoryName) {
-        <app-badge variant="primary">
-          <app-icon name="layers" [size]="11" />
-          {{ record.categoryName }}
-        </app-badge>
+  <div class="w-full space-y-8" [appNbsSwapEnter]="record.id">
+    <div
+      class="sticky top-6 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 border-b border-nbs-border bg-white/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-white/85"
+    >
+      <nav class="flex gap-0.5 overflow-x-auto" aria-label="Dataset sections">
+        @for (item of sectionNavItems(); track item.key) {
+          <button
+            type="button"
+            [class]="sectionTabClasses(item.key)"
+            [attr.aria-current]="
+              activeSectionNav() === item.key ? 'true' : null
+            "
+            (click)="goToSection(item.key)"
+          >
+            {{ item.label }}
+          </button>
         }
-        @if (metadataDirty()) {
-        <app-badge variant="warning">Unsaved</app-badge>
+      </nav>
+
+      <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+        @if (canEditFinalized()) {
+          <app-button variant="outline" size="sm" (clicked)="startEditing()">
+            Edit
+          </app-button>
         }
-        @if (categoryDirty()) {
-        <app-badge variant="warning">Category unsaved</app-badge>
+        @if (!isFinalizedReadOnly() && editMode()) {
+          <app-button variant="ghost" size="sm" (clicked)="stopEditing()">
+            Done editing
+          </app-button>
+        }
+        @if (record.status === 'draft' || record.status === 'rejected') {
+          <app-button
+            variant="primary"
+            size="sm"
+            [loading]="actionLoading() === 'submit'"
+            [disabled]="!canSubmit(record)"
+            (clicked)="submitForReview.emit(record.id)"
+          >
+            Submit for review
+          </app-button>
+        }
+        @if (canReviewRecord(record)) {
+          <label class="text-xs text-nbs-muted">
+            Revision
+            <select
+              class="ml-1 h-8 rounded-md border border-nbs-border bg-white px-2 text-sm text-nbs-ink"
+              [value]="revision()"
+              (change)="onRevision($event)"
+            >
+              <option value="">Choose</option>
+              <option value="provisional">Provisional</option>
+              <option value="revised">Revised</option>
+              <option value="final">Final</option>
+            </select>
+          </label>
+          <app-button
+            variant="primary"
+            size="sm"
+            [loading]="actionLoading() === 'approve'"
+            [disabled]="revision() === ''"
+            (clicked)="approve.emit({ id: record.id, revision: revision() })"
+          >
+            Approve
+          </app-button>
+          <app-button
+            variant="outline"
+            size="sm"
+            [loading]="actionLoading() === 'reject'"
+            (clicked)="reject.emit(record.id)"
+          >
+            Reject
+          </app-button>
+        }
+        @if (canPublishRecord(record)) {
+          <app-button
+            variant="primary"
+            size="sm"
+            [loading]="actionLoading() === 'publish'"
+            (clicked)="publish.emit(record.id)"
+          >
+            Publish
+          </app-button>
+        }
+        @if (canUnpublishRecord(record)) {
+          <app-button
+            variant="outline"
+            size="sm"
+            [loading]="actionLoading() === 'unpublish'"
+            (clicked)="unpublish.emit(record.id)"
+          >
+            Unpublish
+          </app-button>
+        }
+        @if (canTransferOwner()) {
+          <app-button
+            variant="ghost"
+            size="sm"
+            (clicked)="transferOpen.set(true)"
+          >
+            Transfer
+          </app-button>
+        }
+        @if (record.status === 'published' || publishedId() === record.id) {
+          <a
+            [routerLink]="['/datasets', record.id]"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-nbs-primary/30 px-3 py-1.5 text-sm font-medium text-nbs-primary transition-colors duration-200 hover:bg-nbs-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none"
+          >
+            View in Discovery
+            <app-icon name="arrow-right" [size]="15" />
+          </a>
         }
       </div>
-      @if (nextActionText()) {
-      <p class="text-sm text-nbs-muted">{{ nextActionText() }}</p>
-      }
     </div>
 
-    @if (showRequirements(record)) {
-    <ul class="flex flex-wrap gap-1.5" aria-label="Requirements">
-      @for (item of requirementItems(record); track item.key) {
-      <li>
-        <button type="button" [class]="requirementChipClasses(item.complete)" (click)="item.focus()">
-          @if (item.complete) {
-          <app-icon name="check" [size]="12" [strokeWidth]="3" />
-          } @else {
-          <span class="size-1.5 rounded-full bg-slate-400" aria-hidden="true"></span>
+    <section
+      #overviewAnchor
+      class="scroll-mt-24 space-y-4 border-b border-nbs-border pb-6"
+    >
+      <div class="space-y-2">
+        <h3 class="text-2xl font-semibold tracking-tight text-nbs-ink">
+          {{ record.title }}
+        </h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <app-badge [variant]="statusBadgeVariant(record.status)">
+            {{ statusLabel(record.status) }}
+          </app-badge>
+          @if (isFinalizedReadOnly() && record.categoryName) {
+            <app-badge variant="primary">
+              <app-icon name="layers" [size]="11" />
+              {{ record.categoryName }}
+            </app-badge>
           }
-          {{ item.label }}
-        </button>
-      </li>
-      }
-    </ul>
-    @if (submitBlockedReason(record)) {
-    <p class="text-xs text-nbs-muted">{{ submitBlockedReason(record) }}</p>
-    }
-    }
-
-    @if (contentEditable()) {
-    <div class="flex flex-wrap items-end gap-3 pt-2">
-      <div class="min-w-[12rem] flex-1">
-        <app-select-input label="Category" placeholder="Select category" [options]="categorySelectOptions()"
-          [ngModel]="pendingCategoryId()" (ngModelChange)="onCategoryModelChange($event)"
-          [error]="categoriesError() ?? ''" [required]="true"
-          [disabled]="categoriesLoading() || !!categoriesError() || actionLoading() === 'category'" />
+          @if (metadataDirty()) {
+            <app-badge variant="warning">Unsaved</app-badge>
+          }
+          @if (categoryDirty()) {
+            <app-badge variant="warning">Topic unsaved</app-badge>
+          }
+        </div>
+        @if (nextActionText()) {
+          <p class="text-sm text-nbs-muted">{{ nextActionText() }}</p>
+        }
       </div>
-      @if (categoryDirty()) {
-      <app-button variant="primary" size="sm" [loading]="actionLoading() === 'category'"
-        [disabled]="categoriesLoading() || !!categoriesError()" (clicked)="saveCategory()">
-        Save
-      </app-button>
-      <app-button variant="ghost" size="sm" (clicked)="resetCategorySelection()">
-        Cancel
-      </app-button>
-      }
-    </div>
-    }
-  </section>
 
-  <section #tagSection class="scroll-mt-24 space-y-3">
-    <div>
-      <h4 class="nbs-section-title-accent">Tags</h4>
-      <p class="mt-1 text-xs text-nbs-muted">
-        Link one or more tags to improve discovery and filtering.
-      </p>
-    </div>
-
-    @if (tagLinksError()) {
-    <app-alert variant="error">{{ tagLinksError() }}</app-alert>
-    } @else if (tagLinksLoading()) {
-    <p class="text-xs text-nbs-muted" aria-live="polite">Loading tags…</p>
-    } @else if (tagLinks().length > 0) {
-    <ul class="flex flex-wrap gap-2" aria-label="Linked tags">
-      @for (link of tagLinks(); track link.linkId) {
-      <li>
-        @if (confirmingUnlinkId() === link.linkId) {
-        <app-alert variant="warning" class="text-xs">
-          <p>
-            @if (isLastTagLink(link.linkId)) {
-            Unlink final tag? At least one tag is required before review.
-            } @else {
-            Unlink “{{ link.tagName }}”?
-            }
+      @if (showRequirements(record)) {
+        <ul class="flex flex-wrap gap-1.5" aria-label="Requirements">
+          @for (item of requirementItems(record); track item.key) {
+            <li>
+              <button
+                type="button"
+                [class]="requirementChipClasses(item.complete)"
+                (click)="item.focus()"
+              >
+                @if (item.complete) {
+                  <app-icon name="check" [size]="12" [strokeWidth]="3" />
+                } @else {
+                  <span
+                    class="size-1.5 rounded-full bg-nbs-muted"
+                    aria-hidden="true"
+                  ></span>
+                }
+                {{ item.label }}
+              </button>
+            </li>
+          }
+        </ul>
+        @if (submitBlockedReason(record)) {
+          <p class="text-xs text-nbs-muted">
+            {{ submitBlockedReason(record) }}
           </p>
-          <div class="mt-2 flex flex-wrap gap-2">
-            <app-button variant="danger" size="sm" [disabled]="tagLinking()" (clicked)="confirmUnlinkTag(link)">
-              Confirm
+        }
+      }
+
+      @if (contentEditable()) {
+        <div class="flex flex-wrap items-end gap-3 pt-2">
+          <div class="min-w-[12rem] flex-1">
+            <app-select-input
+              label="Topic"
+              placeholder="Select a topic"
+              [options]="categorySelectOptions()"
+              [ngModel]="pendingCategoryId()"
+              (ngModelChange)="onCategoryModelChange($event)"
+              [error]="categoriesError() ?? ''"
+              [required]="true"
+              [disabled]="
+                categoriesLoading() ||
+                !!categoriesError() ||
+                actionLoading() === 'category'
+              "
+            />
+          </div>
+          @if (categoryDirty()) {
+            <app-button
+              variant="primary"
+              size="sm"
+              [loading]="actionLoading() === 'category'"
+              [disabled]="categoriesLoading() || !!categoriesError()"
+              (clicked)="saveCategory()"
+            >
+              Save
             </app-button>
-            <app-button variant="ghost" size="sm" (clicked)="cancelUnlinkTag()">
+            <app-button
+              variant="ghost"
+              size="sm"
+              (clicked)="resetCategorySelection()"
+            >
               Cancel
             </app-button>
-          </div>
-        </app-alert>
-        } @else {
-        <span
-          class="inline-flex items-center gap-1.5 rounded-md bg-slate-50 py-0.5 pl-2.5 text-xs font-medium text-slate-700"
-          [class.pr-2.5]="!contentEditable()" [class.pr-1]="contentEditable()">
-          {{ link.tagName }}
-          @if (contentEditable()) {
-          <button type="button"
-            class="inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
-            aria-label="Unlink tag" [disabled]="tagLinking()" (click)="requestUnlinkTag(link.linkId)">
-            <app-icon name="x" [size]="13" />
-          </button>
           }
-        </span>
-        }
-      </li>
+        </div>
       }
-    </ul>
-    } @else {
-    <p class="text-xs text-nbs-muted">No tags linked.</p>
-    }
+    </section>
 
-    @if (contentEditable()) {
-    <form class="flex flex-wrap items-end gap-2" (submit)="submitTag(); $event.preventDefault()">
-      @if (canCreateTags()) {
-      <div class="min-w-[12rem] flex-1">
-        <app-text-input label="Add tag" placeholder="e.g. Population" [ngModel]="tagName()"
-          (ngModelChange)="onTagNameModelChange($event)" [error]="tagLinkError()" [disabled]="tagLinking()" />
+    <section #tagSection class="scroll-mt-24 space-y-3">
+      <div>
+        <h4 class="nbs-section-title-accent">Tags</h4>
+        <p class="mt-1 text-xs text-nbs-muted">
+          Link one or more tags to improve discovery and filtering.
+        </p>
       </div>
+
+      @if (datasetTags.error()) {
+        <app-alert variant="error">{{ datasetTags.error() }}</app-alert>
+      } @else if (datasetTags.loading()) {
+        <p class="text-xs text-nbs-muted" aria-live="polite">Loading tags…</p>
+      } @else if (datasetTags.links().length > 0) {
+        <ul class="flex flex-wrap gap-2" aria-label="Linked tags">
+          @for (link of datasetTags.links(); track link.linkId) {
+            <li>
+              @if (datasetTags.confirmingId() === link.linkId) {
+                <app-alert variant="warning" class="text-xs">
+                  <p>
+                    @if (datasetTags.isLast(link.linkId)) {
+                      Unlink final tag? At least one tag is required before
+                      review.
+                    } @else {
+                      Unlink “{{ link.tagName }}”?
+                    }
+                  </p>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <app-button
+                      variant="danger"
+                      size="sm"
+                      [disabled]="datasetTags.linking()"
+                      (clicked)="datasetTags.confirmUnlink(link)"
+                    >
+                      Confirm
+                    </app-button>
+                    <app-button
+                      variant="ghost"
+                      size="sm"
+                      (clicked)="datasetTags.cancelUnlink()"
+                    >
+                      Cancel
+                    </app-button>
+                  </div>
+                </app-alert>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-md bg-nbs-surface py-0.5 pl-2.5 text-xs font-medium text-nbs-secondary"
+                  [class.pr-2.5]="!contentEditable()"
+                  [class.pr-1]="contentEditable()"
+                >
+                  {{ link.tagName }}
+                  @if (contentEditable()) {
+                    <button
+                      type="button"
+                      class="-my-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-secondary disabled:opacity-50"
+                      aria-label="Unlink tag"
+                      [disabled]="datasetTags.linking()"
+                      (click)="datasetTags.requestUnlink(link.linkId)"
+                    >
+                      <app-icon name="x" [size]="16" />
+                    </button>
+                  }
+                </span>
+              }
+            </li>
+          }
+        </ul>
       } @else {
-      <div class="min-w-[12rem] flex-1">
-        <app-select-input label="Add tag"
-          [placeholder]="tagSelectOptions().length === 0 ? 'No tags available' : 'Select tag'"
-          [options]="tagSelectOptions()" [ngModel]="selectedTagId()" (ngModelChange)="onTagSelectModelChange($event)"
-          [error]="tagLinkError()" [disabled]="tagLinking() || tagSelectOptions().length === 0" />
+        <p class="text-xs text-nbs-muted">No tags linked.</p>
+      }
+
+      @if (contentEditable()) {
+        <form
+          class="flex flex-wrap items-end gap-2"
+          (submit)="datasetTags.submit(); $event.preventDefault()"
+        >
+          @if (canCreateTags()) {
+            <div class="min-w-[12rem] flex-1">
+              <app-text-input
+                label="Add tag"
+                placeholder="e.g. Population"
+                [ngModel]="datasetTags.name()"
+                (ngModelChange)="datasetTags.setName($event)"
+                [error]="datasetTags.fieldError()"
+                [disabled]="datasetTags.linking()"
+              />
+            </div>
+          } @else {
+            <div class="min-w-[12rem] flex-1">
+              <app-select-input
+                label="Add tag"
+                [placeholder]="
+                  datasetTags.selectOptions().length === 0
+                    ? 'No tags available'
+                    : 'Select tag'
+                "
+                [options]="datasetTags.selectOptions()"
+                [ngModel]="datasetTags.selectedId()"
+                (ngModelChange)="datasetTags.setSelectedId($event)"
+                [error]="datasetTags.fieldError()"
+                [disabled]="
+                  datasetTags.linking() ||
+                  datasetTags.selectOptions().length === 0
+                "
+              />
+            </div>
+          }
+          <app-button
+            type="submit"
+            variant="outline"
+            size="sm"
+            [loading]="datasetTags.linking()"
+            [disabled]="!datasetTags.canLink()"
+          >
+            Link tag
+          </app-button>
+        </form>
+        @if (
+          !canCreateTags() &&
+          datasetTags.selectOptions().length === 0 &&
+          !datasetTags.loading()
+        ) {
+          <p class="text-xs text-nbs-muted">
+            Ask an admin to add tags under Topics & tags before linking them
+            here.
+          </p>
+        }
+      }
+    </section>
+
+    <section #metadataAnchor class="scroll-mt-24 space-y-3">
+      <div>
+        <h4 class="nbs-section-title-accent">Details</h4>
+        <p class="mt-1 text-xs text-nbs-muted">
+          Discovery metadata shown on the public dataset page.
+        </p>
       </div>
-      }
-      <app-button type="submit" variant="outline" size="sm" [loading]="tagLinking()" [disabled]="!canLinkTag()">
-        Link tag
-      </app-button>
-    </form>
-    @if (!canCreateTags() && tagSelectOptions().length === 0 && !tagLinksLoading()) {
-    <p class="text-xs text-nbs-muted">
-      Ask an admin to create tags in Taxonomy before linking them here.
-    </p>
-    }
-    }
-  </section>
+      <app-dataset-metadata-editor
+        [datasetId]="record.id"
+        [readOnly]="!contentEditable()"
+        (metadataSaved)="metadataSaved.emit()"
+        (dirtyChange)="onMetadataDirtyChange($event)"
+      />
+    </section>
 
-  <section #metadataAnchor class="scroll-mt-24 space-y-3">
-    <div>
-      <h4 class="nbs-section-title-accent">Details</h4>
-      <p class="mt-1 text-xs text-nbs-muted">
-        Discovery metadata shown on the public dataset page.
-      </p>
-    </div>
-    <app-dataset-metadata-editor [datasetId]="record.id" [readOnly]="!contentEditable()"
-      (metadataSaved)="metadataSaved.emit()" (dirtyChange)="onMetadataDirtyChange($event)" />
-  </section>
+    @if (showFilesSection()) {
+      <section #filesAnchor class="scroll-mt-24 space-y-6">
+        <div>
+          <h4 class="nbs-section-title-accent">Files</h4>
+          <p class="mt-1 text-xs text-nbs-muted">
+            Primary data file and supporting resources for this dataset.
+          </p>
+        </div>
 
-  @if (showFilesSection()) {
-  <section #filesAnchor class="scroll-mt-24 space-y-6">
-    <div>
-      <h4 class="nbs-section-title-accent">Files</h4>
-      <p class="mt-1 text-xs text-nbs-muted">
-        Primary data file and supporting resources for this dataset.
-      </p>
-    </div>
+        @if (contentEditable() && !record.hasFile) {
+          <div class="space-y-2">
+            <label class="block">
+              <span class="mb-1 block text-sm font-medium text-nbs-ink">
+                Primary data file
+              </span>
+              <input
+                #fileInput
+                type="file"
+                accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip"
+                class="block w-full text-sm"
+                [disabled]="actionLoading() === 'upload'"
+                (change)="onFileSelected($event)"
+              />
+            </label>
+          </div>
+        }
 
-    @if (contentEditable() && !record.hasFile) {
-    <div class="space-y-2">
-      <label class="block">
-        <span class="mb-1 block text-sm font-medium text-slate-900">
-          Primary data file
-        </span>
-        <input #fileInput type="file" accept=".csv,.json,.xlsx,.xls,.xml,.sdmx,.pdf,.tsv,.txt,.zip"
-          class="block w-full text-sm" [disabled]="actionLoading() === 'upload'" (change)="onFileSelected($event)" />
-      </label>
-    </div>
+        @if (showResourceManager()) {
+          <app-dataset-resource-manager
+            [datasetId]="record.id"
+            (resourcesChanged)="resourcesChanged.emit()"
+            (deleteDataset)="deleteDataset.emit($event)"
+          />
+        }
+      </section>
     }
 
-    @if (showResourceManager()) {
-    <app-dataset-resource-manager [datasetId]="record.id" (resourcesChanged)="resourcesChanged.emit()"
-      (deleteDataset)="deleteDataset.emit($event)" />
-    }
-  </section>
+    <section #activityAnchor class="scroll-mt-24 space-y-3">
+      <div>
+        <h4 class="nbs-section-title-accent">Activity</h4>
+        <p class="mt-1 text-xs text-nbs-muted">
+          Workflow history and recent changes for this dataset.
+        </p>
+      </div>
+      <app-dataset-activity-log [datasetId]="record.id" />
+    </section>
+  </div>
+
+  @if (transferOpen()) {
+    <app-dataset-owner-transfer
+      [datasetId]="record.id"
+      [transferring]="actionLoading() === 'transfer'"
+      (closed)="transferOpen.set(false)"
+      (transferOwner)="transferOwner.emit($event)"
+    />
   }
-
-  <section #activityAnchor class="scroll-mt-24 space-y-3">
-    <div>
-      <h4 class="nbs-section-title-accent">Activity</h4>
-      <p class="mt-1 text-xs text-nbs-muted">
-        Workflow history and recent changes for this dataset.
-      </p>
-    </div>
-    <app-dataset-activity-log [datasetId]="record.id" />
-  </section>
-</div>
-
-@if (transferOpen()) {
-<app-modal size="md" ariaLabel="Transfer dataset ownership" (closed)="closeTransfer()">
-  <div modalHeader>
-    <h2 class="text-base font-semibold text-slate-900">Transfer ownership</h2>
-    <p class="mt-1 text-sm text-nbs-muted">
-      Search for an active user who can manage datasets.
-    </p>
-  </div>
-  <div class="space-y-3 px-1">
-    <label class="block">
-      <span class="mb-1 block text-sm font-medium text-slate-900">User search</span>
-      <input type="search" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
-        [ngModel]="transferQuery()" (ngModelChange)="transferQuery.set($event)" (keyup.enter)="searchTransferUsers()"
-        placeholder="Email or name" />
-    </label>
-    <app-button variant="outline" size="sm" [loading]="transferLoading()" (clicked)="searchTransferUsers()">
-      Search users
-    </app-button>
-    <ul class="max-h-48 space-y-1 overflow-y-auto">
-      @for (user of transferUsers(); track user.id) {
-      <li>
-        <button type="button" [class]="ownerRowClasses(user.id)" (click)="selectedOwnerId.set(user.id)">
-          <span>
-            <span class="block font-medium text-slate-900">{{ user.displayName }}</span>
-            <span class="text-xs text-nbs-muted">{{ user.email }}</span>
-          </span>
-        </button>
-      </li>
-      } @empty {
-      <li class="px-1 py-3 text-sm text-nbs-muted">No users loaded yet.</li>
-      }
-    </ul>
-  </div>
-  <div modalFooter class="flex justify-end gap-2">
-    <app-button variant="ghost" size="sm" (clicked)="closeTransfer()">Cancel</app-button>
-    <app-button variant="primary" size="sm" [disabled]="!selectedOwnerId()" [loading]="actionLoading() === 'transfer'"
-      (clicked)="confirmTransfer()">
-      Transfer
-    </app-button>
-  </div>
-</app-modal>
-}
 }

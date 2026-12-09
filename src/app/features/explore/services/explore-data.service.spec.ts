@@ -6,7 +6,7 @@ import {
   GeoChartQuery,
   drillInto,
   frameForMacro,
-} from '@app/features/explore/utils/census-geo.util';
+} from '@app/shared/geo/census-geo.util';
 
 describe('ExploreDataService', () => {
   it('loads localities by prefix when divisions are empty', () => {
@@ -18,9 +18,7 @@ describe('ExploreDataService', () => {
           if (query.areaLevel === 'LVL6') {
             return of([]);
           }
-          return of([
-            { region: 'Kondoa Mjini', value: 4, key: '10105011' },
-          ]);
+          return of([{ region: 'Kondoa Mjini', value: 4, key: '10105011' }]);
         }),
     };
 

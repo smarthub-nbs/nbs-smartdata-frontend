@@ -6,33 +6,30 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { Observable, catchError, finalize, of, switchMap } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
 import { SEARCH_EXAMPLE_QUERIES } from '@app/features/search/data/search-examples';
-import { RecommendedDatasetsComponent } from '@app/features/search/components/recommended-datasets.component';
-import { SearchResultCardComponent } from '@app/features/search/components/search-result-card.component';
 import { AiSearchingAnimationComponent } from '@app/features/search/components/ai-searching-animation.component';
-import { SearchDataVisualizationComponent } from '@app/features/search/components/search-data-visualization.component';
+import { SearchHeroComponent } from '@app/features/search/components/search-hero.component';
+import { SearchResultsComponent } from '@app/features/search/components/search-results.component';
 import { SmartSearchResponse } from '@app/features/search/models/smart-search.model';
 import { SmartSearchService } from '@app/features/search/services/smart-search.service';
-import { DatasetService } from '@app/features/discovery';
-import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
+import { DatasetService } from '@app/features/datasets';
+import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 import { ButtonComponent, SearchBarComponent } from '@shared/ui';
 
 @Component({
-  selector: 'app-search-page',
   standalone: true,
+  selector: 'app-search-page',
   imports: [
     FormsModule,
-    RouterLink,
     ButtonComponent,
     SearchBarComponent,
-    SearchResultCardComponent,
-    RecommendedDatasetsComponent,
+    SearchHeroComponent,
+    SearchResultsComponent,
     AiSearchingAnimationComponent,
-    SearchDataVisualizationComponent,
     PageStateComponent,
   ],
   templateUrl: './search-page.component.html',
@@ -54,25 +51,30 @@ export class SearchPageComponent {
   protected readonly showVisualization = signal(false);
 
   protected readonly topResultId = signal<string | null>(null);
-  protected readonly searchAnimationPointer = signal({ x: 0, y: 0 });
+  private searchSerial = 0;
 
   constructor() {
     this.datasetService.ensureCatalogLoaded();
 
     this.route.queryParamMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((params) => {
-        const q = params.get('q') ?? '';
-        this.query = q;
-        if (q.trim()) {
-          this.executeSmartSearch(q);
-        } else {
-          this.response.set(null);
-          this.hasSearched.set(false);
-          this.topResultId.set(null);
-          this.searchError.set(null);
-          this.showVisualization.set(false);
+      .pipe(
+        switchMap((params) => {
+          const q = params.get('q') ?? '';
+          this.query = q;
+          if (!q.trim()) {
+            this.clearSearch();
+            return of(null);
+          }
+          return this.runSmartSearch(q);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((result) => {
+        if (!result) {
+          return;
         }
+        this.response.set(result);
+        this.topResultId.set(result.results[0]?.dataset.id ?? null);
       });
   }
 
@@ -92,45 +94,40 @@ export class SearchPageComponent {
     this.runSearch();
   }
 
-  protected onSearchAnimationMove(event: PointerEvent): void {
-    const target = event.currentTarget;
-    if (!(target instanceof SVGSVGElement)) {
-      return;
-    }
-
-    const bounds = target.getBoundingClientRect();
-    const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 12;
-    const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 8;
-    this.searchAnimationPointer.set({ x, y });
+  private clearSearch(): void {
+    this.searchSerial += 1;
+    this.loading.set(false);
+    this.response.set(null);
+    this.hasSearched.set(false);
+    this.topResultId.set(null);
+    this.searchError.set(null);
+    this.showVisualization.set(false);
   }
 
-  protected resetSearchAnimationPointer(): void {
-    this.searchAnimationPointer.set({ x: 0, y: 0 });
-  }
-
-  private executeSmartSearch(query: string): void {
+  private runSmartSearch(
+    query: string,
+  ): Observable<SmartSearchResponse | null> {
+    const serial = ++this.searchSerial;
     this.loading.set(true);
     this.hasSearched.set(true);
     this.searchError.set(null);
     this.showVisualization.set(false);
 
-    this.smartSearch
-      .smartSearch(query)
-      .pipe(
-        finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (result) => {
-          this.response.set(result);
-          this.topResultId.set(result.results[0]?.dataset.id ?? null);
-        },
-        error: (error: unknown) => {
+    return this.smartSearch.smartSearch(query).pipe(
+      catchError((error: unknown) => {
+        if (serial === this.searchSerial) {
           this.response.set(null);
           this.topResultId.set(null);
           this.searchError.set(this.resolveSearchError(error));
-        },
-      });
+        }
+        return of(null);
+      }),
+      finalize(() => {
+        if (serial === this.searchSerial) {
+          this.loading.set(false);
+        }
+      }),
+    );
   }
 
   private resolveSearchError(error: unknown): string {

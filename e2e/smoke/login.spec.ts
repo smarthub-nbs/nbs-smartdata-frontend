@@ -20,7 +20,9 @@ test.describe('Login smoke', () => {
     await page.goto('/login');
 
     await page.getByLabel('Email').fill('wrong@example.com');
-    await page.getByLabel('Password').fill('bad-password');
+    await page
+      .getByRole('textbox', { name: 'Password', exact: true })
+      .fill('bad-password');
     await page
       .locator(mainContent)
       .getByRole('button', { name: 'Sign in' })
@@ -36,7 +38,7 @@ test.describe('Login smoke', () => {
     await page.goto('/login?returnUrl=%2F');
 
     await page.getByLabel('Email').fill('member@e2e.test');
-    await page.getByLabel('Password').fill('password');
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('password');
     await page
       .locator(mainContent)
       .getByRole('button', { name: 'Sign in' })

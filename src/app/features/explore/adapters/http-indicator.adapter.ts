@@ -7,11 +7,13 @@ import {
   RegionalValue,
   TimeSeriesPoint,
 } from '@app/features/explore/models/explore.model';
+import { loadSeriesCitationFacts } from '@app/shared/citation/load-series-citation-facts';
 import {
   GeoChartQuery,
   hasCensusGeography,
   yFieldName,
-} from '@app/features/explore/utils/census-geo.util';
+} from '@app/shared/geo/census-geo.util';
+import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 
 interface BackendCategory {
   id: string;
@@ -24,6 +26,8 @@ interface BackendDatasetMetadata {
   title: string;
   description: string;
   region: string;
+  unit?: string;
+  revision?: string;
 }
 
 interface BackendDatasetFile {
@@ -42,6 +46,7 @@ interface BackendDatasetVersion {
 interface BackendDataset {
   id: string;
   slug: string;
+  status?: string;
   category: BackendCategory | null;
   metadata?: BackendDatasetMetadata[];
   versions?: BackendDatasetVersion[];
@@ -129,54 +134,60 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
   private readonly api = inject(ApiService);
 
   list(): Observable<ExploreIndicator[]> {
-    return this.api.get<BackendDataset[]>('/v1/dataset/').pipe(
-      switchMap((datasets) => {
-        const ids = datasets.map((dataset) => dataset.id);
-        if (ids.length === 0) {
-          return of([]);
-        }
+    return this.api
+      .get<BackendDataset[]>('/v1/dataset/', { status: 'published' })
+      .pipe(
+        map((datasets) =>
+          datasets.filter((dataset) => dataset.status === 'published'),
+        ),
+        switchMap((datasets) => {
+          const ids = datasets.map((dataset) => dataset.id);
+          if (ids.length === 0) {
+            return of([]);
+          }
 
-        return forkJoin(
-          ids.map((id) =>
-            this.api
-              .get<BackendDataset>(`/v1/dataset/${id}/`)
-              .pipe(catchError(() => of(null))),
-          ),
-        );
-      }),
-      switchMap((details) => {
-        const candidates = details
-          .filter((dataset): dataset is BackendDataset => dataset !== null)
-          .map((dataset) => ({
-            dataset,
-            fileId: this.resolvePrimaryFileId(dataset),
-          }))
-          .filter(
-            (entry): entry is { dataset: BackendDataset; fileId: string } =>
-              entry.fileId !== null,
-          );
-
-        if (candidates.length === 0) {
-          return of([]);
-        }
-
-        return forkJoin(
-          candidates.map(({ dataset, fileId }) =>
-            this.buildIndicator(dataset, fileId).pipe(
-              catchError(() => of(null)),
+          return forkJoin(
+            ids.map((id) =>
+              this.api
+                .get<BackendDataset>(`/v1/dataset/${id}/`)
+                .pipe(catchError(() => of(null))),
             ),
-          ),
-        ).pipe(
-          map((indicators) =>
-            indicators
-              .filter(
-                (indicator): indicator is ExploreIndicator => indicator !== null,
-              )
-              .sort(compareExploreIndicators),
-          ),
-        );
-      }),
-    );
+          );
+        }),
+        switchMap((details) => {
+          const candidates = details
+            .filter((dataset): dataset is BackendDataset => dataset !== null)
+            .map((dataset) => ({
+              dataset,
+              fileId: this.resolvePrimaryFileId(dataset),
+            }))
+            .filter(
+              (entry): entry is { dataset: BackendDataset; fileId: string } =>
+                entry.fileId !== null,
+            );
+
+          if (candidates.length === 0) {
+            return of([]);
+          }
+
+          return forkJoin(
+            candidates.map(({ dataset, fileId }) =>
+              this.buildIndicator(dataset, fileId).pipe(
+                catchError(() => of(null)),
+              ),
+            ),
+          ).pipe(
+            map((indicators) =>
+              indicators
+                .filter(
+                  (indicator): indicator is ExploreIndicator =>
+                    indicator !== null,
+                )
+                .sort(compareExploreIndicators),
+            ),
+          );
+        }),
+      );
   }
 
   getPlaces(fileId: string, query: GeoChartQuery): Observable<RegionalValue[]> {
@@ -208,7 +219,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
     return this.api
       .get<BackendFileDataResponse>(`/v1/dataset/files/${fileId}/data/`, {
         offset: '0',
-        limit: '5',
+        limit: '100',
       })
       .pipe(
         switchMap((preview) => {
@@ -221,21 +232,29 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
           if (hasCensusGeography(columns)) {
             const yField = yFieldName(columns);
             const metadata = this.resolveMetadata(dataset.metadata);
-            return of({
-              id: dataset.id,
-              name: this.resolveTitle(metadata, dataset.slug),
-              unit: yField,
-              description:
-                metadata?.description?.trim() ||
-                'Official census geography for this indicator.',
-              topicSlug: dataset.category?.slug ?? 'uncategorized',
-              kind: 'census-geo' as const,
-              fileId,
-              yField,
-              overview: [],
-              timeSeries: [],
-              regional: [],
-            } satisfies ExploreIndicator);
+            return loadSeriesCitationFacts(this.api, fileId).pipe(
+              map(
+                (facts) =>
+                  ({
+                    id: dataset.id,
+                    name: this.resolveTitle(metadata, dataset.slug),
+                    unit: yField,
+                    description:
+                      metadata?.description?.trim() ||
+                      'Official census geography for this indicator.',
+                    topicSlug: dataset.category?.slug ?? 'uncategorized',
+                    kind: 'census-geo' as const,
+                    fileId,
+                    yField,
+                    overview: [],
+                    timeSeries: [],
+                    regional: [],
+                    citationFacts: facts ?? undefined,
+                    measureUnit: metadata?.unit?.trim() || '',
+                    revision: metadata?.revision?.trim() || '',
+                  }) satisfies ExploreIndicator,
+              ),
+            );
           }
 
           const fields = this.pickFields(columns, rows);
@@ -420,14 +439,7 @@ export class HttpIndicatorAdapter implements IndicatorAdapter {
   private resolveMetadata(
     records: BackendDatasetMetadata[] | undefined,
   ): BackendDatasetMetadata | undefined {
-    if (!records?.length) {
-      return undefined;
-    }
-    return (
-      records.find(
-        (record) => record.title?.trim() || record.description?.trim(),
-      ) ?? records.at(-1)
-    );
+    return latestPopulatedMetadata(records);
   }
 
   private resolveTitle(

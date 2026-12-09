@@ -7,7 +7,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { ApiError } from '@app/core/models/api-error.model';
 import { ApiService } from '@app/core/services/api.service';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   ApiEndpointDoc,
   ApiKeyRecord,

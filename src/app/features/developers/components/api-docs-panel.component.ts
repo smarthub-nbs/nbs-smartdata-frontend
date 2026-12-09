@@ -17,8 +17,8 @@ import {
 import { ButtonComponent, CopyButtonComponent } from '@shared/ui';
 
 @Component({
-  selector: 'app-api-docs-panel',
   standalone: true,
+  selector: 'app-api-docs-panel',
   imports: [ButtonComponent, CopyButtonComponent],
   templateUrl: './api-docs-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

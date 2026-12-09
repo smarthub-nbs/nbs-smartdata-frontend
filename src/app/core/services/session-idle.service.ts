@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { environment } from '@env/environment';
 
 export const SESSION_IDLE_TIMEOUT_MS = new InjectionToken<number>(
@@ -66,21 +66,17 @@ export class SessionIdleService {
       return;
     }
 
-    effect(
-      () => {
-        if (this.auth.isAuthenticated()) {
-          this.startMonitoring();
-        } else {
-          this.stopMonitoring();
-        }
-      },
-      { allowSignalWrites: true },
-    );
+    effect(() => {
+      if (this.auth.isAuthenticated()) {
+        this.startMonitoring();
+      } else {
+        this.stopMonitoring();
+      }
+    });
 
     this.destroyRef.onDestroy(() => this.stopMonitoring());
   }
 
-  /** Dismiss the warning and restart the idle countdown. */
   continueSession(): void {
     this.scheduleIdleTimeout();
   }

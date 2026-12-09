@@ -11,10 +11,7 @@ import {
   template: `
     <div class="flex w-full flex-col gap-1.5">
       @if (label()) {
-        <label
-          [attr.for]="htmlFor()"
-          class="text-sm font-medium text-slate-700"
-        >
+        <label [attr.for]="htmlFor()" class="text-sm font-medium text-nbs-ink">
           {{ label() }}
           @if (required()) {
             <span class="text-nbs-danger" aria-hidden="true">*</span>

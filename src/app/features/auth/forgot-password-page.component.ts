@@ -2,14 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  forwardRef,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '@app/core/services/auth.service';
-import { ButtonComponent, TextInputComponent } from '@shared/ui';
+import { AuthService } from '@app/core/auth/auth.service';
+import { ButtonComponent } from '@shared/ui/button/button.component';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
   selector: 'app-forgot-password-page',
@@ -18,7 +20,7 @@ import { ButtonComponent, TextInputComponent } from '@shared/ui';
     ReactiveFormsModule,
     RouterLink,
     ButtonComponent,
-    TextInputComponent,
+    forwardRef(() => TextInputComponent),
   ],
   templateUrl: './forgot-password-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

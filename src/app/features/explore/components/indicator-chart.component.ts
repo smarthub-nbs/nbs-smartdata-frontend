@@ -15,14 +15,15 @@ import {
   ExploreChartType,
   ExploreIndicator,
 } from '@app/features/explore/models/explore.model';
-import { ensureChartJsRegistered } from '@app/features/explore/utils/chart-js.util';
+import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
+import { displayMeasure } from '@app/shared/geo/census-geo.util';
 import {
   CHART_COLORS,
   chartAxisTicksColor,
   chartGridColor,
   chartLegendOptions,
   chartTooltipOptions,
-} from '@app/features/explore/utils/chart-colors.util';
+} from '@app/shared/charts/chart-colors.util';
 
 @Component({
   selector: 'app-indicator-chart',
@@ -46,7 +47,9 @@ export class IndicatorChartComponent implements AfterViewInit {
     if (!latest) {
       return `${indicator.name} trend data.`;
     }
-    return `${indicator.name} trend chart. Latest value ${latest.label}: ${latest.value} ${indicator.unit}.`;
+    const unit = displayMeasure(indicator.unit, indicator.name);
+    const value = unit ? `${latest.value} ${unit}` : String(latest.value);
+    return `${indicator.name} trend chart. Latest value ${latest.label}: ${value}.`;
   });
 
   private readonly canvasRef =
@@ -91,6 +94,7 @@ export class IndicatorChartComponent implements AfterViewInit {
 
     const labels = indicator.timeSeries.map((p) => p.label);
     const values = indicator.timeSeries.map((p) => p.value);
+    const unit = displayMeasure(indicator.unit, indicator.name);
 
     const config: ChartConfiguration = {
       type: type === 'line' ? 'line' : 'bar',
@@ -98,7 +102,7 @@ export class IndicatorChartComponent implements AfterViewInit {
         labels,
         datasets: [
           {
-            label: `${indicator.name} (${indicator.unit})`,
+            label: unit ? `${indicator.name} (${unit})` : indicator.name,
             data: values,
             borderColor: CHART_COLORS.primary,
             backgroundColor:
@@ -134,8 +138,8 @@ export class IndicatorChartComponent implements AfterViewInit {
             ticks: { color: chartAxisTicksColor() },
             grid: { color: chartGridColor() },
             title: {
-              display: true,
-              text: indicator.unit,
+              display: Boolean(unit),
+              text: unit,
               color: CHART_COLORS.muted,
             },
           },

@@ -17,13 +17,14 @@ import {
   USER_ORDERING_FIELDS,
   UserOrderingField,
 } from '@app/features/users/models/user-management.model';
-import { UsersWorkspaceFacade } from '@app/features/users/services/users-workspace.facade';
+import { UsersDirectoryStore } from '@app/features/users/services/users-directory.store';
+import { UsersWorkspaceStore } from '@app/features/users/services/users-workspace.store';
 import { ButtonComponent, IconComponent, ModalComponent } from '@shared/ui';
-import { PageStateComponent } from '@app/shared/components/page-state/page-state.component';
+import { PageStateComponent } from '@app/shared/ui/page-state/page-state.component';
 
 @Component({
-  selector: 'app-users-page',
   standalone: true,
+  selector: 'app-users-page',
   imports: [
     DecimalPipe,
     ButtonComponent,
@@ -38,16 +39,16 @@ import { PageStateComponent } from '@app/shared/components/page-state/page-state
   ],
   templateUrl: './users-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [UsersWorkspaceFacade],
+  providers: [UsersWorkspaceStore, UsersDirectoryStore],
 })
 export class UsersPageComponent {
-  protected readonly facade = inject(UsersWorkspaceFacade);
+  protected readonly store = inject(UsersWorkspaceStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
   constructor() {
     const params = this.route.snapshot.queryParamMap;
-    this.facade.init({
+    this.store.init({
       q: params.get('q') ?? undefined,
       page: this.toPage(params.get('page')),
       userId: params.get('user') ?? undefined,
@@ -61,29 +62,29 @@ export class UsersPageComponent {
   }
 
   protected openCreateForm(): void {
-    this.facade.openCreateForm();
+    this.store.openCreateForm();
   }
 
   protected refreshUsers(): void {
-    this.facade.retryLoadUsers();
+    this.store.retryLoadUsers();
   }
 
   protected onRowSelected(user: ManagedUser): void {
-    this.facade.selectUser(user.id);
+    this.store.selectUser(user.id);
   }
 
   protected isSelf(user: ManagedUser): boolean {
-    return user.id === this.facade.currentUserId();
+    return user.id === this.store.currentUserId();
   }
 
   private syncUrl(): void {
-    const search = this.facade.searchTerm().trim();
-    const page = this.facade.currentPage();
-    const user = this.facade.selectedId();
-    const group = this.facade.groupFilter();
-    const active = this.facade.activeFilter();
-    const verified = this.facade.verifiedFilter();
-    const ordering = this.facade.ordering();
+    const search = this.store.searchTerm().trim();
+    const page = this.store.currentPage();
+    const user = this.store.selectedId();
+    const group = this.store.groupFilter();
+    const active = this.store.activeFilter();
+    const verified = this.store.verifiedFilter();
+    const ordering = this.store.ordering();
 
     const queryParams: Params = {
       q: search || null,

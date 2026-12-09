@@ -8,7 +8,6 @@ interface TestRow {
 
 describe('DataTableComponent', () => {
   let fixture: ComponentFixture<DataTableComponent<TestRow>>;
-  let component: DataTableComponent<TestRow>;
 
   const columns: DataTableColumn<TestRow>[] = [{ key: 'name', header: 'Name' }];
 
@@ -18,7 +17,6 @@ describe('DataTableComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(DataTableComponent<TestRow>);
-    component = fixture.componentInstance;
     fixture.componentRef.setInput('columns', columns);
     fixture.detectChanges();
   });

@@ -20,7 +20,7 @@ test.describe('Home smoke', () => {
 
     await expect(page).toHaveURL(/\/search\?q=population(?:\+|%20)census/);
     await expect(
-      page.getByRole('heading', { name: 'Search datasets' }),
+      page.getByRole('heading', { name: 'Find the statistics you need' }),
     ).toBeVisible();
   });
 

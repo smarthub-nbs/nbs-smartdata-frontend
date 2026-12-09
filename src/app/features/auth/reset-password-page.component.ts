@@ -8,12 +8,13 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '@app/core/services/auth.service';
-import { ButtonComponent, TextInputComponent } from '@shared/ui';
+import { AuthService } from '@app/core/auth/auth.service';
+import { ButtonComponent } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
-  selector: 'app-reset-password-page',
   standalone: true,
+  selector: 'app-reset-password-page',
   imports: [
     ReactiveFormsModule,
     RouterLink,

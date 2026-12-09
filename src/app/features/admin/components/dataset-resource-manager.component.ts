@@ -61,23 +61,20 @@ export class DatasetResourceManagerComponent {
   private loadedId = '';
 
   constructor() {
-    effect(
-      () => {
-        const id = this.datasetId();
-        this.confirmingDelete.set(false);
-        this.confirmingFileId.set('');
-        this.confirmingTagLinkId.set('');
-        this.confirmingVersionId.set('');
-        this.editingVersionId.set('');
-        if (id !== this.loadedId) {
-          this.resources.set(EMPTY_RESOURCES);
-          if (this.expanded()) {
-            this.load();
-          }
+    effect(() => {
+      const id = this.datasetId();
+      this.confirmingDelete.set(false);
+      this.confirmingFileId.set('');
+      this.confirmingTagLinkId.set('');
+      this.confirmingVersionId.set('');
+      this.editingVersionId.set('');
+      if (id !== this.loadedId) {
+        this.resources.set(EMPTY_RESOURCES);
+        if (this.expanded()) {
+          this.load();
         }
-      },
-      { allowSignalWrites: true },
-    );
+      }
+    });
   }
 
   protected toggle(): void {

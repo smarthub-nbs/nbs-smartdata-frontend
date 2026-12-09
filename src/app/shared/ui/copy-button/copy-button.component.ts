@@ -125,7 +125,7 @@ export class CopyButtonComponent {
       state =
         this.state() === 'copied'
           ? 'text-nbs-success hover:bg-nbs-success-soft'
-          : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700';
+          : 'text-nbs-muted hover:bg-nbs-surface hover:text-nbs-ink';
     }
 
     return `inline-flex shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/30 ${size} ${state}`;

@@ -24,4 +24,7 @@ export interface ExploreIndicator {
   overview: RegionalValue[];
   timeSeries: TimeSeriesPoint[];
   regional: RegionalValue[];
+  citationFacts?: { indicator: string; periods: string[] };
+  measureUnit?: string;
+  revision?: string;
 }

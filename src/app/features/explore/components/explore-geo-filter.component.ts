@@ -4,10 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import {
-  AreaFilterValue,
-  GeoPlace,
-} from '@app/features/explore/utils/census-geo.util';
+import { AreaFilterValue, GeoPlace } from '@app/shared/geo/census-geo.util';
 
 @Component({
   selector: 'app-explore-geo-filter',

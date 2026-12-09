@@ -1,18 +1,13 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { switchMap } from 'rxjs';
-import { CsrfService } from '@app/core/services/csrf.service';
-import { environment } from '@env/environment';
+import { CsrfService } from '@app/core/auth/csrf.service';
+import { isAppApiRequest } from '@app/core/http/is-app-api-request';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-function isAppApiRequest(url: string): boolean {
-  const base = environment.apiBaseUrl.replace(/\/$/, '');
-  return url === base || url.startsWith(`${base}/`);
-}
-
 export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!isAppApiRequest(req.url)) {
+  if (!isAppApiRequest(req.url) || req.headers.has('X-API-Key')) {
     return next(req);
   }
 
@@ -23,11 +18,11 @@ export const csrfInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   return csrf.ensureToken().pipe(
-    switchMap((token) =>
+    switchMap((header) =>
       next(
         req.clone({
           withCredentials: true,
-          setHeaders: { 'X-CSRFToken': token },
+          setHeaders: { [header.name]: header.value },
         }),
       ),
     ),

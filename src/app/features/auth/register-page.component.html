@@ -1,8 +1,9 @@
 <div class="mx-auto max-w-lg space-y-6">
   <header>
-    <h1 class="text-2xl font-semibold text-slate-900">Create account</h1>
+    <h1 class="text-2xl font-semibold text-nbs-ink">Create account</h1>
     <p class="mt-1 text-sm text-nbs-muted">
-      Register for SmartData Hub access.
+      Create a member account for saved search and bookmarks. Publishing an
+      official figure requires an account created by NBS.
     </p>
   </header>
 
@@ -65,16 +66,16 @@
         <a
           routerLink="/login"
           [queryParams]="loginQueryParams"
-          class="text-sm text-slate-600 hover:text-nbs-primary"
+          class="text-sm text-nbs-muted hover:text-nbs-primary"
         >
           Sign in instead
         </a>
       </div>
     </form>
 
-    <p class="mt-6 rounded-md bg-nbs-surface p-4 text-sm text-slate-700">
-      Accounts are created through the backend registration API and signed in
-      immediately after registration.
+    <p class="mt-6 rounded-md bg-nbs-surface p-4 text-sm text-nbs-secondary">
+      This account cannot draft or publish statistics. NBS creates publisher and
+      reviewer accounts for named officers.
     </p>
   </section>
 </div>

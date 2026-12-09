@@ -63,21 +63,21 @@ export const routes: Routes = [
       {
         path: 'datasets',
         loadComponent: () =>
-          import('@app/features/discovery/datasets-page.component').then(
+          import('@app/features/datasets/datasets-page.component').then(
             (m) => m.DatasetsPageComponent,
           ),
       },
       {
         path: 'datasets/:id',
         loadComponent: () =>
-          import('@app/features/discovery/dataset-detail-page.component').then(
+          import('@app/features/datasets/dataset-detail-page.component').then(
             (m) => m.DatasetDetailPageComponent,
           ),
       },
       {
         path: 'topics/:slug',
         loadComponent: () =>
-          import('@app/features/discovery/topic-page.component').then(
+          import('@app/features/datasets/topic-page.component').then(
             (m) => m.TopicPageComponent,
           ),
       },
@@ -93,6 +93,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('@app/features/search/search-page.component').then(
             (m) => m.SearchPageComponent,
+          ),
+      },
+      {
+        path: 'about',
+        loadComponent: () =>
+          import('@app/features/about/about-page.component').then(
+            (m) => m.AboutPageComponent,
+          ),
+      },
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('@app/features/contact/contact-page.component').then(
+            (m) => m.ContactPageComponent,
           ),
       },
       {

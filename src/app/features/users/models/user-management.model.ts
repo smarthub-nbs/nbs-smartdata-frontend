@@ -15,6 +15,8 @@ export const USER_LIST_PAGE_SIZE = 10;
 /** Baseline role the backend always assigns to non-superusers; cannot be removed. */
 export const BASELINE_USER_GROUP = 'user';
 
+export type AccountOrigin = 'staff' | 'public' | 'social';
+
 export const USER_ORDERING_FIELDS: readonly UserOrderingField[] = [
   'email',
   '-email',
@@ -58,6 +60,7 @@ export interface ManagedUser {
   isVerified: boolean;
   isStaff: boolean;
   isSuperuser: boolean;
+  accountOrigin: AccountOrigin;
   groups: string[];
   createdAt: string | null;
   lastLogin: string | null;
@@ -120,6 +123,7 @@ export interface BackendUserListItem {
   is_verified: boolean;
   is_staff: boolean;
   is_superuser: boolean;
+  account_origin?: AccountOrigin;
   groups: string[];
   created_at: string | null;
   last_login: string | null;

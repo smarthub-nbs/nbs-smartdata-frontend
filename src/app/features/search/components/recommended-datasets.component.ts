@@ -6,13 +6,13 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Dataset } from '@app/features/discovery';
+import { Dataset } from '@app/features/datasets';
 import { SmartSearchService } from '@app/features/search/services/smart-search.service';
 import { IconComponent } from '@shared/ui';
 
 @Component({
-  selector: 'app-recommended-datasets',
   standalone: true,
+  selector: 'app-recommended-datasets',
   imports: [RouterLink, IconComponent],
   templateUrl: './recommended-datasets.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

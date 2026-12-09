@@ -33,7 +33,7 @@ export class UserAvatarComponent {
 
   protected readonly classes = computed(() => {
     const color = this.muted()
-      ? 'bg-slate-200 text-slate-500'
+      ? 'bg-nbs-surface text-nbs-muted'
       : avatarColorClass(this.seed() || this.name());
     return `inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${SIZE_CLASSES[this.size()]} ${color}`;
   });

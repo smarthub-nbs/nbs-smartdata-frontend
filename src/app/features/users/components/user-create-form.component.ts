@@ -6,19 +6,19 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CreateUserPayload } from '@app/features/users/models/user-management.model';
-import { UsersWorkspaceFacade } from '@app/features/users/services/users-workspace.facade';
+import { UsersWorkspaceStore } from '@app/features/users/services/users-workspace.store';
 import { formatGroupLabel } from '@app/features/users/utils/user-display.util';
-import { TextInputComponent } from '@shared/ui';
+import { TextInputComponent } from '@shared/ui/form/text-input.component';
 
 @Component({
-  selector: 'app-user-create-form',
   standalone: true,
+  selector: 'app-user-create-form',
   imports: [FormsModule, TextInputComponent],
   templateUrl: './user-create-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserCreateFormComponent {
-  protected readonly facade = inject(UsersWorkspaceFacade);
+  protected readonly store = inject(UsersWorkspaceStore);
 
   protected readonly email = signal('');
   protected readonly password = signal('');
@@ -59,11 +59,11 @@ export class UserCreateFormComponent {
       isVerified: this.isVerified(),
       groups: this.selectedGroups(),
     };
-    this.facade.createUser(payload);
+    this.store.createUser(payload);
   }
 
   cancel(): void {
-    this.facade.closeCreateForm();
+    this.store.closeCreateForm();
   }
 
   protected formatGroupLabel(name: string): string {
