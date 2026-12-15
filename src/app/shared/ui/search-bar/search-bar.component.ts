@@ -12,8 +12,8 @@ import { COMPACT_SEARCH_INPUT } from '@shared/ui/utils/form-control-styles';
 export type SearchBarVariant = 'hero' | 'default' | 'compact';
 
 @Component({
-  selector: 'app-search-bar',
   standalone: true,
+  selector: 'app-search-bar',
   imports: [ButtonComponent, IconComponent],
   template: `
     <form [class]="formClasses()" (submit)="onSubmit($event)">
@@ -24,7 +24,7 @@ export type SearchBarVariant = 'hero' | 'default' | 'compact';
             <app-icon
               name="search"
               [size]="variant() === 'hero' ? 20 : 18"
-              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-nbs-muted"
             />
             <input
               type="search"
@@ -52,7 +52,7 @@ export type SearchBarVariant = 'hero' | 'default' | 'compact';
           <app-icon
             name="search"
             [size]="16"
-            class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+            class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-nbs-muted"
           />
           <input
             type="search"
@@ -95,9 +95,9 @@ export class SearchBarComponent {
 
   protected inputClasses(): string {
     if (this.variant() === 'hero') {
-      return 'h-12 w-full rounded-xl bg-white pl-11 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/70';
+      return 'h-12 w-full rounded-xl bg-white pl-11 pr-4 text-base text-nbs-ink placeholder:text-nbs-muted focus:outline-none focus:ring-2 focus:ring-white/70';
     }
-    return 'h-11 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30';
+    return 'h-11 w-full rounded-md border border-nbs-border bg-white pl-9 pr-3 text-sm text-nbs-ink placeholder:text-nbs-muted focus:border-nbs-primary focus:outline-none focus:ring-2 focus:ring-nbs-primary/30';
   }
 
   protected onSubmit(event: SubmitEvent): void {

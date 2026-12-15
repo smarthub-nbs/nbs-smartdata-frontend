@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   SESSION_IDLE_TIMEOUT_MS,
   SESSION_IDLE_WARNING_MS,

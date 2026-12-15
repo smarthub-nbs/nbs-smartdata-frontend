@@ -1,14 +1,15 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NbsSwapEnterDirective } from '@shared/ui/directives/nbs-swap-enter.directive';
 
 @Component({
   standalone: true,
   imports: [NbsSwapEnterDirective],
-  template: `<div [nbsSwapEnter]="key">content</div>`,
+  template: `<div [appNbsSwapEnter]="key()">content</div>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class HostComponent {
-  key = 'a';
+  readonly key = signal('a');
 }
 
 describe('NbsSwapEnterDirective', () => {
@@ -33,7 +34,7 @@ describe('NbsSwapEnterDirective', () => {
 
   it('re-applies nbs-enter when swap key changes', () => {
     element.classList.remove('nbs-enter');
-    host.key = 'b';
+    host.key.set('b');
     fixture.detectChanges();
 
     expect(element.classList.contains('nbs-enter')).toBeTrue();

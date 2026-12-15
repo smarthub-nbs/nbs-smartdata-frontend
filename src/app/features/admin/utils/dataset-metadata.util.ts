@@ -1,18 +1,10 @@
 import { BackendAdminDatasetMetadata } from '@app/features/admin/models/admin-dataset.model';
+import { latestPopulatedMetadata } from '@app/shared/utils/latest-metadata.util';
 
-/** Prefer the newest metadata record that actually has discovery fields populated. */
 export function resolveDatasetMetadata(
   records: BackendAdminDatasetMetadata[] | undefined,
 ): BackendAdminDatasetMetadata | undefined {
-  if (!records?.length) {
-    return undefined;
-  }
-
-  const withContent = records.filter(
-    (record) => record.title?.trim() || record.description?.trim(),
-  );
-  const pool = withContent.length > 0 ? withContent : records;
-  return pool.at(-1);
+  return latestPopulatedMetadata(records);
 }
 
 export function resolveDatasetTitle(

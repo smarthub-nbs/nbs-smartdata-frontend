@@ -8,7 +8,7 @@ test.describe('Admin workspace smoke', () => {
     await mockAdminWorkspace(page);
     await page.goto('/login?returnUrl=%2Fadmin');
     await page.getByLabel('Email').fill('admin@e2e.test');
-    await page.getByLabel('Password').fill('password');
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('password');
     await page
       .locator('#main-content')
       .getByRole('button', { name: 'Sign in' })

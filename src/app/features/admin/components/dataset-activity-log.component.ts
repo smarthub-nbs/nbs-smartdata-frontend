@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
+  EMPTY,
   Observable,
   catchError,
   distinctUntilChanged,
@@ -48,11 +49,22 @@ export class DatasetActivityLogComponent {
   protected readonly error = signal(false);
   protected readonly entries = signal<AdminAuditEntry[]>([]);
 
+  private loadedId = '';
+
   constructor() {
     toObservable(this.datasetId)
       .pipe(
         distinctUntilChanged(),
-        switchMap((id) => this.load(id)),
+        switchMap((id) => {
+          this.entries.set([]);
+          this.error.set(false);
+          this.loadedId = '';
+          this.loading.set(false);
+          if (!this.expanded() || !id) {
+            return EMPTY;
+          }
+          return this.load(id);
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((state) => this.applyState(state));
@@ -60,10 +72,24 @@ export class DatasetActivityLogComponent {
 
   protected toggle(): void {
     this.expanded.update((value) => !value);
+    if (this.expanded()) {
+      this.ensureLoaded();
+    }
   }
 
   open(): void {
     this.expanded.set(true);
+    this.ensureLoaded();
+  }
+
+  private ensureLoaded(): void {
+    const id = this.datasetId();
+    if (!id || this.loadedId === id || this.loading()) {
+      return;
+    }
+    this.load(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((state) => this.applyState(state));
   }
 
   private load(datasetId: string): Observable<ActivityLoadState> {
@@ -97,6 +123,7 @@ export class DatasetActivityLogComponent {
       return;
     }
     this.error.set(false);
+    this.loadedId = this.datasetId();
     this.entries.set(state.entries);
   }
 }

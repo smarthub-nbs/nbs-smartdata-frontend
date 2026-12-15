@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   DatasetBulkAction,
   DatasetBulkUploadItemInput,
@@ -18,7 +18,7 @@ import {
   StatusFilter,
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminTaxonomyStore } from '@app/features/admin/services/admin-taxonomy.store';
-import { AdminWorkspaceFacade } from '@app/features/admin/services/admin-workspace.facade';
+import { AdminWorkspaceStore } from '@app/features/admin/services/admin-workspace.store';
 import { DatasetQueueListComponent } from '@app/features/admin/components/dataset-queue-list.component';
 import { DatasetWorkflowDetailComponent } from '@app/features/admin/components/dataset-workflow-detail.component';
 import {
@@ -72,7 +72,7 @@ const STATUS_FILTERS: readonly StatusFilterItem[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatasetWorkflowPanelComponent {
-  protected readonly facade = inject(AdminWorkspaceFacade);
+  protected readonly store = inject(AdminWorkspaceStore);
   private readonly taxonomy = inject(AdminTaxonomyStore);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
@@ -106,14 +106,14 @@ export class DatasetWorkflowPanelComponent {
 
   protected readonly showDetailEmptyState = computed(
     () =>
-      !this.facade.queueLoading() &&
-      !this.facade.selectedRecord() &&
-      this.facade.items().length > 0,
+      !this.store.queueLoading() &&
+      !this.store.selectedRecord() &&
+      this.store.items().length > 0,
   );
 
   constructor() {
     this.taxonomy.ensureLoaded();
-    if (this.facade.selectedId()) {
+    if (this.store.selectedId()) {
       this.mobileDetailOpen.set(true);
     }
   }
@@ -142,7 +142,7 @@ export class DatasetWorkflowPanelComponent {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
     const defaultDatasetId =
-      this.facade.selectedId() || this.facade.items()[0]?.id || '';
+      this.store.selectedId() || this.store.items()[0]?.id || '';
     this.bulkUploadRows.set(
       files.map((file) => ({ file, datasetId: defaultDatasetId })),
     );
@@ -166,7 +166,7 @@ export class DatasetWorkflowPanelComponent {
     if (items.length === 0) {
       return;
     }
-    this.facade.runBulkUpload(items, {
+    this.store.runBulkUpload(items, {
       publishAfterUpload: this.bulkPublishAfter(),
     });
     this.closeBulkUpload();
@@ -175,18 +175,18 @@ export class DatasetWorkflowPanelComponent {
   protected runBulk(action: DatasetBulkAction): void {
     const reason =
       action === 'reject' ? this.bulkRejectReason().trim() : undefined;
-    this.facade.runBulkAction(action, reason);
+    this.store.runBulkAction(action, reason);
     if (action === 'reject') {
       this.bulkRejectReason.set('');
     }
   }
 
   protected onRecentJobClick(job: RecentBulkJob): void {
-    this.facade.resumeBulkJob(job);
+    this.store.resumeBulkJob(job);
   }
 
   protected onSelect(id: string): void {
-    if (id === this.facade.selectedId()) {
+    if (id === this.store.selectedId()) {
       this.mobileDetailOpen.set(true);
       return;
     }
@@ -194,7 +194,7 @@ export class DatasetWorkflowPanelComponent {
       this.pendingSwitchId.set(id);
       return;
     }
-    this.facade.selectDataset(id);
+    this.store.selectDataset(id);
     this.mobileDetailOpen.set(true);
   }
 
@@ -209,7 +209,7 @@ export class DatasetWorkflowPanelComponent {
     }
     this.detail()?.discardUnsavedChanges();
     this.pendingSwitchId.set('');
-    this.facade.selectDataset(nextId);
+    this.store.selectDataset(nextId);
     this.mobileDetailOpen.set(true);
   }
 
@@ -218,16 +218,16 @@ export class DatasetWorkflowPanelComponent {
   }
 
   protected onFilter(filter: StatusFilter): void {
-    this.facade.setStatusFilter(filter);
+    this.store.setStatusFilter(filter);
     this.mobileDetailOpen.set(false);
   }
 
   protected onSearch(term: string): void {
-    this.facade.search(term);
+    this.store.search(term);
   }
 
   protected onCreateDraft(payload: CreateDraftPayload): void {
-    this.facade
+    this.store
       .createDraft(payload.draft, payload.file)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -241,13 +241,13 @@ export class DatasetWorkflowPanelComponent {
   }
 
   protected onTagsChanged(datasetId: string): void {
-    this.facade.onTagsChanged(datasetId);
+    this.store.onTagsChanged(datasetId);
     this.taxonomy.refresh();
     this.detail()?.reloadTagLinks();
   }
 
   protected onResourcesChanged(datasetId: string): void {
-    this.facade.refreshDataset(datasetId);
+    this.store.refreshDataset(datasetId);
     this.detail()?.reloadTagLinks();
   }
 
@@ -255,26 +255,26 @@ export class DatasetWorkflowPanelComponent {
     datasetId: string;
     newOwnerId: string;
   }): void {
-    this.facade.transferOwner(event.datasetId, event.newOwnerId);
+    this.store.transferOwner(event.datasetId, event.newOwnerId);
   }
 
   protected statCount(filter: StatusFilter): number {
-    return this.facade.statusCounts()[filter];
+    return this.store.statusCounts()[filter];
   }
 
   protected statFilterClasses(filter: StatusFilter): string {
     const base =
       'inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none';
-    const active = this.facade.statusFilter() === filter;
+    const active = this.store.statusFilter() === filter;
     return active
       ? `${base} bg-nbs-primary text-white`
-      : `${base} bg-slate-100 text-slate-600 hover:bg-slate-200`;
+      : `${base} bg-nbs-surface text-nbs-muted hover:bg-nbs-surface`;
   }
 
   protected statCountClasses(filter: StatusFilter): string {
     const base = 'tabular-nums';
-    return this.facade.statusFilter() === filter
-      ? `${base} text-white/75`
-      : `${base} text-slate-400`;
+    return this.store.statusFilter() === filter
+      ? `${base} text-white`
+      : `${base} text-nbs-muted`;
   }
 }

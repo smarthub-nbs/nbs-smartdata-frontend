@@ -15,11 +15,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     'bg-nbs-primary text-white hover:bg-nbs-primary-hover active:bg-nbs-primary-active focus-visible:ring-nbs-primary',
   secondary:
-    'bg-nbs-secondary text-white hover:bg-slate-700 active:bg-slate-800 focus-visible:ring-slate-600',
+    'bg-nbs-secondary text-white hover:bg-nbs-ink active:bg-nbs-ink focus-visible:ring-nbs-secondary',
   outline:
-    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 focus-visible:ring-slate-400',
+    'border border-nbs-border bg-white text-nbs-ink hover:bg-nbs-surface active:bg-nbs-border focus-visible:ring-nbs-muted',
   ghost:
-    'bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-slate-400',
+    'bg-transparent text-nbs-ink hover:bg-nbs-surface active:bg-nbs-border focus-visible:ring-nbs-muted',
   danger:
     'bg-nbs-danger text-white hover:bg-nbs-danger-hover active:bg-red-800 focus-visible:ring-nbs-danger',
   'danger-outline':

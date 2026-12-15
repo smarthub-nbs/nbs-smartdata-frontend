@@ -1,9 +1,19 @@
-import { Dataset } from '@app/features/discovery';
+import { Dataset } from '@app/features/datasets';
 
 export interface SmartSearchResult {
   dataset: Dataset;
   relevanceScore: number;
   matchReason: string;
+}
+
+export type CensusAvailability = 'ready' | 'empty' | 'unavailable';
+
+export type CensusFailure = 'none' | 'server' | 'network';
+
+export interface CensusSearchOutcome {
+  datasets: Dataset[];
+  availability: CensusAvailability;
+  failure: CensusFailure;
 }
 
 export interface SmartSearchResponse {
@@ -15,6 +25,8 @@ export interface SmartSearchResponse {
   interpretation: string;
   results: SmartSearchResult[];
   suggestedIndicators: string[];
+  censusAvailability: CensusAvailability;
+  censusFailure: CensusFailure;
 }
 
 export interface SearchExampleQuery {

@@ -44,7 +44,7 @@
                   "inlineCritical": false
                 },
                 "fonts": {
-                  "inline": true
+                  "inline": false
                 }
               },
               "budgets": [
@@ -80,6 +80,28 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.e2e.ts"
+                },
+                {
+                  "replace": "src/app/features/datasets/datasets.providers.ts",
+                  "with": "src/app/features/datasets/datasets.providers.e2e.ts"
+                },
+                {
+                  "replace": "src/app/features/explore/explore.providers.ts",
+                  "with": "src/app/features/explore/explore.providers.e2e.ts"
+                }
+              ]
+            },
+            "staging": {
+              "optimization": true,
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.staging.ts"
+                },
+                {
+                  "replace": "src/index.html",
+                  "with": "src/index.staging.html"
                 }
               ]
             }
@@ -99,7 +121,11 @@
               "buildTarget": "nbs-smartdata-frontend:build:development"
             },
             "e2e": {
-              "buildTarget": "nbs-smartdata-frontend:build:e2e"
+              "buildTarget": "nbs-smartdata-frontend:build:e2e",
+              "proxyConfig": "proxy.e2e.conf.json"
+            },
+            "staging": {
+              "buildTarget": "nbs-smartdata-frontend:build:staging"
             }
           },
           "defaultConfiguration": "development"
@@ -145,5 +171,31 @@
       "angular-eslint"
     ],
     "analytics": false
+  },
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApiError } from '@app/core/models/api-error.model';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { ApiKeyManagerComponent } from '@app/features/developers/components/api-key-manager.component';
 import { ApiKeyRecord } from '@app/features/developers/models/developer-api.model';
 import { DeveloperApiService } from '@app/features/developers/services/developer-api.service';

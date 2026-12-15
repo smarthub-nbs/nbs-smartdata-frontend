@@ -12,8 +12,8 @@ interface FooterLinkGroup {
 }
 
 @Component({
-  selector: 'app-footer',
   standalone: true,
+  selector: 'app-footer',
   imports: [RouterLink],
   templateUrl: './footer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +39,10 @@ export class FooterComponent {
     },
     {
       title: 'About',
-      links: [{ label: 'About NBS' }, { label: 'Contact' }],
+      links: [
+        { label: 'About NBS', route: '/about' },
+        { label: 'Contact', route: '/contact' },
+      ],
     },
   ];
 }

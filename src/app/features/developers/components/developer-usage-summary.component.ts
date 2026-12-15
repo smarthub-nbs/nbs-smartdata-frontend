@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { DeveloperApiService } from '@app/features/developers/services/developer-api.service';
 
 interface UsageRow {
@@ -20,8 +20,8 @@ interface UsageRow {
 }
 
 @Component({
-  selector: 'app-developer-usage-summary',
   standalone: true,
+  selector: 'app-developer-usage-summary',
   imports: [DecimalPipe],
   templateUrl: './developer-usage-summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

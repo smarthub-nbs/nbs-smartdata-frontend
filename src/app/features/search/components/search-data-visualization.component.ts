@@ -14,25 +14,24 @@ import {
 import { DecimalPipe } from '@angular/common';
 import { Chart, ChartConfiguration, Chart as ChartInstance } from 'chart.js';
 import { SmartSearchResult } from '@app/features/search/models/smart-search.model';
-import { ensureChartJsRegistered } from '@app/features/explore/utils/chart-js.util';
+import {
+  citedFigurePeriods,
+  searchVisualizationPoints,
+} from '@app/features/search/utils/search-visualization.util';
+import { ensureChartJsRegistered } from '@app/shared/charts/chart-js.util';
 import {
   CHART_COLORS,
   chartAxisTicksColor,
   chartGridColor,
   chartLegendOptions,
   chartTooltipOptions,
-} from '@app/features/explore/utils/chart-colors.util';
+} from '@app/shared/charts/chart-colors.util';
 
 type SearchViewType = 'cards' | 'bar' | 'line' | 'pie' | 'pyramid';
-interface VisualizationPoint {
-  label: string;
-  value: number;
-  context: string;
-}
 
 @Component({
-  selector: 'app-search-data-visualization',
   standalone: true,
+  selector: 'app-search-data-visualization',
   imports: [DecimalPipe],
   templateUrl: './search-data-visualization.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,7 +45,7 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
     Math.max(240, this.panelHeight() - 190),
   );
   protected readonly points = computed(() =>
-    this.extractPoints(this.results()),
+    searchVisualizationPoints(this.results()),
   );
   protected readonly pyramidData = computed(
     () =>
@@ -66,13 +65,8 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
     if (this.pyramidData()) return 'pyramid';
     const points = this.points();
     if (points.length < 2) return 'cards';
-    const hasMultipleYears = this.results()
-      .flatMap((result) => result.dataset.dataSummary ?? '')
-      .join(' ')
-      .match(/\b(?:19|20)\d{2}\b/g);
-    return hasMultipleYears && new Set(hasMultipleYears).size > 1
-      ? 'line'
-      : 'bar';
+    const periods = citedFigurePeriods(this.results());
+    return new Set(periods).size > 1 ? 'line' : 'bar';
   });
   private readonly canvasRef =
     viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -292,42 +286,6 @@ export class SearchDataVisualizationComponent implements AfterViewInit {
       },
     };
     this.chart = new Chart(context, config);
-  }
-
-  private extractPoints(results: SmartSearchResult[]): VisualizationPoint[] {
-    const points: VisualizationPoint[] = [];
-    for (const result of results) {
-      const summary = result.dataset.dataSummary ?? '';
-      const facts = summary
-        .split(';')
-        .map((fact) => fact.trim())
-        .filter(Boolean);
-      const candidates = facts.length ? facts : [summary];
-      for (const fact of candidates) {
-        const match = /(?:was|is|:|value\s+of)\s*(-?[\d,]+(?:\.\d+)?)/i.exec(
-          fact,
-        );
-        const value = match
-          ? Number(match[1].replace(/,/g, ''))
-          : result.dataset.recordCount;
-        if (!Number.isFinite(value)) continue;
-        const area = /\bin\s+(.+?)(?:\s+was\s|\s+is\s|$)/i.exec(fact)?.[1];
-        const year = fact.match(/\b(?:19|20)\d{2}\b/)?.[0];
-        const title = result.dataset.title.replace(/\s+/g, ' ').trim();
-        const subgroup = title.match(/\(([^)]+)\)/)?.[1];
-        const indicator = title.replace(/\s*\([^)]*\)/, '').trim();
-        const factLabel = fact.match(/^(.+?)\s+in\s+/i)?.[1]?.trim();
-        points.push({
-          label: factLabel || indicator || result.dataset.title,
-          value,
-          context:
-            [area, subgroup, year].filter(Boolean).join(' · ') ||
-            'NBS/TISP record',
-        });
-        if (points.length >= 8) return points;
-      }
-    }
-    return points;
   }
 
   private destroyChart(): void {

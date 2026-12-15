@@ -69,6 +69,7 @@ export interface AdminDatasetMetadataForm {
   frequency: DatasetFrequencyValue;
   region: string;
   year: number | null;
+  unit: string;
 }
 
 export interface AdminDatasetMetadata extends AdminDatasetMetadataForm {
@@ -261,6 +262,8 @@ export interface BackendAdminDatasetMetadata {
   frequency?: string;
   region?: string;
   year?: number | null;
+  unit?: string;
+  revision?: string;
   publisher_name?: string;
 }
 

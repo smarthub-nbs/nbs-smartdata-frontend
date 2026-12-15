@@ -1,4 +1,3 @@
-/** Copies text to the clipboard with a fallback for older browsers. */
 export async function copyToClipboard(text: string): Promise<boolean> {
   if (navigator.clipboard?.writeText) {
     try {

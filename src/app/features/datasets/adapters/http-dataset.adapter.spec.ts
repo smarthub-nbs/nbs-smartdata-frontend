@@ -1,0 +1,115 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { ApiService } from '@app/core/services/api.service';
+import { HttpDatasetAdapter } from '@app/features/datasets/adapters/http-dataset.adapter';
+import { BackendDataset } from '@app/features/datasets/models/dataset-api.model';
+import { Dataset } from '@app/features/datasets/models/dataset.model';
+
+function published(versions: BackendDataset['versions']): BackendDataset {
+  return {
+    id: 'ds-1',
+    slug: 'population',
+    status: 'published',
+    category: null,
+    metadata: [],
+    versions,
+    published_at: null,
+  };
+}
+
+function file(id: string, format: string, primary = true) {
+  return {
+    id,
+    filename: `${id}.${format}`,
+    file_format: format,
+    is_primary: primary,
+  };
+}
+
+describe('HttpDatasetAdapter latest version', () => {
+  let adapter: HttpDatasetAdapter;
+  let api: jasmine.SpyObj<Pick<ApiService, 'get'>>;
+
+  beforeEach(() => {
+    api = jasmine.createSpyObj('ApiService', ['get']);
+    TestBed.configureTestingModule({
+      providers: [HttpDatasetAdapter, { provide: ApiService, useValue: api }],
+    });
+    adapter = TestBed.inject(HttpDatasetAdapter);
+  });
+
+  function listed(dataset: BackendDataset): Dataset | undefined {
+    api.get.and.returnValue(of([dataset]));
+    let result: Dataset[] = [];
+    adapter.list().subscribe((datasets) => {
+      result = datasets;
+    });
+    return result[0];
+  }
+
+  it('reads the primary file and format from the same latest version', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 1,
+          files: [file('old', 'csv')],
+        },
+        {
+          version_number: '2',
+          files: [file('notes', 'pdf', false), file('current', 'json')],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBe('current');
+    expect(dataset?.format).toBe('JSON');
+  });
+
+  it('ignores a version number that is not finite', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 'not-a-version',
+          files: [file('bad', 'csv')],
+        },
+        {
+          version_number: 3,
+          files: [file('current', 'xlsx')],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBe('current');
+    expect(dataset?.format).toBe('XLSX');
+  });
+
+  it('returns no file when the latest version has none', () => {
+    const dataset = listed(
+      published([
+        {
+          version_number: 1,
+          files: [file('old', 'csv')],
+        },
+        {
+          version_number: 4,
+          files: [],
+        },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBeNull();
+    expect(dataset?.format).toBeNull();
+  });
+
+  it('uses the last version when none of the numbers are valid', () => {
+    const dataset = listed(
+      published([
+        { version_number: 'nope', files: [file('first', 'csv')] },
+        { version_number: Number.NaN, files: [file('last', 'json')] },
+      ]),
+    );
+
+    expect(dataset?.primaryFileId).toBe('last');
+    expect(dataset?.format).toBe('JSON');
+  });
+});

@@ -127,6 +127,6 @@ export class DatasetQueueListComponent {
       'min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-3.5 text-left transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none';
     return id === this.selectedId()
       ? `${base} bg-nbs-primary/5 shadow-sm ring-1 ring-nbs-primary/20`
-      : `${base} hover:bg-slate-50 hover:shadow-sm`;
+      : `${base} hover:bg-nbs-surface hover:shadow-sm`;
   }
 }

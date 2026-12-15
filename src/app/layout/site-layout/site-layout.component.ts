@@ -14,8 +14,8 @@ import { MobileNavService } from '@app/layout/mobile-nav.service';
 import { NbsSwapEnterDirective } from '@shared/ui';
 
 @Component({
-  selector: 'app-site-layout',
   standalone: true,
+  selector: 'app-site-layout',
   imports: [
     RouterOutlet,
     HeaderComponent,

@@ -7,7 +7,7 @@ import {
   UrlTree,
 } from '@angular/router';
 import { adminGuard } from '@app/core/guards/admin.guard';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 
 describe('adminGuard', () => {
   const route = {} as ActivatedRouteSnapshot;

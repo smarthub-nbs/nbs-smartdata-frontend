@@ -2,9 +2,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
+  effect,
   inject,
   input,
 } from '@angular/core';
@@ -12,6 +10,7 @@ import {
 export type NbsSwapEnterMode = 'enter' | 'fade';
 
 const ANIMATION_CLASSES = ['nbs-enter', 'nbs-fade'] as const;
+const TOKEN = 'nbsSwapToken';
 
 /**
  * Re-runs an entrance animation whenever `swapKey` changes. The animation class
@@ -20,21 +19,22 @@ const ANIMATION_CLASSES = ['nbs-enter', 'nbs-fade'] as const;
  * descendants (e.g. modal overlays) inside the host instead of the viewport.
  */
 @Directive({
-  selector: '[nbsSwapEnter]',
+  selector: '[appNbsSwapEnter]',
   standalone: true,
 })
-export class NbsSwapEnterDirective implements OnInit, OnChanges {
+export class NbsSwapEnterDirective {
   readonly swapKey = input<string | number | boolean | null | undefined>(
     undefined,
-    { alias: 'nbsSwapEnter' },
+    { alias: 'appNbsSwapEnter' },
   );
   readonly mode = input<NbsSwapEnterMode>('enter', {
-    alias: 'nbsSwapEnterMode',
+    alias: 'appNbsSwapEnterMode',
   });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
-  private activeClass: (typeof ANIMATION_CLASSES)[number] | null = null;
+  private token = 0;
+  private startedAt = 0;
 
   constructor() {
     const el = this.host.nativeElement;
@@ -42,41 +42,32 @@ export class NbsSwapEnterDirective implements OnInit, OnChanges {
     this.destroyRef.onDestroy(() =>
       el.removeEventListener('animationend', this.onAnimationEnd),
     );
+
+    effect(() => {
+      this.swapKey();
+      this.play(this.mode() === 'fade' ? 'nbs-fade' : 'nbs-enter');
+    });
   }
 
-  ngOnInit(): void {
-    this.play();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    const change = changes['swapKey'];
-    if (
-      change &&
-      !change.firstChange &&
-      change.currentValue !== change.previousValue
-    ) {
-      this.play();
-    }
-  }
-
-  private play(): void {
+  private play(next: (typeof ANIMATION_CLASSES)[number]): void {
     const el = this.host.nativeElement;
-    this.activeClass = this.mode() === 'fade' ? 'nbs-fade' : 'nbs-enter';
-
+    this.token += 1;
+    el.dataset[TOKEN] = String(this.token);
     el.classList.remove(...ANIMATION_CLASSES);
-    this.forceReflow(el);
-    el.classList.add(this.activeClass);
+    el.getBoundingClientRect();
+    el.classList.add(next);
+    this.startedAt = performance.now();
   }
 
   private readonly onAnimationEnd = (event: AnimationEvent): void => {
-    if (event.target !== this.host.nativeElement || !this.activeClass) {
+    const el = this.host.nativeElement;
+    if (
+      event.target !== el ||
+      event.timeStamp <= this.startedAt ||
+      el.dataset[TOKEN] !== String(this.token)
+    ) {
       return;
     }
-    this.host.nativeElement.classList.remove(this.activeClass);
-    this.activeClass = null;
+    el.classList.remove(...ANIMATION_CLASSES);
   };
-
-  private forceReflow(el: HTMLElement): void {
-    el.getBoundingClientRect();
-  }
 }

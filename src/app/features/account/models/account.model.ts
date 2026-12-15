@@ -14,7 +14,7 @@ export interface SavedQueryItem {
   savedAt: string;
 }
 
-export type PreferredLanguage = 'en' | 'sw';
+export type PreferredLanguage = 'en';
 export type ThemeMode = 'light' | 'system';
 
 export interface AccountPreferences {

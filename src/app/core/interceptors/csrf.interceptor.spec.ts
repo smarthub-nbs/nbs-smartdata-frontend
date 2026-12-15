@@ -9,7 +9,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { csrfInterceptor } from '@app/core/interceptors/csrf.interceptor';
-import { CsrfService } from '@app/core/services/csrf.service';
+import { CsrfService } from '@app/core/auth/csrf.service';
 import { environment } from '@env/environment';
 
 describe('csrfInterceptor', () => {
@@ -48,6 +48,37 @@ describe('csrfInterceptor', () => {
     request.flush([]);
   });
 
+  it('attaches the CSRF header name returned by the API', () => {
+    http.post(`${apiBase}/v1/auth/logout/`, {}).subscribe();
+
+    httpMock.expectOne(`${apiBase}/v1/auth/csrf/`).flush({
+      success: true,
+      message: 'ok',
+      data: {
+        csrf_token: 'server-token',
+        cookie_name: 'nbs_csrf',
+        header_name: 'X-CSRF-TOKEN',
+      },
+    });
+
+    const logoutRequest = httpMock.expectOne(`${apiBase}/v1/auth/logout/`);
+    expect(logoutRequest.request.headers.get('X-CSRF-TOKEN')).toBe(
+      'server-token',
+    );
+    expect(logoutRequest.request.headers.has('X-CSRFToken')).toBeFalse();
+    logoutRequest.flush({ success: true, message: 'ok', data: null });
+
+    document.cookie = 'csrftoken=ignored; path=/';
+    document.cookie = 'nbs_csrf=from-cookie; path=/';
+    http.post(`${apiBase}/v1/auth/logout/`, {}).subscribe();
+    httpMock.expectNone(`${apiBase}/v1/auth/csrf/`);
+    const reused = httpMock.expectOne(`${apiBase}/v1/auth/logout/`);
+    expect(reused.request.headers.get('X-CSRF-TOKEN')).toBe('from-cookie');
+    reused.flush({ success: true, message: 'ok', data: null });
+    document.cookie = 'nbs_csrf=; Max-Age=0; path=/';
+    document.cookie = 'csrftoken=; Max-Age=0; path=/';
+  });
+
   it('bootstraps CSRF and attaches the header for API POST requests', () => {
     http
       .post(`${apiBase}/v1/auth/login/`, {
@@ -80,17 +111,40 @@ describe('csrfInterceptor', () => {
     });
   });
 
-  it('reuses an existing CSRF cookie for mutating requests', () => {
+  it('does not treat a default CSRF cookie as the server token', () => {
     document.cookie = 'csrftoken=existing-token; path=/';
 
     http.post(`${apiBase}/v1/auth/logout/`, { refresh: 'token' }).subscribe();
 
-    httpMock.expectNone(`${apiBase}/v1/auth/csrf/`);
+    const csrfRequest = httpMock.expectOne(`${apiBase}/v1/auth/csrf/`);
+    csrfRequest.flush({
+      success: true,
+      message: 'ok',
+      data: {
+        csrf_token: 'server-token',
+        cookie_name: 'nbs_csrf',
+        header_name: 'X-CSRF-TOKEN',
+      },
+    });
 
     const logoutRequest = httpMock.expectOne(`${apiBase}/v1/auth/logout/`);
-    expect(logoutRequest.request.headers.get('X-CSRFToken')).toBe(
-      'existing-token',
+    expect(logoutRequest.request.headers.get('X-CSRF-TOKEN')).toBe(
+      'server-token',
     );
     logoutRequest.flush({ success: true, message: 'ok', data: null });
+    document.cookie = 'csrftoken=; Max-Age=0; path=/';
+  });
+
+  it('does not send the session cookie with an API key', () => {
+    http
+      .get(`${apiBase}/v1/gateway/datasets/`, {
+        headers: { 'X-API-Key': 'sd_live_test' },
+      })
+      .subscribe();
+
+    const request = httpMock.expectOne(`${apiBase}/v1/gateway/datasets/`);
+    expect(request.request.withCredentials).toBeFalse();
+    expect(request.request.headers.get('X-API-Key')).toBe('sd_live_test');
+    request.flush('[]');
   });
 });

@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import {
   AdminActivityEntry,
   DatasetUsageRow,
@@ -23,12 +23,15 @@ import {
   StatusFilter,
 } from '@app/features/admin/models/admin-dataset.model';
 import { AdminTaxonomyStore } from '@app/features/admin/services/admin-taxonomy.store';
-import { AdminWorkspaceFacade } from '@app/features/admin/services/admin-workspace.facade';
+import { AdminWorkspaceActions } from '@app/features/admin/services/admin-workspace-actions';
+import { AdminWorkspaceStore } from '@app/features/admin/services/admin-workspace.store';
+import { AdminBulkJobService } from '@app/features/admin/services/admin-bulk-job.service';
+import { AdminQueueStore } from '@app/features/admin/services/admin-queue.store';
 import {
   AdminSection,
   parseAdminSection,
 } from '@app/features/admin/utils/admin-section.util';
-import { DatasetService } from '@app/features/discovery';
+import { DatasetService } from '@app/features/datasets';
 import {
   DataTableColumn,
   DataTableComponent,
@@ -61,8 +64,18 @@ const VALID_STATUSES = new Set<DatasetWorkflowStatus>([
 
 const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { key: 'publishing', label: 'Publishing', icon: 'layers' },
-  { key: 'taxonomy', label: 'Taxonomy', icon: 'tag', requiresReview: true },
-  { key: 'activity', label: 'Activity', icon: 'bar-chart' },
+  {
+    key: 'taxonomy',
+    label: 'Topics & tags',
+    icon: 'tag',
+    requiresReview: true,
+  },
+  {
+    key: 'activity',
+    label: 'Activity',
+    icon: 'bar-chart',
+    requiresReview: true,
+  },
 ];
 
 @Component({
@@ -83,10 +96,16 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   ],
   templateUrl: './admin-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [AdminWorkspaceFacade, AdminTaxonomyStore],
+  providers: [
+    AdminWorkspaceStore,
+    AdminWorkspaceActions,
+    AdminBulkJobService,
+    AdminQueueStore,
+    AdminTaxonomyStore,
+  ],
 })
 export class AdminPageComponent {
-  protected readonly facade = inject(AdminWorkspaceFacade);
+  protected readonly store = inject(AdminWorkspaceStore);
   protected readonly analytics = inject(AdminAnalyticsService);
   private readonly auth = inject(AuthService);
   private readonly datasetService = inject(DatasetService);
@@ -105,8 +124,28 @@ export class AdminPageComponent {
   );
 
   protected readonly scopeLabel = computed(() =>
-    this.facade.scope === 'all' ? 'All datasets' : 'Your datasets',
+    this.store.scope === 'all' ? 'All datasets' : 'Your datasets',
   );
+
+  protected readonly pageHeading = computed(() => {
+    switch (this.activeSection()) {
+      case 'taxonomy':
+        return {
+          title: 'Topics & tags',
+          lead: 'Name the topics, tags, and places people use to find datasets.',
+        };
+      case 'activity':
+        return {
+          title: 'Platform activity',
+          lead: 'API calls, downloads, and views across published datasets.',
+        };
+      default:
+        return {
+          title: 'Publishing workspace',
+          lead: 'Create drafts, complete requirements, and publish datasets to Discovery.',
+        };
+    }
+  });
 
   protected readonly usageColumns: DataTableColumn<DatasetUsageRow>[] = [
     { key: 'title', header: 'Dataset', sortable: true },
@@ -219,7 +258,7 @@ export class AdminPageComponent {
     this.activeSection.set(
       parseAdminSection(params.get('section'), this.canManageTaxonomy()),
     );
-    this.facade.init({
+    this.store.init({
       status: this.toStatusFilter(params.get('status')),
       q: params.get('q') ?? undefined,
       page: this.toPage(params.get('page')),
@@ -230,9 +269,9 @@ export class AdminPageComponent {
       this.analytics.ensureLoaded();
     }
 
-    let lastMutation = this.facade.mutations();
+    let lastMutation = this.store.mutations();
     effect(() => {
-      const mutation = this.facade.mutations();
+      const mutation = this.store.mutations();
       if (mutation !== lastMutation) {
         lastMutation = mutation;
         this.datasetService.refreshCatalog();
@@ -246,6 +285,12 @@ export class AdminPageComponent {
   }
 
   protected setSection(section: AdminSection): void {
+    if (
+      (section === 'activity' || section === 'taxonomy') &&
+      !this.canManageTaxonomy()
+    ) {
+      return;
+    }
     if (section === this.activeSection()) {
       return;
     }
@@ -260,14 +305,14 @@ export class AdminPageComponent {
       'inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 motion-reduce:transition-none';
     return section === this.activeSection()
       ? `${base} bg-nbs-primary/10 text-nbs-primary`
-      : `${base} text-slate-600 hover:bg-slate-100 hover:text-slate-900`;
+      : `${base} text-nbs-muted hover:bg-nbs-surface hover:text-nbs-ink`;
   }
 
   private syncUrl(): void {
-    const status = this.facade.statusFilter();
-    const search = this.facade.searchTerm().trim();
-    const page = this.facade.currentPage();
-    const dataset = this.facade.selectedId();
+    const status = this.store.statusFilter();
+    const search = this.store.searchTerm().trim();
+    const page = this.store.currentPage();
+    const dataset = this.store.selectedId();
     const section = this.activeSection();
 
     const queryParams: Params = {

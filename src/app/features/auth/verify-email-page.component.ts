@@ -7,11 +7,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 
 @Component({
-  selector: 'app-verify-email-page',
   standalone: true,
+  selector: 'app-verify-email-page',
   imports: [RouterLink],
   templateUrl: './verify-email-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

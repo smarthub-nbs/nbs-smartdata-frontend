@@ -1,0 +1,38 @@
+@if (workspace.selectedIndicator(); as indicator) {
+  <section class="nbs-card p-5">
+    <app-indicator-chart
+      #trendChart
+      [indicator]="indicator"
+      [chartType]="workspace.chartType()"
+    />
+  </section>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section class="nbs-card p-5 lg:col-span-2">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="nbs-section-title">Regional comparison</h2>
+        <div class="flex items-center gap-2">
+          <app-button variant="ghost" size="sm" (clicked)="exportRegional()">
+            Export PNG
+          </app-button>
+          <app-button
+            variant="ghost"
+            size="sm"
+            (clicked)="workspace.exportTableCsv()"
+          >
+            Download CSV
+          </app-button>
+        </div>
+      </div>
+      <div class="mt-4">
+        <app-regional-comparison-chart
+          #timeSeriesRegionalChart
+          [places]="indicator.regional"
+          [title]="indicator.name"
+          [unit]="workspace.measureLabel()"
+          [chartType]="workspace.chartType()"
+        />
+      </div>
+    </section>
+  </div>
+}

@@ -18,8 +18,8 @@ import { ButtonComponent } from '@shared/ui';
 const INITIAL_DISPLAY_LIMIT = 10;
 
 @Component({
-  selector: 'app-api-key-usage-list',
   standalone: true,
+  selector: 'app-api-key-usage-list',
   imports: [DatePipe, ButtonComponent],
   templateUrl: './api-key-usage-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

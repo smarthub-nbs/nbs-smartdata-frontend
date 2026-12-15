@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
 
 @Component({
-  selector: 'app-empty-state',
   standalone: true,
+  selector: 'app-empty-state',
   imports: [IconComponent],
   template: `
     <div
@@ -18,7 +18,7 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
           class="text-nbs-muted/60"
         />
       }
-      <p class="mt-3 text-sm font-medium text-slate-900">{{ title() }}</p>
+      <p class="mt-3 text-sm font-medium text-nbs-ink">{{ title() }}</p>
       @if (message()) {
         <p class="mt-1 max-w-sm text-sm text-nbs-muted">{{ message() }}</p>
       }

@@ -6,8 +6,7 @@ import {
 } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { DatasetService } from '@app/features/discovery';
-import { isMeaningfulTopic } from '@app/features/discovery/utils/dataset-topic.util';
+import { DatasetService, isMeaningfulTopic } from '@app/features/datasets';
 import { IconComponent, type IconName } from '@shared/ui';
 import { SearchBarComponent } from '@shared/ui/search-bar/search-bar.component';
 
@@ -27,12 +26,12 @@ interface PathwayCard {
 interface CatalogStats {
   datasetCount: number;
   topicCount: number;
-  latestUpdate: string;
+  latestUpdate: string | null;
 }
 
 @Component({
-  selector: 'app-home-page',
   standalone: true,
+  selector: 'app-home-page',
   imports: [DatePipe, DecimalPipe, SearchBarComponent, IconComponent],
   templateUrl: './home-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,12 +88,14 @@ export class HomePageComponent {
     }
 
     const updateTimes = datasets
-      .map((dataset) => Date.parse(dataset.updatedAt))
+      .flatMap((dataset) =>
+        dataset.updatedAt ? [Date.parse(dataset.updatedAt)] : [],
+      )
       .filter((time) => Number.isFinite(time));
     const latestUpdate =
       updateTimes.length > 0
         ? new Date(Math.max(...updateTimes)).toISOString()
-        : datasets[0].updatedAt;
+        : null;
 
     const topicCount = this.datasetService
       .topics()

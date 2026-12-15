@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,15 +15,69 @@ import { AlertComponent } from '@shared/ui/alert/alert.component';
 import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
 
 @Component({
-  selector: 'app-data-table',
   standalone: true,
-  imports: [AlertComponent, IconComponent],
+  selector: 'app-data-table',
+  imports: [AlertComponent, IconComponent, NgTemplateOutlet],
   template: `
     <div
       class="w-full overflow-hidden rounded-xl border border-nbs-border bg-white shadow-nbs-card"
     >
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200">
+      <div class="lg:hidden">
+        @if (loading()) {
+          <div class="space-y-3 p-4" aria-hidden="true">
+            @for (row of skeletonRows(); track row) {
+              <div class="h-20 animate-pulse rounded-lg bg-nbs-surface"></div>
+            }
+          </div>
+          <p class="sr-only" role="status" aria-live="polite">
+            Loading table data
+          </p>
+        } @else if (error()) {
+          <div class="p-4">
+            <app-alert variant="error">{{ error() }}</app-alert>
+          </div>
+        } @else if (paginatedRows().length === 0) {
+          <div class="px-4 py-12 text-center text-sm text-nbs-muted">
+            @if (emptyIcon()) {
+              <app-icon
+                [name]="emptyIcon()!"
+                [size]="28"
+                class="mx-auto mb-3 text-nbs-muted/60"
+              />
+            }
+            {{ emptyMessage() }}
+          </div>
+        } @else {
+          <ul class="divide-y divide-nbs-border">
+            @for (row of paginatedRows(); track trackRow($index, row)) {
+              <li>
+                @if (rowClickable()) {
+                  <button
+                    type="button"
+                    class="w-full px-4 py-3 text-left transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-nbs-primary/40"
+                    (click)="onRowClick(row)"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="stackedRow"
+                      [ngTemplateOutletContext]="{ $implicit: row }"
+                    />
+                  </button>
+                } @else {
+                  <div class="px-4 py-3">
+                    <ng-container
+                      [ngTemplateOutlet]="stackedRow"
+                      [ngTemplateOutletContext]="{ $implicit: row }"
+                    />
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="hidden lg:block">
+        <table class="w-full table-fixed divide-y divide-nbs-border">
           <thead class="sticky top-0 z-[1] bg-nbs-surface">
             <tr>
               @for (column of columns(); track column.key) {
@@ -35,18 +90,18 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
                   @if (column.sortable) {
                     <button
                       type="button"
-                      class="inline-flex cursor-pointer items-center gap-1 rounded font-semibold text-slate-700 transition-colors hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
+                      class="inline-flex cursor-pointer items-center gap-1 rounded font-semibold text-nbs-ink transition-colors hover:text-nbs-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40"
                       (click)="toggleSort(column.key)"
                     >
                       {{ column.header }}
                       <app-icon
                         [name]="sortIcon(column.key)"
                         [size]="14"
-                        class="text-slate-400"
+                        class="text-nbs-muted"
                       />
                     </button>
                   } @else {
-                    <span class="font-semibold text-slate-700">{{
+                    <span class="font-semibold text-nbs-ink">{{
                       column.header
                     }}</span>
                   }
@@ -54,7 +109,7 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
               }
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 bg-white">
+          <tbody class="divide-y divide-nbs-border bg-white">
             @if (loading()) {
               @for (row of skeletonRows(); track row) {
                 <tr aria-hidden="true">
@@ -102,7 +157,7 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
             } @else {
               @for (row of paginatedRows(); track trackRow($index, row)) {
                 <tr
-                  class="transition-colors hover:bg-slate-50"
+                  class="transition-colors hover:bg-nbs-surface"
                   [class.cursor-pointer]="rowClickable()"
                   (click)="onRowClick(row)"
                 >
@@ -118,9 +173,23 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
         </table>
       </div>
 
+      <ng-template #stackedRow let-row>
+        @for (column of columns(); track column.key) {
+          <div class="flex items-baseline justify-between gap-4 py-0.5">
+            <span
+              class="shrink-0 text-xs font-medium uppercase tracking-wide text-nbs-muted"
+              >{{ column.header }}</span
+            >
+            <span class="min-w-0 break-words text-right text-sm text-nbs-ink">{{
+              formatCell(row, column)
+            }}</span>
+          </div>
+        }
+      </ng-template>
+
       @if (showPaginationFooter()) {
         <div
-          class="flex items-center justify-between border-t border-nbs-border px-4 py-3 text-sm text-slate-600"
+          class="flex flex-wrap items-center justify-between gap-2 border-t border-nbs-border px-4 py-3 text-sm text-nbs-muted"
         >
           <span>
             {{ rangeLabel() }}
@@ -128,7 +197,7 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="cursor-pointer rounded-md border border-slate-300 px-3 py-1.5 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
+              class="cursor-pointer rounded-md border border-nbs-border px-3 py-1.5 transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
               [disabled]="currentPage() === 1"
               (click)="goToPage(currentPage() - 1)"
             >
@@ -139,7 +208,7 @@ import { IconComponent, type IconName } from '@shared/ui/icon/icon.component';
             </span>
             <button
               type="button"
-              class="cursor-pointer rounded-md border border-slate-300 px-3 py-1.5 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
+              class="cursor-pointer rounded-md border border-nbs-border px-3 py-1.5 transition-colors hover:bg-nbs-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nbs-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
               [disabled]="currentPage() === totalPages()"
               (click)="goToPage(currentPage() + 1)"
             >
@@ -225,7 +294,7 @@ export class DataTableComponent<T extends object> {
 
   protected bodyCellClasses(column: DataTableColumn<T>): string {
     const align = this.alignClass(column.align ?? 'left');
-    return `whitespace-nowrap px-4 py-3 text-sm text-slate-700 ${align}`;
+    return `break-words px-4 py-3 text-sm text-nbs-ink ${align}`;
   }
 
   protected formatCell(row: T, column: DataTableColumn<T>): string {
@@ -294,9 +363,9 @@ export class DataTableComponent<T extends object> {
 
   protected skeletonBarClass(align: 'left' | 'center' | 'right'): string {
     if (align === 'right') {
-      return 'ml-auto block h-4 w-1/2 animate-pulse rounded bg-slate-200';
+      return 'ml-auto block h-4 w-1/2 animate-pulse rounded bg-nbs-surface';
     }
-    return 'block h-4 w-3/4 animate-pulse rounded bg-slate-200';
+    return 'block h-4 w-3/4 animate-pulse rounded bg-nbs-surface';
   }
 
   private stringifyTableValue(value: unknown): string {

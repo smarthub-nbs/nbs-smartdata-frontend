@@ -21,8 +21,8 @@ export interface SelectOption<T extends string = string> {
 }
 
 @Component({
-  selector: 'app-select-input',
   standalone: true,
+  selector: 'app-select-input',
   imports: [FormsModule, FormFieldComponent],
   providers: [
     {

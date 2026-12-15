@@ -8,7 +8,7 @@ test.describe('Users admin smoke', () => {
     await mockUsersWorkspace(page);
     await page.goto('/login?returnUrl=%2Fusers');
     await page.getByLabel('Email').fill('admin@e2e.test');
-    await page.getByLabel('Password').fill('password');
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('password');
     await page
       .locator('#main-content')
       .getByRole('button', { name: 'Sign in' })
@@ -20,7 +20,7 @@ test.describe('Users admin smoke', () => {
     await expect(
       page.getByRole('heading', { name: 'User management' }),
     ).toBeVisible();
-    await expect(page.getByText('Member User')).toBeVisible();
-    await expect(page.getByText('1–1 of 1')).toBeVisible();
+    await expect(page.getByRole('table').getByText('Member User')).toBeVisible();
+    await expect(page.locator('app-user-table').getByText('1–1 of 1')).toBeVisible();
   });
 });

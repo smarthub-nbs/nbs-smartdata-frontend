@@ -7,19 +7,19 @@ import {
 } from '@angular/core';
 import { UserAvatarComponent } from '@app/features/users/components/user-avatar.component';
 import { ManagedUser } from '@app/features/users/models/user-management.model';
-import { UsersWorkspaceFacade } from '@app/features/users/services/users-workspace.facade';
+import { UsersWorkspaceStore } from '@app/features/users/services/users-workspace.store';
 import { formatGroupLabel } from '@app/features/users/utils/user-display.util';
 import { BadgeComponent, IconComponent } from '@shared/ui';
 
 @Component({
-  selector: 'app-user-table',
   standalone: true,
+  selector: 'app-user-table',
   imports: [DatePipe, BadgeComponent, IconComponent, UserAvatarComponent],
   templateUrl: './user-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserTableComponent {
-  protected readonly facade = inject(UsersWorkspaceFacade);
+  protected readonly store = inject(UsersWorkspaceStore);
   protected readonly skeletonRows = [0, 1, 2, 3, 4];
 
   readonly rowSelected = output<ManagedUser>();
@@ -29,11 +29,11 @@ export class UserTableComponent {
   }
 
   protected isSelected(user: ManagedUser): boolean {
-    return this.facade.selectedId() === user.id;
+    return this.store.selectedId() === user.id;
   }
 
   protected isSelf(user: ManagedUser): boolean {
-    return user.id === this.facade.currentUserId();
+    return user.id === this.store.currentUserId();
   }
 
   protected formatGroupLabel(name: string): string {
@@ -41,12 +41,12 @@ export class UserTableComponent {
   }
 
   protected toggleSort(field: 'email' | 'created_at' | 'last_login_at'): void {
-    this.facade.toggleOrdering(field);
+    this.store.toggleOrdering(field);
   }
 
   protected sortIndicator(
     field: 'email' | 'created_at' | 'last_login_at',
   ): string {
-    return this.facade.sortIndicator(field);
+    return this.store.sortIndicator(field);
   }
 }

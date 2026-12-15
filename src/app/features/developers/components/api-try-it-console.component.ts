@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { DatasetService } from '@app/features/discovery';
+import { DatasetService } from '@app/features/datasets';
 import { ApiTryItResult } from '@app/features/developers/models/developer-api.model';
 import { DeveloperApiService } from '@app/features/developers/services/developer-api.service';
 import {
@@ -20,8 +20,8 @@ import {
 import { ButtonComponent, CopyButtonComponent } from '@shared/ui';
 
 @Component({
-  selector: 'app-api-try-it-console',
   standalone: true,
+  selector: 'app-api-try-it-console',
   imports: [FormsModule, ButtonComponent, CopyButtonComponent],
   templateUrl: './api-try-it-console.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

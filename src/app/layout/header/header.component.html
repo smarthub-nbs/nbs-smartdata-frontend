@@ -18,7 +18,7 @@
       aria-label="NBS SmartData Hub home"
     >
       <span
-        class="block text-lg font-semibold leading-tight text-slate-900 sm:text-xl"
+        class="block text-lg font-semibold leading-tight text-nbs-ink sm:text-xl"
       >
         NBS SmartData Hub
       </span>
@@ -52,7 +52,7 @@
               [routerLink]="item.route"
               routerLinkActive="bg-nbs-primary/10 text-nbs-primary"
               [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-              class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              class="rounded-md px-3 py-2 text-sm font-medium text-nbs-muted transition-colors hover:bg-nbs-primary-soft hover:text-nbs-ink"
             >
               {{ item.label }}
             </a>
@@ -128,7 +128,7 @@
             [routerLink]="item.route"
             routerLinkActive="bg-nbs-primary/10 text-nbs-primary"
             [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-            class="rounded-md px-3 py-2 text-sm font-medium text-slate-700"
+            class="rounded-md px-3 py-2 text-sm font-medium text-nbs-secondary"
             (click)="mobileNav.close()"
           >
             {{ item.label }}

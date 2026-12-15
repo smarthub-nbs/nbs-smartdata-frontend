@@ -12,7 +12,7 @@ import {
   RouterLinkActive,
 } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AuthService } from '@app/core/services/auth.service';
+import { AuthService } from '@app/core/auth/auth.service';
 import { HEADER_NAV_ITEMS } from '@app/layout/header-nav.config';
 import { MobileNavService } from '@app/layout/mobile-nav.service';
 import { HeaderNavItem } from '@app/layout/models/nav-item.model';
@@ -21,8 +21,8 @@ import { ButtonComponent, IconComponent, SearchBarComponent } from '@shared/ui';
 import { filter, map, startWith } from 'rxjs';
 
 @Component({
-  selector: 'app-header',
   standalone: true,
+  selector: 'app-header',
   imports: [
     FormsModule,
     RouterLink,
@@ -80,11 +80,11 @@ export class HeaderComponent {
     if (!item.roles?.length) {
       return true;
     }
-    const user = this.auth.user();
-    if (!user) {
+    if (!this.auth.isAuthenticated()) {
       return false;
     }
-    return item.roles.includes(user.role);
+    const user = this.auth.user();
+    return user !== null && item.roles.includes(user.role);
   }
 
   protected onSearchSubmit(query: string): void {

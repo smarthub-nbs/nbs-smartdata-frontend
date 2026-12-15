@@ -14,7 +14,8 @@ describe('admin-section.util', () => {
     expect(parseAdminSection('taxonomy', false)).toBe('publishing');
   });
 
-  it('returns activity section', () => {
-    expect(parseAdminSection('activity', false)).toBe('activity');
+  it('returns activity only when review is allowed', () => {
+    expect(parseAdminSection('activity', true)).toBe('activity');
+    expect(parseAdminSection('activity', false)).toBe('publishing');
   });
 });

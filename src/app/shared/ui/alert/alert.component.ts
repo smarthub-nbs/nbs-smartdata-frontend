@@ -34,8 +34,8 @@ const ALERT_STYLES: Record<
 };
 
 @Component({
-  selector: 'app-alert',
   standalone: true,
+  selector: 'app-alert',
   host: { class: 'block' },
   imports: [IconComponent],
   template: `

@@ -1,8 +1,8 @@
 export const FORM_CONTROL_BASE =
-  'rounded-md border bg-white text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60';
+  'rounded-md border bg-white text-sm text-nbs-ink placeholder:text-nbs-muted transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-nbs-surface disabled:opacity-60';
 
 export const FORM_CONTROL_DEFAULT =
-  'border-slate-300 focus:border-nbs-primary focus:ring-nbs-primary/30';
+  'border-nbs-border focus:border-nbs-primary focus:ring-nbs-primary/30';
 
 export const FORM_CONTROL_ERROR =
   'border-nbs-danger focus:border-nbs-danger focus:ring-nbs-danger/30';
